@@ -1,0 +1,21 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "sqlserver"
+  url      = env("DATABASE_URL")
+}
+
+/// The underlying table does not contain a valid unique identifier and can therefore currently not be handled by Prisma Client.
+model M_DFCT {
+  AREA_ID Int
+  DFCT_ID Int
+  IDFCTNO Int?
+  IDFCT   String? @db.VarChar(22)
+  rowguid String  @db.UniqueIdentifier
+
+  @@index([IDFCT, AREA_ID, DFCT_ID], map: "idx_m_dfct")
+  @@ignore
+}
