@@ -11,7 +11,7 @@ export abstract class IMasterDefectRepository {
    * Ambil data MasterDefect by DFCT_ID
    * @param dfctId 
    */
-  abstract findById(dfctId: number): Promise<PagingDataResponse<Entity>> ;
+  abstract findById(dfctId: number): Promise<Entity>;
 
   /**
    * Buat data MasterDefect baru

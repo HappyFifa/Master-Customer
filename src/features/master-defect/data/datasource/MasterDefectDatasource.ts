@@ -1,10 +1,8 @@
 // features/master-defect/data/datasource/MasterDefectDatasource.ts
 
-import { Injectable, InternalServerErrorException } from '@nestjs/common';
+import { Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
 import { PrismaService } from 'src/core/services/prisma.service';
-import {
-  MasterDefectEntity as Entity,
-} from '../../domain/entity/MasterDefectEntity';
+import { MasterDefectEntity as Entity } from '../../domain/entity/MasterDefectEntity';
 import { Prisma } from 'generated/prisma';
 import { PagingDataResponse } from 'src/core/domain/DataTransferObject';
 
@@ -12,47 +10,51 @@ import { PagingDataResponse } from 'src/core/domain/DataTransferObject';
 export class MasterDefectDatasource {
   constructor(private readonly prisma: PrismaService) {}
 
-  // ✅ Get all
-  async findAll(
-  ): Promise<PagingDataResponse<Entity>> {
-    try {
-      const result = await this.prisma.$queryRaw<Entity[]>(Prisma.sql`SELECT * FROM M_DFCT`);
-      return {
-        data: result,
-        message: `Found defect`,
-        currentPage: 1,
-        totalItems: 1,
-        totalPages: 1,
-      };
-    } catch (err) {
-      throw new InternalServerErrorException('Failed to fetch master defects');
-    }
-  }
+  // findAll pakai Prisma ORM, biar gampang filter, sort, include relations:
+async findAll(page = 1, limit = 10): Promise<PagingDataResponse<Entity>> {
+  try {
+    const [rows, totalItems] = await this.prisma.$transaction([
+      this.prisma.masterDefect.findMany({
+        skip: (page - 1) * limit,
+        take: limit,
+        orderBy: { DFCT_ID: 'asc' },
+      }),
+      this.prisma.masterDefect.count(),
+    ]);
 
-  // ✅ Get by ID
-  async findById(
-    dfctId: number,
-  ): Promise<PagingDataResponse<Entity>> {
+    const totalPages = Math.ceil(totalItems / limit);
+    
+    // Map to Entity type to handle null to undefined conversion
+    const entities: Entity[] = rows.map(row => ({
+      ...row,
+      IDFCTNO: row.IDFCTNO ?? undefined,
+      IDFCT: row.IDFCT ?? undefined
+    }));
+
+    return {
+      data: entities,
+      message: `Found ${entities.length} defect(s)`,
+      currentPage: page,
+      totalItems,
+      totalPages,
+    };
+  } catch (err) {
+    throw new InternalServerErrorException('Failed to fetch master defects');
+  }
+}
+
+  // findById sebaiknya return Entity saja, bukan PagingDataResponse
+  async findById(dfctId: number): Promise<Entity> {
     try {
       const result = await this.prisma.$queryRaw<Entity[]>(
         Prisma.sql`SELECT * FROM M_DFCT WHERE DFCT_ID = ${dfctId}`,
       );
-      if (!result[0])
-        return {
-          data: [],
-          message: `Found defect with ID ${dfctId}`,
-          currentPage: 1,
-          totalItems: 1,
-          totalPages: 1,
-        };
-      //   const row = result[0];
-      return {
-        data: [],
-        message: `Found defect with ID ${dfctId}`,
-        currentPage: 1,
-        totalItems: 1,
-        totalPages: 1,
-      };
+
+      if (!result[0]) {
+        throw new NotFoundException(`Defect with ID ${dfctId} not found`);
+      }
+
+      return result[0];
     } catch (err) {
       throw new InternalServerErrorException(
         `Failed to fetch defect with ID ${dfctId}`,

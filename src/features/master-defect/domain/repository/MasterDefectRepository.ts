@@ -14,7 +14,7 @@ export class MasterDefectRepository implements IMasterDefectRepository {
   }
 
   // ✅ Ambil by ID
-  async findById(dfctId: number): Promise<PagingDataResponse<Entity>> {
+  async findById(dfctId: number): Promise<Entity> {
     return this.datasource.findById(dfctId);
   }
 
