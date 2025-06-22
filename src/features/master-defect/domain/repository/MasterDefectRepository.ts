@@ -1,3 +1,5 @@
+// File : src/features/master-defect/domain/repository/MasterDefectRepository.ts
+
 import { Injectable } from '@nestjs/common';
 import { IMasterDefectRepository } from './IMasterDefectRepository';
 import { MasterDefectDatasource } from '../../data/datasource/MasterDefectDatasource';

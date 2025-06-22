@@ -1,3 +1,5 @@
+// File : src/features/master-defect/domain/repository/IMasterDefectRepository.ts
+
 import { PagingDataResponse } from 'src/core/domain/DataTransferObject';
 import { MasterDefectEntity as Entity } from '../entity/MasterDefectEntity';
 
