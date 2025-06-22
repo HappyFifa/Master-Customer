@@ -6,10 +6,12 @@ import { MasterDefectService } from './master-defect.service';
 import { MasterDefectUsecasePaging } from './domain/usecase/MasterDefectUsecasePaging';
 import { MasterDefectRepository } from './domain/repository/MasterDefectRepository';
 import { MasterDefectDatasource } from './data/datasource/MasterDefectDatasource';
+import { PrismaService } from 'src/core/services/prisma.service';
 
 @Module({
   controllers: [MasterDefectController],
   providers: [
+    PrismaService,  // ✅ Tambah di providers!
     MasterDefectDatasource,
     MasterDefectRepository,
     {

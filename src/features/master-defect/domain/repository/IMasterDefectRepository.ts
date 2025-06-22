@@ -1,4 +1,33 @@
-// domain/repository/IMasterDefectRepository.ts
+import { MasterDefectEntity as Entity } from '../entity/MasterDefectEntity';
+
 export abstract class IMasterDefectRepository {
-  abstract paging(): Promise<any>;
+  /**
+   * Ambil semua data MasterDefect
+   */
+  abstract findAll(): Promise<Entity[]>;
+
+  /**
+   * Ambil data MasterDefect by DFCT_ID
+   * @param dfctId 
+   */
+  abstract findById(dfctId: number): Promise<Entity | null>;
+
+  /**
+   * Buat data MasterDefect baru
+   * @param data 
+   */
+  abstract create(data: Partial<Entity>): Promise<void>;
+
+  /**
+   * Update data MasterDefect by DFCT_ID
+   * @param dfctId 
+   * @param data 
+   */
+  abstract update(dfctId: number, data: Partial<Entity>): Promise<void>;
+
+  /**
+   * Hapus data MasterDefect by DFCT_ID
+   * @param dfctId 
+   */
+  abstract delete(dfctId: number): Promise<void>;
 }

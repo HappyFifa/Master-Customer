@@ -10,6 +10,6 @@ export class MasterDefectUsecasePaging {
   ) {}
 
   async execute(): Promise<any> {
-    return this.repository.paging();
+    return this.repository.findAll();
   }
 }
