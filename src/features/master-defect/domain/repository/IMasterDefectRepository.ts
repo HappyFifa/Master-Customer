@@ -1,16 +1,17 @@
+import { PagingDataResponse } from 'src/core/domain/DataTransferObject';
 import { MasterDefectEntity as Entity } from '../entity/MasterDefectEntity';
 
 export abstract class IMasterDefectRepository {
   /**
    * Ambil semua data MasterDefect
    */
-  abstract findAll(): Promise<Entity[]>;
+  abstract findAll(): Promise<PagingDataResponse<Entity>> ;
 
   /**
    * Ambil data MasterDefect by DFCT_ID
    * @param dfctId 
    */
-  abstract findById(dfctId: number): Promise<Entity | null>;
+  abstract findById(dfctId: number): Promise<PagingDataResponse<Entity>> ;
 
   /**
    * Buat data MasterDefect baru

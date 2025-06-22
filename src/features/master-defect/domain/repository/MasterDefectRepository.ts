@@ -2,18 +2,19 @@ import { Injectable } from '@nestjs/common';
 import { IMasterDefectRepository } from './IMasterDefectRepository';
 import { MasterDefectDatasource } from '../../data/datasource/MasterDefectDatasource';
 import { MasterDefectEntity as Entity} from '../entity/MasterDefectEntity';
+import { PagingDataResponse } from 'src/core/domain/DataTransferObject';
 
 @Injectable()
 export class MasterDefectRepository implements IMasterDefectRepository {
   constructor(private readonly datasource: MasterDefectDatasource) {}
 
   // ✅ Ambil semua
-  async findAll(): Promise<Entity[]> {
+  async findAll(): Promise<PagingDataResponse<Entity>> {
     return this.datasource.findAll();
   }
 
   // ✅ Ambil by ID
-  async findById(dfctId: number): Promise<Entity | null> {
+  async findById(dfctId: number): Promise<PagingDataResponse<Entity>> {
     return this.datasource.findById(dfctId);
   }
 
