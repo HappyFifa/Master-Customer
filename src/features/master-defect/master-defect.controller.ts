@@ -6,7 +6,7 @@ import { MasterDefectService } from './master-defect.service';
 export class MasterDefectController {
   constructor(private readonly service: MasterDefectService) {}
 
-  @Get('paging')
+  @Get()
   async paging() {
     return this.service.paging();
   }
