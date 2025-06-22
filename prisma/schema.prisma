@@ -1,6 +1,5 @@
 generator client {
   provider = "prisma-client-js"
-  output   = "../generated/prisma"
 }
 
 datasource db {
@@ -9,13 +8,31 @@ datasource db {
 }
 
 /// The underlying table does not contain a valid unique identifier and can therefore currently not be handled by Prisma Client.
-model M_DFCT {
+model MasterDefect {
   AREA_ID Int
   DFCT_ID Int
   IDFCTNO Int?
   IDFCT   String? @db.VarChar(22)
   rowguid String  @db.UniqueIdentifier
 
-  @@index([IDFCT, AREA_ID, DFCT_ID], map: "idx_m_dfct")
+  @@map("M_DFCT")
+  @@ignore
+}
+
+/// The underlying table does not contain a valid unique identifier and can therefore currently not be handled by Prisma Client.
+model MasterDefectCategory {
+  SDFCT_ID   Int
+  DFCTCTG_ID Int
+  DFCTNMNO   Int?
+  DFCTNM     String? @db.VarChar(20)
+  DFCTCTG    String? @db.VarChar(20)
+  SHOP       String? @db.VarChar(3)
+  SAFETY_FLG String? @db.Char(1)
+  rowguid    String  @db.UniqueIdentifier
+  LINE_RESP  String? @db.VarChar(20)
+  POS_RESP   String? @db.VarChar(20)
+  RPK_STS    String? @db.VarChar(255)
+
+  @@map("M_DFCTG_CTG")
   @@ignore
 }

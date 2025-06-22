@@ -1,10 +1,10 @@
 import { Module } from '@nestjs/common';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
-import { TodoModule } from './features/todo/todo.module';
+import { MasterDefectModule } from './features/master-defect/master-defect.module';
 
 @Module({
-  imports: [TodoModule],
+  imports: [MasterDefectModule],
   controllers: [AppController],
   providers: [AppService],
 })
