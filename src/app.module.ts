@@ -3,9 +3,13 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { MasterDefectModule } from './features/master-defect/master-defect.module';
 import { LoggerMiddleware } from './core/middleware/logger.middleware';
+import { TestModule } from './features/test/test.module';
+import { AuthModule } from './features/auth/auth.module';
 
 @Module({
-  imports: [MasterDefectModule],
+  imports: [
+    AuthModule,
+    MasterDefectModule,TestModule],
   controllers: [AppController],
   providers: [AppService],
 })
