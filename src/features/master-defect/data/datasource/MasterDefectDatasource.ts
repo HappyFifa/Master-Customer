@@ -27,8 +27,10 @@ async findAll(page = 1, limit = 10): Promise<PagingDataResponse<Entity>> {
     // Map to Entity type to handle null to undefined conversion
     const entities: Entity[] = rows.map(row => ({
       ...row,
-      IDFCTNO: row.IDFCTNO ?? undefined,
-      IDFCT: row.IDFCT ?? undefined
+      areaId: row.AREA_ID,
+      dfctId: row.DFCT_ID,
+      idfctNo: row.IDFCTNO ?? undefined,
+      idfct: row.IDFCT ?? undefined
     }));
 
     return {
@@ -63,18 +65,12 @@ async findAll(page = 1, limit = 10): Promise<PagingDataResponse<Entity>> {
   }
 
   // ✅ Create - parameterized to avoid injection
-  async create(data: {
-    AREA_ID: number;
-    DFCT_ID: number;
-    IDFCTNO?: number;
-    IDFCT?: string;
-    rowguid: string;
-  }): Promise<void> {
+  async create(data: Entity): Promise<void> {
     try {
       await this.prisma.$executeRaw(
         Prisma.sql`
           INSERT INTO M_DFCT (AREA_ID, DFCT_ID, IDFCTNO, IDFCT, rowguid)
-          VALUES (${data.AREA_ID}, ${data.DFCT_ID}, ${data.IDFCTNO ?? null}, ${data.IDFCT ?? null}, ${data.rowguid})
+          VALUES (${data.areaId}, ${data.dfctId}, ${data.idfctNo ?? null}, ${data.idfct ?? null}, ${data.rowguid})
         `,
       );
     } catch (err) {
@@ -83,12 +79,12 @@ async findAll(page = 1, limit = 10): Promise<PagingDataResponse<Entity>> {
   }
 
   // ✅ Update - parameterized
-  async update(dfctId: number, update: { IDFCT?: string }): Promise<void> {
+  async update(dfctId: number, update: { idfct?: string }): Promise<void> {
     try {
       await this.prisma.$executeRaw(
         Prisma.sql`
           UPDATE M_DFCT
-          SET IDFCT = ${update.IDFCT ?? null}
+          SET IDFCT = ${update.idfct ?? null}
           WHERE DFCT_ID = ${dfctId}
         `,
       );

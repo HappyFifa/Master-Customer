@@ -8,6 +8,8 @@ export class MasterDefectController {
 
   @Get()
   async paging() {
-    return this.service.paging();
+    const page = parseInt(String(2)) || 2; // Default to page 1
+    const limit = parseInt(String(10), 10) || 10; // Default
+    return this.service.paging(page, limit);
   }
 }

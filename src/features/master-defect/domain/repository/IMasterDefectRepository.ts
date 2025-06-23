@@ -7,7 +7,7 @@ export abstract class IMasterDefectRepository {
   /**
    * Ambil semua data MasterDefect
    */
-  abstract findAll(): Promise<PagingDataResponse<Entity>> ;
+  abstract findAll(page, limit): Promise<PagingDataResponse<Entity>> ;
 
   /**
    * Ambil data MasterDefect by DFCT_ID

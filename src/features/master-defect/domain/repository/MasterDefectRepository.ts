@@ -11,8 +11,8 @@ export class MasterDefectRepository implements IMasterDefectRepository {
   constructor(private readonly datasource: MasterDefectDatasource) {}
 
   // ✅ Ambil semua
-  async findAll(): Promise<PagingDataResponse<Entity>> {
-    return this.datasource.findAll();
+  async findAll(page = 1, limit = 10): Promise<PagingDataResponse<Entity>> {
+    return this.datasource.findAll(page,limit);
   }
 
   // ✅ Ambil by ID

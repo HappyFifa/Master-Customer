@@ -1,9 +1,13 @@
 // File : src/features/master-defect/domain/entity/MasterDefectEntity.ts
+import { IsNotEmpty, IsString, MaxLength } from 'class-validator';
 
 export class MasterDefectEntity {
-  AREA_ID: number;
-  DFCT_ID: number;
-  IDFCTNO?: number;
-  IDFCT?: string;
+  areaId: number;
+  dfctId: number;
+  idfctNo?: number;
+  @IsNotEmpty()
+  @IsString()
+  @MaxLength(22)
+  idfct?: string;
   rowguid: string;
 }
