@@ -8,8 +8,10 @@ import { AuthModule } from './features/auth/auth.module';
 
 @Module({
   imports: [
-    AuthModule,
-    MasterDefectModule,TestModule],
+    // AuthModule,
+    MasterDefectModule
+    // ,TestModule
+    ],
   controllers: [AppController],
   providers: [AppService],
 })

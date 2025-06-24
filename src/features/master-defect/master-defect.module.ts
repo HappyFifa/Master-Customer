@@ -13,7 +13,7 @@ import { PrismaService } from 'src/core/services/prisma.service';
   providers: [
     PrismaService,  // ✅ Tambah di providers!
     MasterDefectDatasource,
-    MasterDefectRepository,
+    // MasterDefectRepository,
     {
       provide: 'IMasterDefectRepository',
       useClass: MasterDefectRepository,
