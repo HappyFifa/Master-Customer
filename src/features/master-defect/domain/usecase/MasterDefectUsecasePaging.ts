@@ -9,7 +9,7 @@ export class MasterDefectUsecasePaging {
     private readonly repository: IMasterDefectRepository,
   ) {}
 
-  async execute(): Promise<any> {
-    return this.repository.paging();
+  async execute(page = 1, limit = 10): Promise<any> {
+    return this.repository.findAll(page,limit);
   }
 }
