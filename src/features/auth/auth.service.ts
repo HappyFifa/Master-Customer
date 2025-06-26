@@ -1,7 +1,7 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import { RegisterUseCase } from './domain/usecase/register.usecase';
-import { LoginUseCase } from './domain/usecase/login.usecase';
+import { RegisterUseCase } from './domain/usecase/AuthRegisterUsecase';
+import { LoginUseCase } from './domain/usecase/AuthLoginUsecase';
 
 
 @Injectable()
@@ -10,7 +10,7 @@ export class AuthService {
     private readonly registerUseCase: RegisterUseCase,
     private readonly loginUseCase: LoginUseCase,
     private readonly jwtService: JwtService
-  ) {}
+  ) { }
 
   async register(username: string, password: string, role: string) {
     return this.registerUseCase.execute(username, password, role);

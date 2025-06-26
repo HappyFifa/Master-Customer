@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { UserEntity } from '../../domain/entity/user.entity';
+import { UserEntity } from '../../domain/entity/UserEntity';
 
 export interface IUserDatasource {
   findByUsername(username: string): Promise<UserEntity | null>;
