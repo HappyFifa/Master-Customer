@@ -26,11 +26,12 @@ async findAll(page = 1, limit = 10): Promise<PagingDataResponse<Entity>> {
     
     // Map to Entity type to handle null to undefined conversion
     const entities: Entity[] = rows.map(row => ({
-      ...row,
+      // ...row,
       areaId: row.AREA_ID,
       dfctId: row.DFCT_ID,
       idfctNo: row.IDFCTNO ?? undefined,
-      idfct: row.IDFCT ?? undefined
+      idfct: row.IDFCT ?? undefined,
+      rowguid:row.rowguid ?? undefined,
     }));
 
     return {
