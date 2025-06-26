@@ -7,6 +7,17 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+model AuthUser {
+  USER_ID String @id @db.UniqueIdentifier
+  USER_NM String
+  USER_SCREEN_NM String?
+  PASSWORD String
+	GRP_ID String
+	EMAIL String?
+  
+  @@map("M_USER")
+}
+
 model MasterDefect {
   AREA_ID Int
   DFCT_ID Int
