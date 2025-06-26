@@ -1,3 +1,6 @@
+// File: src/core/domain/DataTransferObject.ts
+// This file defines the Data Transfer Objects (DTOs) used in the application.
+
 export interface DataResponse<T> {
   [x: string]: any;
   data: T;

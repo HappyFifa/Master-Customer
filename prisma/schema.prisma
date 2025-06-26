@@ -7,19 +7,16 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-/// The underlying table does not contain a valid unique identifier and can therefore currently not be handled by Prisma Client.
 model MasterDefect {
   AREA_ID Int
   DFCT_ID Int
   IDFCTNO Int?
   IDFCT   String? @db.VarChar(22)
-  rowguid String  @db.UniqueIdentifier
+  rowguid String  @id @db.UniqueIdentifier
 
   @@map("M_DFCT")
-  @@ignore
 }
 
-/// The underlying table does not contain a valid unique identifier and can therefore currently not be handled by Prisma Client.
 model MasterDefectCategory {
   SDFCT_ID   Int
   DFCTCTG_ID Int
@@ -28,11 +25,10 @@ model MasterDefectCategory {
   DFCTCTG    String? @db.VarChar(20)
   SHOP       String? @db.VarChar(3)
   SAFETY_FLG String? @db.Char(1)
-  rowguid    String  @db.UniqueIdentifier
+  rowguid    String  @id @db.UniqueIdentifier
   LINE_RESP  String? @db.VarChar(20)
   POS_RESP   String? @db.VarChar(20)
   RPK_STS    String? @db.VarChar(255)
 
   @@map("M_DFCTG_CTG")
-  @@ignore
 }
