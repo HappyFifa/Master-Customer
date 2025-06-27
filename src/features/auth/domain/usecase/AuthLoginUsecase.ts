@@ -28,8 +28,6 @@ export class LoginUseCase {
     console.info('LoginUseCase.execute', {
       username,
       userId: user?.id,
-      passwordhash: await bcrypt.hash(password, 10),
-      dbPassword: user?.password,
       isMatch
     });
     return user;

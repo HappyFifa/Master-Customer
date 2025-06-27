@@ -32,7 +32,7 @@ export class AuthService {
       username,
       userId: user.id,
       role: user.role,
-      dbPassword: user.password, // aman karena user pasti ada
+      // dbPassword: user.password, // Removed for security reasons
     });
 
     const payload = { username: user.username, sub: user.id, role: user.role };
