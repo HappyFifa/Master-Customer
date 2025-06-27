@@ -1,19 +1,33 @@
-import { Module } from "@nestjs/common";
-import { AuthController } from "./auth.controller";
-import { AuthService } from "./auth.service";
-import { LoginUseCase } from "./domain/usecase/AuthLoginUsecase";
-import { RegisterUseCase } from "./domain/usecase/AuthRegisterUsecase";
-import { JwtService } from "@nestjs/jwt";
-import { UserRepository } from "./domain/repository/UserRepository";
-import { UserDatasource } from "./data/datasource/UserDatasource";
-import { PrismaService } from "src/core/services/prisma.service";
+// File: src/features/auth/auth.module.ts
 
+import { Module } from '@nestjs/common';
+import { AuthController } from './auth.controller';
+import { AuthService } from './auth.service';
+import { LoginUseCase } from './domain/usecase/AuthLoginUsecase';
+import { RegisterUseCase } from './domain/usecase/AuthRegisterUsecase';
+import { JwtModule, JwtService } from '@nestjs/jwt';
+import { UserRepository } from './domain/repository/UserRepository';
+import { UserDatasource } from './data/datasource/UserDatasource';
+import { PrismaService } from 'src/core/services/prisma.service';
+import { ConfigModule, ConfigService } from '@nestjs/config';
 
 @Module({
+  imports: [
+    ConfigModule,
+    JwtModule.registerAsync({
+      imports: [ConfigModule],
+      inject: [ConfigService],
+      useFactory: async (config: ConfigService) => ({
+        secret: config.get<string>('JWT_SECRET'),
+        signOptions: {
+          expiresIn: config.get<string>('JWT_EXPIRES_IN') || '1d',
+        },
+      }),
+    }),
+  ],
   controllers: [AuthController],
   providers: [
     PrismaService,
-    JwtService,
     UserDatasource,
     {
       provide: 'IUserRepository',
@@ -25,4 +39,4 @@ import { PrismaService } from "src/core/services/prisma.service";
   ],
   exports: [],
 })
-export class AuthModule { }
+export class AuthModule {}

@@ -8,19 +8,30 @@
 import * as bcrypt from 'bcrypt';
 import { IUserRepository } from '../repository/IUserRepository';
 import { UserEntity } from '../entity/UserEntity';
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, UnauthorizedException } from '@nestjs/common';
 
 @Injectable()
 export class LoginUseCase {
   constructor(
     @Inject('IUserRepository')
     private readonly repo: IUserRepository,
-  ) { }
+  ) {}
 
-  async execute(username: string, password: string): Promise<UserEntity | null> {
+  async execute(username: string, password: string): Promise<UserEntity> {
     const user = await this.repo.findByUsername(username);
-    if (!user) return null;
+    
+    if (!user) throw new UnauthorizedException('Invalid credentials');
+
     const isMatch = await bcrypt.compare(password, user.password);
-    return isMatch ? user : null;
+
+    if (!isMatch) throw new UnauthorizedException('Invalid credentials');
+    console.info('LoginUseCase.execute', {
+      username,
+      userId: user?.id,
+      passwordhash: await bcrypt.hash(password, 10),
+      dbPassword: user?.password,
+      isMatch
+    });
+    return user;
   }
 }

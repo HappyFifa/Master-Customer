@@ -4,16 +4,40 @@
 // The class can be used to create user objects that can be stored in a database or used
 // in application logic.
 
-export class UserEntity {
-  // constructor(
-  //   public readonly id: number,
-  //   public readonly username: string,
-  //   public readonly password: string,
-  //   public readonly role: 'admin' | 'user' | 'guest'
-  // ) {}
+import { ApiResponse } from "@nestjs/swagger";
+import { IsEnum, IsString } from "class-validator";
 
-    id: number;
-    username: string;
-    password: string;
-    role: 'admin' | 'user' | 'guest';
+export class UserEntity {
+  constructor(
+    public readonly id: string,
+    public readonly username: string,
+    public readonly password: string,
+    public readonly role: 'admin' | 'user' | 'guest',
+    public readonly email?: string,
+  ) {}
+}
+
+
+export class CreateUserDto {
+  @IsString()
+  username: string;
+
+  @IsString()
+  password: string;
+
+  @IsEnum(['admin', 'user', 'guest'])
+  role: 'admin' | 'user' | 'guest';
+}
+
+export class LoginDto {
+  @IsString()
+  username: string;
+
+  @IsString()
+  password: string;
+}
+
+@ApiResponse({ status: 200, type: LoginResponseDto })
+export class LoginResponseDto {
+  access_token: string;
 }
