@@ -14,6 +14,7 @@ export class UserEntity {
     public readonly password: string,
     public readonly role: 'admin' | 'user' | 'guest',
     public readonly email?: string,
+    public readonly refreshToken?: string
   ) {}
 }
 

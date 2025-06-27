@@ -1,14 +1,27 @@
 // File: src/features/auth/auth.controller.ts
 
-import { Controller, Post, Body, UseGuards, Request } from '@nestjs/common';
+import {
+  Controller,
+  Post,
+  Body,
+  UseGuards,
+  Request,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiBody, ApiResponse } from '@nestjs/swagger';
 import { AuthService } from './auth.service';
 import { CreateUserDto, LoginDto } from './domain/entity/UserEntity';
+import { JwtService } from '@nestjs/jwt';
+import { ConfigService } from '@nestjs/config';
 
 @ApiTags('auth')
 @Controller('auth')
 export class AuthController {
-  constructor(private readonly authService: AuthService) {}
+  constructor(
+    private readonly authService: AuthService,
+    private readonly jwtService: JwtService, // Assuming JwtService is imported from @nestjs/jwt
+    private readonly config: ConfigService, // Assuming ConfigService is imported from @nestjs/config
+  ) {}
 
   @Post('register')
   @ApiOperation({ summary: 'Register a new user' })
@@ -55,6 +68,41 @@ export class AuthController {
       throw error; // Rethrow to let Nest handle the error
     }
 
-    return getService; // ✅ return { access_token: '...' }
+    return { access_token: getService.access_token }; // Return the intended payload
+  }
+
+  @Post('refresh')
+  @ApiOperation({ summary: 'Login user' })
+  @ApiBody({
+    schema: {
+      type: 'object',
+      properties: {
+        refresh_token: { type: 'string' },
+      },
+    },
+  })
+  @ApiResponse({ status: 200, description: 'Login successful' })
+  async refresh(@Body('refresh_token') refreshToken: string) {
+    try {
+      const payload = this.jwtService.verify(refreshToken, {
+        secret: this.config.get('JWT_REFRESH_TOKEN_SECRET'),
+      });
+
+      const newAccessToken = this.jwtService.sign(
+        {
+          sub: payload.sub,
+          username: payload.username,
+          role: payload.role,
+        },
+        {
+          secret: this.config.get('JWT_ACCESS_TOKEN_SECRET'),
+          expiresIn: this.config.get('JWT_ACCESS_TOKEN_EXPIRES_IN'),
+        },
+      );
+
+      return { access_token: newAccessToken };
+    } catch (err) {
+      throw new UnauthorizedException('Refresh token invalid or expired');
+    }
   }
 }

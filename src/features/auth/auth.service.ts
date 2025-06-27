@@ -4,6 +4,7 @@ import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { RegisterUseCase } from './domain/usecase/AuthRegisterUsecase';
 import { LoginUseCase } from './domain/usecase/AuthLoginUsecase';
+import { ConfigService } from '@nestjs/config';
 
 @Injectable()
 export class AuthService {
@@ -11,6 +12,7 @@ export class AuthService {
     private readonly registerUseCase: RegisterUseCase,
     private readonly loginUseCase: LoginUseCase,
     private readonly jwtService: JwtService,
+    private readonly config: ConfigService, // Assuming ConfigService is imported from @nestjs/config
   ) {}
 
   async register(
@@ -21,21 +23,31 @@ export class AuthService {
     return this.registerUseCase.execute(username, password, role);
   }
 
-  async login(username: string, password: string):Promise<{ access_token: string }> {
+
+  async login(
+    username: string,
+    password: string,
+  ): Promise<{
+    access_token: string;
+    refresh_token: string;
+  }> {
     const user = await this.loginUseCase.execute(username, password);
+    const payload = { sub: user.id, username: user.username, role: user.role };
 
-    if (!user) {
-      throw new UnauthorizedException('Invalid credentials');
-    }
-
-    console.info('AuthService.login', {
-      username,
-      userId: user.id,
-      role: user.role,
-      // dbPassword: user.password, // Removed for security reasons
+    const accessToken = this.jwtService.sign(payload, {
+      secret: this.config.get<string>('JWT_ACCESS_TOKEN_SECRET'),
+      expiresIn: this.config.get<string>('JWT_ACCESS_TOKEN_EXPIRES_IN'),
     });
 
-    const payload = { username: user.username, sub: user.id, role: user.role };
-    return { access_token: this.jwtService.sign(payload) };
+    const refreshToken = this.jwtService.sign(payload, {
+      secret: this.config.get<string>('JWT_REFRESH_TOKEN_SECRET'),
+      expiresIn: this.config.get<string>('JWT_REFRESH_TOKEN_EXPIRES_IN'),
+    });
+
+    // TODO: Implement refresh token persistence for revocation support if needed
+    return {
+      access_token: accessToken,
+      refresh_token: refreshToken,
+    };
   }
 }

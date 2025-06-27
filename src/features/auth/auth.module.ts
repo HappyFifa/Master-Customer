@@ -19,9 +19,11 @@ import { JwtStrategy } from 'src/core/strategy/jwt.strategy';
       imports: [ConfigModule],
       inject: [ConfigService],
       useFactory: async (config: ConfigService) => ({
-        secret: config.get<string>('JWT_SECRET'),
+        secret:
+          config.get<string>('JWT_ACCESS_TOKEN_SECRET') ??
+          config.get('JWT_SECRET'),
         signOptions: {
-          expiresIn: config.get<string>('JWT_EXPIRES_IN') || '1d',
+          expiresIn: config.get<string>('JWT_ACCESS_TOKEN_EXPIRES_IN') ?? '15m',
         },
       }),
     }),
