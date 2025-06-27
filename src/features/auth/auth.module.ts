@@ -6,11 +6,13 @@ import { RegisterUseCase } from "./domain/usecase/AuthRegisterUsecase";
 import { JwtService } from "@nestjs/jwt";
 import { UserRepository } from "./domain/repository/UserRepository";
 import { UserDatasource } from "./data/datasource/UserDatasource";
+import { PrismaService } from "src/core/services/prisma.service";
 
 
 @Module({
   controllers: [AuthController],
   providers: [
+    PrismaService,
     JwtService,
     UserDatasource,
     {

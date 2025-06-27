@@ -1,3 +1,10 @@
+// File : src/features/auth/domain/usecase/LoginUseCase.ts
+// This file defines the LoginUseCase class, which handles user login functionality.
+// It includes methods for validating user credentials and returning user information if successful.
+// It uses bcrypt for password hashing and a user repository for data access.
+//// It is part of the authentication feature in a NestJS application.
+//
+
 import * as bcrypt from 'bcrypt';
 import { IUserRepository } from '../repository/IUserRepository';
 import { UserEntity } from '../entity/UserEntity';
