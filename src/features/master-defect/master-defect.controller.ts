@@ -1,14 +1,18 @@
 // File : master-defect.controller.ts
-import { Controller, Get } from '@nestjs/common';
+import { Controller, Get, UseGuards } from '@nestjs/common';
 import { MasterDefectService } from './master-defect.service';
+import { JwtAuthGuard } from 'src/core/guard/jwt-auth.guard';
+import { ApiBearerAuth } from '@nestjs/swagger';
 
 @Controller('master-defect')
 export class MasterDefectController {
   constructor(private readonly service: MasterDefectService) {}
 
+  @ApiBearerAuth('access-token')
+  @UseGuards(JwtAuthGuard)
   @Get()
   async paging() {
-    const page = parseInt(String(2)) || 2; // Default to page 1
+    const page = parseInt(String(1)) || 1; // Default to page 1
     const limit = parseInt(String(10), 10) || 10; // Default
     return this.service.paging(page, limit);
   }

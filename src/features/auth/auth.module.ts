@@ -10,6 +10,7 @@ import { UserRepository } from './domain/repository/UserRepository';
 import { UserDatasource } from './data/datasource/UserDatasource';
 import { PrismaService } from 'src/core/services/prisma.service';
 import { ConfigModule, ConfigService } from '@nestjs/config';
+import { JwtStrategy } from 'src/core/strategy/jwt.strategy';
 
 @Module({
   imports: [
@@ -36,6 +37,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
     RegisterUseCase,
     LoginUseCase,
     AuthService,
+    JwtStrategy,
   ],
   exports: [],
 })
