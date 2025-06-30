@@ -15,10 +15,6 @@ export interface PagingDataResponse<T> {
   totalPages: number;
 }
 
-// export interface DataRequest<T> {
-//   search?: T[];
-// }
-
 export interface PagingRequest<T> {
     current_page: number;
     total_page: number;
