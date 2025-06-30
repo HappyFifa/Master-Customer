@@ -1,6 +1,6 @@
 // File: src/features/auth/auth.service.ts
 
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { RegisterUseCase } from './domain/usecase/AuthRegisterUsecase';
 import { LoginUseCase } from './domain/usecase/AuthLoginUsecase';
@@ -20,9 +20,13 @@ export class AuthService {
     password: string,
     role: 'admin' | 'user' | 'guest',
   ) {
-    return this.registerUseCase.execute(username, password, role);
+    try {
+      return await this.registerUseCase.execute(username, password, role);
+    } catch (error) {
+      console.error('AuthService.register error:', error);
+      throw error; // Biar NestJS balikin error yang sesuai
+    }
   }
-
 
   async login(
     username: string,
