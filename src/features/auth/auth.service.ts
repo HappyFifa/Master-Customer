@@ -28,27 +28,43 @@ export class AuthService {
     }
   }
 
-  async login(
-    username: string,
-    password: string,
-  ): Promise<{
-    access_token: string;
-    refresh_token: string;
-  }> {
+  // async login(
+  //   username: string,
+  //   password: string,
+  // ): Promise<{
+  //   access_token: string;
+  //   refresh_token: string;
+  // }> {
+  //   const user = await this.loginUseCase.execute(username, password);
+  //   const payload = { sub: user.id, username: user.username, role: user.role };
+
+  //   const accessToken = this.jwtService.sign(payload);
+
+  //   const refreshToken = this.jwtService.sign(payload, {
+  //     secret: this.config.get<string>('JWT_REFRESH_TOKEN_SECRET'),
+  //     expiresIn: this.config.get<string>('JWT_REFRESH_TOKEN_EXPIRES_IN'),
+  //   });
+
+  //   // TODO: Implement refresh token persistence for revocation support if needed
+  //   return {
+  //     access_token: accessToken,
+  //     refresh_token: refreshToken,
+  //   };
+  // }
+
+  async login(username: string, password: string) {
     const user = await this.loginUseCase.execute(username, password);
     const payload = { sub: user.id, username: user.username, role: user.role };
 
-    const accessToken = this.jwtService.sign(payload, {
-      secret: this.config.get<string>('JWT_ACCESS_TOKEN_SECRET'),
-      expiresIn: this.config.get<string>('JWT_ACCESS_TOKEN_EXPIRES_IN'),
-    });
-
+    const accessToken = this.jwtService.sign(payload); // pakai config default dari module
     const refreshToken = this.jwtService.sign(payload, {
       secret: this.config.get<string>('JWT_REFRESH_TOKEN_SECRET'),
-      expiresIn: this.config.get<string>('JWT_REFRESH_TOKEN_EXPIRES_IN'),
+      expiresIn:
+        this.config
+          .get<string>('JWT_REFRESH_TOKEN_EXPIRES_IN')
+          ?.replace(/['"]/g, '') ?? '15m',
     });
 
-    // TODO: Implement refresh token persistence for revocation support if needed
     return {
       access_token: accessToken,
       refresh_token: refreshToken,
