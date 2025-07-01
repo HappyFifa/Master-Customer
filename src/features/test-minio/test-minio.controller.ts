@@ -11,6 +11,7 @@ import {
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import {
+  ApiBearerAuth,
   ApiBody,
   ApiConsumes,
   ApiOperation,
@@ -24,6 +25,7 @@ import {
   UploadFileResponseDto,
 } from './domain/entity/TestMinioEntity';
 import { multerOptions } from 'src/core/utils/multer.config';
+import { Auth } from 'src/core/guard/composite-auth.guard';
 
 @ApiTags('MinIO')
 @Controller('test-minio')
@@ -66,6 +68,8 @@ export class TestMinioController {
     return { url };
   }
 
+  @ApiBearerAuth('access-token')
+  @Auth('admin') // ⛔ hanya admin yang bisa
   @Delete(':objectName')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Delete file from MinIO' })
