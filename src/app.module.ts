@@ -9,13 +9,15 @@ import { LoggerMiddleware } from './core/middleware/logger.middleware';
 import { AuthModule } from './features/auth/auth.module';
 import { ConfigModule } from '@nestjs/config';
 import { TestMessageModule } from './features/test-message/test-message.module';
+import { TestMinioModule } from './features/test-minio/test-minio.module';
 
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
     AuthModule,
     MasterDefectModule,
-    TestMessageModule
+    TestMessageModule,
+    TestMinioModule
     // ,TestModule
     ],
   controllers: [AppController],
