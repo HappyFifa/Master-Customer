@@ -3,7 +3,7 @@ import { Module } from '@nestjs/common';
 import { MasterDefectController } from './master-defect.controller';
 import { MasterDefectService } from './master-defect.service';
 
-import { MasterDefectUsecasePaging } from './domain/usecase/MasterDefectUsecasePaging';
+import { MasterDefectPagingUsecase } from './domain/usecase/MasterDefectPagingUsecase';
 import { MasterDefectRepository } from './domain/repository/MasterDefectRepository';
 import { MasterDefectDatasource } from './data/datasource/MasterDefectDatasource';
 import { PrismaService } from 'src/core/services/prisma.service';
@@ -13,12 +13,11 @@ import { PrismaService } from 'src/core/services/prisma.service';
   providers: [
     PrismaService,  // ✅ Tambah di providers!
     MasterDefectDatasource,
-    // MasterDefectRepository,
     {
       provide: 'IMasterDefectRepository',
       useClass: MasterDefectRepository,
     },
-    MasterDefectUsecasePaging,
+    MasterDefectPagingUsecase,
     MasterDefectService,
   ],
   exports: [MasterDefectService],

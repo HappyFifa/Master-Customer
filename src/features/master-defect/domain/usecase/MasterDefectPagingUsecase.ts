@@ -3,7 +3,7 @@ import { Injectable, Inject } from '@nestjs/common';
 import { IMasterDefectRepository } from '../repository/IMasterDefectRepository';
 
 @Injectable()
-export class MasterDefectUsecasePaging {
+export class MasterDefectPagingUsecase {
   constructor(
     @Inject('IMasterDefectRepository')
     private readonly repository: IMasterDefectRepository,

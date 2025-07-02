@@ -1,7 +1,6 @@
 // File : master-defect.controller.ts
 import { Controller, Get, UseGuards } from '@nestjs/common';
 import { MasterDefectService } from './master-defect.service';
-// import { JwtAuthGuard } from 'src/core/guard/jwt-auth.guard';
 import { ApiBearerAuth } from '@nestjs/swagger';
 import { Auth } from 'src/core/guard/composite-auth.guard';
 

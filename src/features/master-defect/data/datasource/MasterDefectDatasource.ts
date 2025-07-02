@@ -7,7 +7,6 @@ import {
 } from '@nestjs/common';
 import { PrismaService } from 'src/core/services/prisma.service';
 import { MasterDefectEntity as Entity } from '../../domain/entity/MasterDefectEntity';
-import { Prisma } from 'generated/prisma';
 import { PagingDataResponse } from 'src/core/domain/DataTransferObject';
 
 @Injectable()

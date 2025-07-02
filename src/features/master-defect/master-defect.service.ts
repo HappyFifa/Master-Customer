@@ -1,11 +1,11 @@
 // File : master-defect.service.ts
 import { Injectable } from '@nestjs/common';
-import { MasterDefectUsecasePaging } from './domain/usecase/MasterDefectUsecasePaging';
+import { MasterDefectPagingUsecase } from './domain/usecase/MasterDefectPagingUsecase';
 
 @Injectable()
 export class MasterDefectService {
   constructor(
-    private readonly pagingUsecase: MasterDefectUsecasePaging,
+    private readonly pagingUsecase: MasterDefectPagingUsecase,
   ) {}
   /**
    * Get paginated list of master defects
