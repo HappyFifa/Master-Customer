@@ -1,5 +1,5 @@
 // File : src/features/master-defect/domain/entity/MasterDefectEntity.ts
-import { IsNotEmpty, IsString, MaxLength } from 'class-validator';
+import { IsNotEmpty, IsNumber, IsOptional, IsString, MaxLength } from 'class-validator';
 
 export class MasterDefectEntity {
   constructor(
@@ -12,14 +12,22 @@ export class MasterDefectEntity {
 }
 
 export class MasterDefectCreateDto {
+  @IsNumber()
   areaId: number;
+
+  @IsNumber()
   dfctId: number;
+
+  @IsOptional()
+  @IsNumber()
   idfctNo?: number;
 
   @IsNotEmpty()
   @IsString()
   @MaxLength(22)
-  idfct?: string;
+  idfct: string;
 
+  @IsNotEmpty()
+  @IsString()
   rowguid: string;
 }

@@ -1,8 +1,9 @@
 // File : master-defect.controller.ts
-import { Controller, Get, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, HttpStatus, Post, UseGuards } from '@nestjs/common';
 import { MasterDefectService } from './master-defect.service';
 import { ApiBearerAuth } from '@nestjs/swagger';
 import { Auth } from 'src/core/guard/composite-auth.guard';
+import { MasterDefectCreateDto } from './domain/entity/MasterDefectEntity';
 
 @Controller('master-defect')
 export class MasterDefectController {
@@ -16,4 +17,15 @@ export class MasterDefectController {
     const limit = parseInt(String(10), 10) || 10; // Default
     return this.service.paging(page, limit);
   }
+  // @Get(':dfctId')
+  // async findById(@Param('dfctId') dfctId: number) {
+  //   return this.service.findById(dfctId);
+  // }
+  // @Auth('admin') // ⛔ juga hanya admin yang bisa create
+  @Post()
+  @HttpCode(HttpStatus.CREATED)
+  async create(@Body() dto: MasterDefectCreateDto) {
+    return this.service.create(dto);
+  }
 }
+
