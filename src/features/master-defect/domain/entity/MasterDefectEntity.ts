@@ -9,14 +9,6 @@ export class MasterDefectEntity {
     public readonly idfctNo?: number,
     public readonly idfct?: string,
   ) {}
-  // areaId: number;
-  // dfctId: number;
-  // idfctNo?: number;
-  // @IsNotEmpty()
-  // @IsString()
-  // @MaxLength(22)
-  // idfct?: string;
-  // rowguid: string;
 }
 
 export class MasterDefectCreateDto {
