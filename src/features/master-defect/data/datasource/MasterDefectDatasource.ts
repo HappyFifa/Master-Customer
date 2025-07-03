@@ -9,6 +9,8 @@ import {
 import { PrismaService } from 'src/core/services/prisma.service';
 import { MasterDefectEntity as Entity } from '../../domain/entity/MasterDefectEntity';
 import { PagingDataResponse } from 'src/core/domain/DataTransferObject';
+import { randomUUID } from 'crypto';
+import { v4 as uuid } from 'uuid';
 
 @Injectable()
 export class MasterDefectDatasource {
@@ -87,7 +89,7 @@ export class MasterDefectDatasource {
           DFCT_ID: data.dfctId,
           IDFCTNO: data.idfctNo ?? null,
           IDFCT: data.idfct ?? null,
-          rowguid: data.rowguid,
+          rowguid: uuid(), // Generate new UUID for rowguid
         },
       });
     } catch (err) {

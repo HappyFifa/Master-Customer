@@ -42,8 +42,7 @@ export class MasterDefectController {
           description: 'Defect Number',
           nullable: true,
         },
-        idfct: { type: 'string', description: 'Defect Identifier' },
-        rowguid: { type: 'string', description: 'Row GUID' },
+        idfct: { type: 'string', description: 'Defect Identifier' }
       },
     },
   })
