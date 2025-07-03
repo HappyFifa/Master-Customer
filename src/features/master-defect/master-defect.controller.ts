@@ -2,6 +2,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   HttpCode,
   HttpStatus,
@@ -67,5 +68,13 @@ export class MasterDefectController {
   @HttpCode(200)
   update(@Param('rowguid') rowguid: string, @Body() dto: { idfct?: string }) {
     return this.service.update(rowguid, dto);
+  }
+
+  @Delete(':rowguid')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'Delete a master defect by rowguid' }) // ✅
+  @Auth('admin') // ⛔ hanya admin yang bisa delete
+  async delete(@Param('rowguid') rowguid: string) {
+    return this.service.delete(rowguid);
   }
 }

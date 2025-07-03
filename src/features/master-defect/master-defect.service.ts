@@ -5,6 +5,7 @@ import { MasterDefectCreateUsecase } from './domain/usecase/MasterDefectCreateUs
 import {MasterDefectUpdateUsecase} from './domain/usecase/MasterDefectUpdateUsecase';
 import { MasterDefectEntity } from './domain/entity/MasterDefectEntity';
 import { MasterDefectCreateDto } from './presentation/dto/MasterDefectCreateDto';
+import { MasterDefectDeleteUsecase } from './domain/usecase/MasterDefectDeleteUsecase';
 
 @Injectable()
 export class MasterDefectService {
@@ -12,6 +13,7 @@ export class MasterDefectService {
     private readonly pagingUsecase: MasterDefectPagingUsecase,
     private readonly createUsecase: MasterDefectCreateUsecase,
     private readonly updateUsecase: MasterDefectUpdateUsecase,
+    private readonly deleteUsecase: MasterDefectDeleteUsecase,
   ) {}
   /**
    * Get paginated list of master defects
@@ -52,5 +54,14 @@ export class MasterDefectService {
    */
   async update(rowguid: string, data: { idfct?: string }): Promise<void> {
     return this.updateUsecase.execute(rowguid, data); 
+  }
+
+  /**
+   * Delete a master defect by rowguid
+   * @param rowguid - Unique identifier for the defect
+   * @returns void
+   */
+  async delete(rowguid: string): Promise<void> {
+    return this.deleteUsecase.execute(rowguid);
   }
 }
