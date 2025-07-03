@@ -1,6 +1,7 @@
 // File : src/features/master-defect/data/datasource/MasterDefectDatasource.ts
 
 import {
+  ConflictException,
   Injectable,
   InternalServerErrorException,
   Logger,
@@ -90,6 +91,21 @@ export class MasterDefectDatasource {
   // ✅ Create - parameterized to avoid injection
   async create(data: Entity): Promise<void> {
     try {
+      const existing = await this.prisma.masterDefect.findUnique({
+        where: {
+          AREA_ID_DFCT_ID_IDFCTNO: {
+            AREA_ID: data.areaId,
+            DFCT_ID: data.dfctId,
+            IDFCTNO: data.idfctNo ?? 0,
+          },
+        },
+      });
+
+      if (existing) {
+        throw new ConflictException(
+          'Defect with the same primary key already exists.',
+        );
+      }
       await this.prisma.masterDefect.create({
         data: {
           AREA_ID: data.areaId,
@@ -108,6 +124,15 @@ export class MasterDefectDatasource {
   // ✅ Update - parameterized
   async update(rowguid: string, update: { idfct?: string }): Promise<void> {
     try {
+      const existing = await this.prisma.masterDefect.findUnique({
+        where: { rowguid },
+      });
+
+      if (!existing) {
+        throw new NotFoundException(
+          `Defect with rowguid ${rowguid} not found.`,
+        );
+      }
       await this.prisma.masterDefect.update({
         where: { rowguid },
         data: {
@@ -123,6 +148,15 @@ export class MasterDefectDatasource {
   // ✅ Delete - parameterized
   async delete(rowguid: string): Promise<void> {
     try {
+      const existing = await this.prisma.masterDefect.findUnique({
+        where: { rowguid },
+      });
+
+      if (!existing) {
+        throw new NotFoundException(
+          `Defect with rowguid ${rowguid} not found.`,
+        );
+      }
       await this.prisma.masterDefect.delete({
         where: { rowguid },
       });

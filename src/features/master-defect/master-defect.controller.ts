@@ -16,6 +16,7 @@ import { MasterDefectService } from './master-defect.service';
 import { ApiBearerAuth, ApiBody, ApiOperation } from '@nestjs/swagger';
 import { Auth } from 'src/core/guard/composite-auth.guard';
 import { MasterDefectCreateDto } from './presentation/dto/MasterDefectCreateDto';
+import { MasterDefectUpdateDto } from './presentation/dto/MasterDefectUpdateDto';
 
 @Controller('master-defect')
 export class MasterDefectController {
@@ -66,7 +67,7 @@ export class MasterDefectController {
   })
   @Put(':rowguid')
   @HttpCode(200)
-  update(@Param('rowguid') rowguid: string, @Body() dto: { idfct?: string }) {
+  update(@Param('rowguid') rowguid: string, @Body() dto: MasterDefectUpdateDto) {
     return this.service.update(rowguid, dto);
   }
 
