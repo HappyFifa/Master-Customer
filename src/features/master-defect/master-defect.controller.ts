@@ -10,7 +10,6 @@ import {
   Post,
   Put,
   Query,
-  UseGuards,
 } from '@nestjs/common';
 import { MasterDefectService } from './master-defect.service';
 import { ApiBearerAuth, ApiBody, ApiOperation } from '@nestjs/swagger';
