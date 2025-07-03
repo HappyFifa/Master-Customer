@@ -19,17 +19,18 @@ model AuthUser {
   GRP_ID         String
   EMAIL          String?
 
-  @@map("M_USER")
+  @@map("TB_M_USER")
 }
 
 model MasterDefect {
   AREA_ID Int
   DFCT_ID Int
-  IDFCTNO Int?
+  IDFCTNO Int
   IDFCT   String? @db.VarChar(22)
-  rowguid String  @id @db.UniqueIdentifier
+  rowguid String @unique @default(dbgenerated()) @db.UniqueIdentifier
 
-  @@map("M_DFCT")
+  @@id([AREA_ID, DFCT_ID, IDFCTNO]) // 👈 Composite Primary Key
+  @@map("TB_M_DFCT")
 }
 
 model MasterDefectCategory {
@@ -45,5 +46,5 @@ model MasterDefectCategory {
   POS_RESP   String? @db.VarChar(20)
   RPK_STS    String? @db.VarChar(255)
 
-  @@map("M_DFCTG_CTG")
+  @@map("TB_M_DFCTG_CTG")
 }

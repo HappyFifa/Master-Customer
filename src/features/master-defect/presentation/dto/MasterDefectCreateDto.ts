@@ -16,5 +16,6 @@ export class MasterDefectCreateDto {
   @MaxLength(22)
   idfct: string;
 
+  @IsOptional()
   rowguid?: string;
 }

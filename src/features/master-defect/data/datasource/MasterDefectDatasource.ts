@@ -9,8 +9,8 @@ import {
 import { PrismaService } from 'src/core/services/prisma.service';
 import { MasterDefectEntity as Entity } from '../../domain/entity/MasterDefectEntity';
 import { PagingDataResponse } from 'src/core/domain/DataTransferObject';
-import { randomUUID } from 'crypto';
 import { v4 as uuid } from 'uuid';
+import { MasterDefectFindDto } from '../../presentation/dto/MasterDefectFindDto';
 
 @Injectable()
 export class MasterDefectDatasource {
@@ -57,13 +57,19 @@ export class MasterDefectDatasource {
   }
 
   // findById sebaiknya return Entity saja, bukan PagingDataResponse
-  async findById(dfctId: number): Promise<Entity> {
+  async findById(req:MasterDefectFindDto): Promise<Entity> {
     try {
-      const result = await this.prisma.masterDefect.findFirst({
-        where: { DFCT_ID: dfctId },
+      const result = await this.prisma.masterDefect.findUnique({
+        where: {
+          AREA_ID_DFCT_ID_IDFCTNO: {
+            AREA_ID: req.areaId, // Assuming AREA_ID is always 1 for this example
+            DFCT_ID: req.dfctId,
+            IDFCTNO: req.idfctNo ?? 0, // Provide a default value if idfctNo is undefined
+          },
+        },
       });
       if (!result) {
-        throw new NotFoundException(`Defect with ID ${dfctId} not found`);
+        throw new NotFoundException(`Defect with ID ${req.dfctId} not found`);
       }
       return new Entity(
         result.AREA_ID,
@@ -75,7 +81,7 @@ export class MasterDefectDatasource {
     } catch (err) {
       this.logger.error(`Failed to fetch defect`, err.stack);
       throw new InternalServerErrorException(
-        `Failed to fetch defect with ID ${dfctId}`,
+        `Failed to fetch defect with ID ${req.dfctId}`,
       );
     }
   }
@@ -87,7 +93,7 @@ export class MasterDefectDatasource {
         data: {
           AREA_ID: data.areaId,
           DFCT_ID: data.dfctId,
-          IDFCTNO: data.idfctNo ?? null,
+          IDFCTNO: data.idfctNo ?? 0,
           IDFCT: data.idfct ?? null,
           rowguid: uuid(), // Generate new UUID for rowguid
         },

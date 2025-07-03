@@ -5,6 +5,7 @@ import { MasterDefectCreateUsecase } from './domain/usecase/MasterDefectCreateUs
 import { MasterDefectEntity } from './domain/entity/MasterDefectEntity';
 import { MasterDefectCreateDto } from './presentation/dto/MasterDefectCreateDto';
 
+
 @Injectable()
 export class MasterDefectService {
   constructor(

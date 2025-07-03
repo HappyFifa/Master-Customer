@@ -14,6 +14,7 @@ import { ApiBearerAuth, ApiBody, ApiOperation } from '@nestjs/swagger';
 import { Auth } from 'src/core/guard/composite-auth.guard';
 import { MasterDefectCreateDto } from './presentation/dto/MasterDefectCreateDto';
 
+
 @Controller('master-defect')
 export class MasterDefectController {
   constructor(private readonly service: MasterDefectService) {}
