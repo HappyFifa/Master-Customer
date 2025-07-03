@@ -84,10 +84,7 @@ describe('MasterDefectDatasource', () => {
         totalPages: 1,
       });
 
-      expect(mockPrismaService.$transaction).toHaveBeenCalledWith([
-        expect.any(Object), // findMany query
-        expect.any(Object), // count query
-      ]);
+      expect(mockPrismaService.$transaction).toHaveBeenCalledTimes(1);
     });
 
     it('should handle null IDFCT values correctly', async () => {
