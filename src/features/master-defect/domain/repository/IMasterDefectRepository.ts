@@ -2,6 +2,7 @@
 
 import { PagingDataResponse } from 'src/core/domain/DataTransferObject';
 import { MasterDefectEntity as Entity } from '../entity/MasterDefectEntity';
+import { MasterDefectFindDto } from '../../presentation/dto/MasterDefectFindDto';
 
 export abstract class IMasterDefectRepository {
   /**
@@ -13,7 +14,7 @@ export abstract class IMasterDefectRepository {
    * Ambil data MasterDefect by DFCT_ID
    * @param dfctId 
    */
-  abstract findById(dfctId: number): Promise<Entity>;
+  abstract findById(req:MasterDefectFindDto): Promise<Entity>;
 
   /**
    * Buat data MasterDefect baru
@@ -26,11 +27,11 @@ export abstract class IMasterDefectRepository {
    * @param dfctId 
    * @param data 
    */
-  abstract update(dfctId: number, data: Partial<Entity>): Promise<void>;
+  abstract update(rowguid: string, data: Partial<Entity>): Promise<void>;
 
   /**
    * Hapus data MasterDefect by DFCT_ID
    * @param dfctId 
    */
-  abstract delete(dfctId: number): Promise<void>;
+  abstract delete(dowguid: string): Promise<void>;
 }

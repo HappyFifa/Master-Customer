@@ -7,15 +7,11 @@ export class MasterDefectCreateDto {
   @IsNumber()
   dfctId: number;
 
-  @IsOptional()
   @IsNumber()
-  idfctNo?: number;
+  idfctNo: number;
 
-  @IsNotEmpty()
+  @IsOptional()
   @IsString()
   @MaxLength(22)
-  idfct: string;
-
-  @IsOptional()
-  rowguid?: string;
+  idfct?: string;
 }

@@ -8,6 +8,7 @@ import { MasterDefectRepository } from './domain/repository/MasterDefectReposito
 import { MasterDefectDatasource } from './data/datasource/MasterDefectDatasource';
 import { PrismaService } from 'src/core/services/prisma.service';
 import { MasterDefectCreateUsecase } from './domain/usecase/MasterDefectCreateUsecase';
+import { MasterDefectUpdateUsecase } from './domain/usecase/MasterDefectUpdateUsecase';
 
 @Module({
   controllers: [MasterDefectController],
@@ -20,6 +21,7 @@ import { MasterDefectCreateUsecase } from './domain/usecase/MasterDefectCreateUs
     },
     MasterDefectPagingUsecase,
     MasterDefectCreateUsecase,
+    MasterDefectUpdateUsecase,
     MasterDefectService,
   ],
   exports: [MasterDefectService],

@@ -5,6 +5,7 @@ import { IMasterDefectRepository } from './IMasterDefectRepository';
 import { MasterDefectDatasource } from '../../data/datasource/MasterDefectDatasource';
 import { MasterDefectEntity as Entity} from '../entity/MasterDefectEntity';
 import { PagingDataResponse } from 'src/core/domain/DataTransferObject';
+import { MasterDefectFindDto } from '../../presentation/dto/MasterDefectFindDto';
 
 @Injectable()
 export class MasterDefectRepository implements IMasterDefectRepository {
@@ -16,8 +17,8 @@ export class MasterDefectRepository implements IMasterDefectRepository {
   }
 
   // ✅ Ambil by ID
-  async findById(dfctId: number): Promise<Entity> {
-    return this.datasource.findById(dfctId);
+  async findById(req:MasterDefectFindDto): Promise<Entity> {
+    return this.datasource.findById(req);
   }
 
   // ✅ Insert
@@ -26,12 +27,12 @@ export class MasterDefectRepository implements IMasterDefectRepository {
   }
 
   // ✅ Update
-  async update(dfctId: number, data: Partial<Entity>): Promise<void> {
-    return this.datasource.update(dfctId, data);
+  async update(rowguid: string, data: Partial<Entity>): Promise<void> {
+    return this.datasource.update(rowguid, data);
   }
 
   // ✅ Delete
-  async delete(dfctId: number): Promise<void> {
-    return this.datasource.delete(dfctId);
+  async delete(rowguid: string): Promise<void> {
+    return this.datasource.delete(rowguid);
   }
 }

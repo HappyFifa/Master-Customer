@@ -2,15 +2,16 @@
 import { Injectable } from '@nestjs/common';
 import { MasterDefectPagingUsecase } from './domain/usecase/MasterDefectPagingUsecase';
 import { MasterDefectCreateUsecase } from './domain/usecase/MasterDefectCreateUsecase';
+import {MasterDefectUpdateUsecase} from './domain/usecase/MasterDefectUpdateUsecase';
 import { MasterDefectEntity } from './domain/entity/MasterDefectEntity';
 import { MasterDefectCreateDto } from './presentation/dto/MasterDefectCreateDto';
-
 
 @Injectable()
 export class MasterDefectService {
   constructor(
     private readonly pagingUsecase: MasterDefectPagingUsecase,
     private readonly createUsecase: MasterDefectCreateUsecase,
+    private readonly updateUsecase: MasterDefectUpdateUsecase,
   ) {}
   /**
    * Get paginated list of master defects
@@ -38,10 +39,18 @@ export class MasterDefectService {
     const entity = new MasterDefectEntity(
       dto.areaId,
       dto.dfctId,
-      dto.rowguid,
       dto.idfctNo,
       dto.idfct,
     );
     return this.createUsecase.execute(entity);
+  }
+  /**
+   * Update an existing master defect
+   * @param rowguid - Unique identifier for the defect
+   * @param dto - Data to update
+   * @returns Updated master defect entity
+   */
+  async update(rowguid: string, data: { idfct?: string }): Promise<void> {
+    return this.updateUsecase.execute(rowguid, data); 
   }
 }

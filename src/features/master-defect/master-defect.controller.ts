@@ -5,7 +5,9 @@ import {
   Get,
   HttpCode,
   HttpStatus,
+  Param,
   Post,
+  Put,
   Query,
   UseGuards,
 } from '@nestjs/common';
@@ -13,7 +15,6 @@ import { MasterDefectService } from './master-defect.service';
 import { ApiBearerAuth, ApiBody, ApiOperation } from '@nestjs/swagger';
 import { Auth } from 'src/core/guard/composite-auth.guard';
 import { MasterDefectCreateDto } from './presentation/dto/MasterDefectCreateDto';
-
 
 @Controller('master-defect')
 export class MasterDefectController {
@@ -43,7 +44,7 @@ export class MasterDefectController {
           description: 'Defect Number',
           nullable: true,
         },
-        idfct: { type: 'string', description: 'Defect Identifier' }
+        idfct: { type: 'string', description: 'Defect Identifier' },
       },
     },
   })
@@ -51,5 +52,20 @@ export class MasterDefectController {
   @HttpCode(HttpStatus.CREATED)
   async create(@Body() dto: MasterDefectCreateDto) {
     return this.service.create(dto);
+  }
+
+  @ApiOperation({ summary: 'Update an existing master defect' }) // ✅
+  @ApiBody({
+    schema: {
+      type: 'object',
+      properties: {
+        idfct: { type: 'string', description: 'Defect Identifier' },
+      },
+    },
+  })
+  @Put(':rowguid')
+  @HttpCode(200)
+  update(@Param('rowguid') rowguid: string, @Body() dto: { idfct?: string }) {
+    return this.service.update(rowguid, dto);
   }
 }
