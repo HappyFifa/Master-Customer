@@ -1,6 +1,7 @@
 // domain/usecase/MasterDefectUsecaseCreate.ts
 import { Injectable, Inject } from '@nestjs/common';
 import { IMasterDefectRepository } from '../repository/IMasterDefectRepository';
+import { MasterDefectEntity } from '../entity/MasterDefectEntity';
 
 @Injectable()
 export class MasterDefectCreateUsecase {
@@ -9,7 +10,7 @@ export class MasterDefectCreateUsecase {
     private readonly repository: IMasterDefectRepository,
   ) {}
 
-  async execute(data: any): Promise<any> {
+  async execute(data: MasterDefectEntity): Promise<void> {
     return this.repository.create(data);
   }
 }

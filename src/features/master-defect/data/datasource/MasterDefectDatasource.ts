@@ -3,6 +3,7 @@
 import {
   Injectable,
   InternalServerErrorException,
+  Logger,
   NotFoundException,
 } from '@nestjs/common';
 import { PrismaService } from 'src/core/services/prisma.service';
@@ -11,6 +12,7 @@ import { PagingDataResponse } from 'src/core/domain/DataTransferObject';
 
 @Injectable()
 export class MasterDefectDatasource {
+  private readonly logger = new Logger(MasterDefectDatasource.name);
   constructor(private readonly prisma: PrismaService) {}
 
   // findAll pakai Prisma ORM, biar gampang filter, sort, include relations:
@@ -47,6 +49,7 @@ export class MasterDefectDatasource {
         totalPages,
       };
     } catch (err) {
+      this.logger.error(`Failed to fetch defect`, err.stack);
       throw new InternalServerErrorException('Failed to fetch master defects');
     }
   }
@@ -68,6 +71,7 @@ export class MasterDefectDatasource {
         result.IDFCT ?? undefined,
       );
     } catch (err) {
+      this.logger.error(`Failed to fetch defect`, err.stack);
       throw new InternalServerErrorException(
         `Failed to fetch defect with ID ${dfctId}`,
       );
@@ -87,6 +91,7 @@ export class MasterDefectDatasource {
         },
       });
     } catch (err) {
+      this.logger.error('Error saat create defect', err);
       throw new InternalServerErrorException('Failed to create master defect');
     }
   }
@@ -101,6 +106,7 @@ export class MasterDefectDatasource {
         },
       });
     } catch (err) {
+      this.logger.error(`Failed to update defect with ID ${dfctId}`, err);
       throw new InternalServerErrorException(
         `Failed to update defect with ID ${dfctId}`,
       );
@@ -114,6 +120,7 @@ export class MasterDefectDatasource {
         where: { DFCT_ID: dfctId },
       });
     } catch (err) {
+      this.logger.error(`Failed to delete defect with ID ${dfctId}`, err);
       throw new InternalServerErrorException(
         `Failed to delete defect with ID ${dfctId}`,
       );
