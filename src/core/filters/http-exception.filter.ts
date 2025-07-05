@@ -3,7 +3,7 @@ import {
   Catch,
   ArgumentsHost,
   HttpException,
-  HttpStatus,
+  InternalServerErrorException,
 } from '@nestjs/common';
 import { Request, Response } from 'express';
 
@@ -17,12 +17,19 @@ export class AllExceptionsFilter implements ExceptionFilter {
     const status =
       exception instanceof HttpException
         ? exception.getStatus()
-        : HttpStatus.INTERNAL_SERVER_ERROR;
+        : 500;
 
     const message =
       exception instanceof HttpException
         ? exception.getResponse()
-        : 'Internal server error';
+        : 'Terjadi kesalahan di server. Silakan coba lagi nanti.';
+
+    console.error('🔥 Exception caught:', {
+      path: request.url,
+      method: request.method,
+      status,
+      error: exception instanceof Error ? exception.message : exception,
+    });
 
     response.status(status).json({
       statusCode: status,

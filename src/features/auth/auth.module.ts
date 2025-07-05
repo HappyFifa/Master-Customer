@@ -23,7 +23,7 @@ import { JwtStrategy } from 'src/core/strategy/jwt.strategy';
           config.get<string>('JWT_ACCESS_TOKEN_SECRET') ??
           config.get('JWT_SECRET'),
         signOptions: {
-          expiresIn: config.get<string>('JWT_ACCESS_TOKEN_EXPIRES_IN') ?? '15m',
+          expiresIn: config.get<string>('JWT_ACCESS_TOKEN_EXPIRES_IN')?.replace(/['"]/g, '') || '1h',
         },
       }),
     }),

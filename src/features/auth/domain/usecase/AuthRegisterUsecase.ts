@@ -12,7 +12,6 @@ import { v4 as uuidv4 } from 'uuid'
 import { ConflictException, Inject, Injectable } from '@nestjs/common';
 
 @Injectable()
-@Injectable()
 export class RegisterUseCase {
   constructor(
     @Inject('IUserRepository')
