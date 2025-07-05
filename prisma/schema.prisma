@@ -25,10 +25,11 @@ model AuthUser {
 model MasterDefect {
   AREA_ID Int
   DFCT_ID Int
-  IDFCTNO Int?
+  IDFCTNO Int
   IDFCT   String? @db.VarChar(22)
-  rowguid String  @id @db.UniqueIdentifier
+  rowguid String @unique @default(dbgenerated()) @db.UniqueIdentifier
 
+  @@id([AREA_ID, DFCT_ID, IDFCTNO]) // 👈 Composite Primary Key
   @@map("M_DFCT")
 }
 

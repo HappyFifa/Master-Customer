@@ -1,15 +1,16 @@
-// domain/usecase/MasterDefectUsecasePaging.ts
+// domain/usecase/MasterDefectUsecaseCreate.ts
 import { Injectable, Inject } from '@nestjs/common';
 import { IMasterDefectRepository } from '../repository/IMasterDefectRepository';
+import { MasterDefectEntity } from '../entity/MasterDefectEntity';
 
 @Injectable()
-export class MasterDefectUsecasePaging {
+export class MasterDefectCreateUsecase {
   constructor(
     @Inject('IMasterDefectRepository')
     private readonly repository: IMasterDefectRepository,
   ) {}
 
-  async execute(page = 1, limit = 10): Promise<any> {
-    return this.repository.findAll(page,limit);
+  async execute(data: MasterDefectEntity): Promise<void> {
+    return this.repository.create(data);
   }
 }
