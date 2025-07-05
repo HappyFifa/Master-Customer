@@ -1,3 +1,5 @@
+// File: src/app.module.ts
+
 import { MiddlewareConsumer, Module } from '@nestjs/common';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
@@ -5,10 +7,12 @@ import { MasterDefectModule } from './features/master-defect/master-defect.modul
 import { LoggerMiddleware } from './core/middleware/logger.middleware';
 import { TestModule } from './features/test/test.module';
 import { AuthModule } from './features/auth/auth.module';
+import { ConfigModule } from '@nestjs/config';
 
 @Module({
   imports: [
-    // AuthModule,
+    ConfigModule.forRoot({ isGlobal: true }),
+    AuthModule,
     MasterDefectModule
     // ,TestModule
     ],
