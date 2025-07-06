@@ -21,8 +21,9 @@ import { MasterDefectUpdateDto } from './presentation/dto/MasterDefectUpdateDto'
 export class MasterDefectController {
   constructor(private readonly service: MasterDefectService) {}
 
-  @ApiBearerAuth('access-token')
-  @Auth('admin') // ⛔ hanya admin yang bisa
+  @ApiOperation({ summary: 'Get all master defects' }) // ✅
+  // @ApiBearerAuth('access-token')
+  // @Auth('admin') // ⛔ hanya admin yang bisa
   @Get()
   async paging(@Query('page') page = 1, @Query('limit') limit = 10) {
     return this.service.paging(Number(page), Number(limit));
