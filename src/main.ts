@@ -17,7 +17,8 @@ async function bootstrap() {
   app.enableCors({
     origin: '*', // Allow all origins, adjust as needed
     methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
-    allowedHeaders: 'Content-Type, Accept',
+    // allowedHeaders: 'Content-Type, Accept',
+    allowedHeaders: '*', // Allow all headers, adjust as needed
   });
   app.useGlobalPipes(
     new ValidationPipe({
