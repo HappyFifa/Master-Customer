@@ -17,8 +17,8 @@ export class LoginUseCase {
     private readonly repo: IUserRepository,
   ) {}
 
-  async execute(username: string, password: string): Promise<UserEntity> {
-    const user = await this.repo.findByUsername(username);
+  async execute(email: string, password: string): Promise<UserEntity> {
+    const user = await this.repo.findByUsername(email);
     
     if (!user) throw new UnauthorizedException('Invalid credentials');
 
@@ -26,7 +26,7 @@ export class LoginUseCase {
 
     if (!isMatch) throw new UnauthorizedException('Invalid credentials');
     console.info('LoginUseCase.execute', {
-      username,
+      email,
       userId: user?.id,
       isMatch
     });

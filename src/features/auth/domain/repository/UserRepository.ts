@@ -9,8 +9,8 @@ import { Injectable } from '@nestjs/common';
 export class UserRepository implements IUserRepository {
   constructor(private readonly datasource: UserDatasource) { }
 
-  findByUsername(username: string): Promise<Entity | null> {
-    return this.datasource.findByUsername(username);
+  findByUsername(email: string): Promise<Entity | null> {
+    return this.datasource.findByUsername(email);
   }
 
   create(user: Entity): Promise<Entity> {

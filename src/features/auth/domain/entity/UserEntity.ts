@@ -12,7 +12,7 @@ export class UserEntity {
     public readonly id: string,
     public readonly username: string,
     public readonly password: string,
-    public readonly role: 'admin' | 'user' | 'guest',
+    public readonly role: 'admin' | 'staff' | 'viewer',
     public readonly email?: string,
     public readonly refreshToken?: string
   ) {}

@@ -9,26 +9,33 @@ export interface IUserDatasource {
   create(user: UserEntity): Promise<UserEntity>;
 }
 @Injectable()
-@Injectable()
 export class UserDatasource implements IUserDatasource {
   constructor(private readonly prisma: PrismaService) {}
 
-  async findByUsername(username: string): Promise<UserEntity | null> {
-    const user = await this.prisma.authUser.findFirst({
-      where: { USER_NM: username },
-    });
+  async findByUsername(email: string): Promise<UserEntity | null> {
+    const [user] = await this.prisma.$queryRawUnsafe<Array<UserEntity>>(
+      `SELECT * FROM company.sp_login_user($1)`,
+      email,
+    );
+
     console.info('UserDatasource.findByUsername', {
-      username,
+      email,
       usr: user,
     });
     if (!user) return null;
 
     return new UserEntity(
-      user.USER_ID,
-      user.USER_NM,
-      user.PASSWORD,
-      user.GRP_ID as 'admin' | 'user' | 'guest',
-      user.EMAIL ?? undefined,
+      user.id,
+      user.username,
+      user.password,
+      user.role as 'admin' | 'staff' | 'viewer',
+      user.email ?? undefined,
+      user.refreshToken ?? undefined,
+      // user.USER_ID,
+      // user.USER_NM,
+      // user.PASSWORD,
+      // user.GRP_ID as 'admin' | 'staff' | 'viewer',
+      // user.EMAIL ?? undefined,
     );
   }
 
@@ -47,7 +54,7 @@ export class UserDatasource implements IUserDatasource {
         result.USER_ID,
         result.USER_NM,
         result.PASSWORD,
-        result.GRP_ID as 'admin' | 'user' | 'guest',
+        result.GRP_ID as 'admin' | 'staff' | 'viewer',
         result.EMAIL ?? undefined,
       );
     } catch (e: any) {

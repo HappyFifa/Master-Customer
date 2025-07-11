@@ -52,9 +52,9 @@ export class AuthService {
   //   };
   // }
 
-  async login(username: string, password: string) {
-    const user = await this.loginUseCase.execute(username, password);
-    const payload = { sub: user.id, username: user.username, role: user.role };
+  async login(email: string, password: string) {
+    const user = await this.loginUseCase.execute(email, password);
+    const payload = { sub: user.id, email: user.email, role: user.role };
 
     const accessToken = this.jwtService.sign(payload); // pakai config default dari module
     const refreshToken = this.jwtService.sign(payload, {
