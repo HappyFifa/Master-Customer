@@ -1,12 +1,12 @@
 // File: src/features/auth/data/datasource/UserDatasource.ts
 
 import { Injectable, InternalServerErrorException } from '@nestjs/common';
-import { UserEntity } from '../../domain/entity/UserEntity';
+import { CompanyEntity, UserEntity } from '../../domain/entity/UserEntity';
 import { PrismaService } from 'src/core/services/prisma.service';
 
 export interface IUserDatasource {
   findByUsername(username: string): Promise<UserEntity | null>;
-  create(user: UserEntity): Promise<UserEntity>;
+  create(user: CompanyEntity): Promise<CompanyEntity> ;
 }
 @Injectable()
 export class UserDatasource implements IUserDatasource {
@@ -39,23 +39,34 @@ export class UserDatasource implements IUserDatasource {
     );
   }
 
-  async create(user: UserEntity): Promise<UserEntity> {
+  async create(user: CompanyEntity): Promise<CompanyEntity> {
     try {
-      const result = await this.prisma.authUser.create({
-        data: {
-          USER_ID: user.id,
-          USER_NM: user.username,
-          PASSWORD: user.password,
-          GRP_ID: user.role,
-          EMAIL: user.email ?? null,
-        },
-      });
-      return new UserEntity(
-        result.USER_ID,
-        result.USER_NM,
-        result.PASSWORD,
-        result.GRP_ID as 'admin' | 'staff' | 'viewer',
-        result.EMAIL ?? undefined,
+      await this.prisma.$queryRawUnsafe(
+        `SELECT company.sp_register_company(
+    $1, $2, $3, $4, $5, $6, $7, $8, $9, $10
+  )`,
+        user.company_nm,
+        user.company_email,
+        user.company_phone,
+        user.domain_url,
+        user.logo_url,
+        user.admin_full_nm,
+        user.admin_email,
+        user.admin_passwd_hash,
+        user.admin_phonse,
+        user.trial_days,
+      );
+      return new CompanyEntity(
+        user.company_nm,
+        user.company_email,
+        user.company_phone,
+        user.domain_url,
+        user.logo_url,
+        user.admin_full_nm,
+        user.admin_email,
+        user.admin_passwd_hash,
+        user.admin_phonse,
+        user.trial_days,
       );
     } catch (e: any) {
       console.error('UserDatasource.create error:', e);

@@ -7,6 +7,21 @@
 import { ApiResponse } from "@nestjs/swagger";
 import { IsEnum, IsString } from "class-validator";
 
+export class CompanyEntity {
+  constructor(
+    public readonly company_nm:string,
+    public readonly company_email: string,
+    public readonly company_phone: string,
+    public readonly domain_url: string,
+    public readonly logo_url: string,
+    public readonly admin_full_nm: string,
+    public readonly admin_email: string,
+    public readonly admin_passwd_hash: string,
+    public readonly admin_phonse?: string,
+    public readonly trial_days?: number
+  ) {}
+}
+
 export class UserEntity {
   constructor(
     public readonly id: string,
@@ -17,7 +32,6 @@ export class UserEntity {
     public readonly refreshToken?: string
   ) {}
 }
-
 
 export class CreateUserDto {
   @IsString()

@@ -2,7 +2,8 @@
 
 import { IUserRepository } from './IUserRepository';
 import { UserDatasource } from '../../data/datasource/UserDatasource';
-import { UserEntity as Entity} from '../entity/UserEntity';
+import { UserEntity as Entity,
+  CompanyEntity} from '../entity/UserEntity';
 import { Injectable } from '@nestjs/common';
 
 @Injectable()
@@ -13,7 +14,7 @@ export class UserRepository implements IUserRepository {
     return this.datasource.findByUsername(email);
   }
 
-  create(user: Entity): Promise<Entity> {
+  create(user: CompanyEntity): Promise<CompanyEntity> {
     return this.datasource.create(user);
   }
 }
