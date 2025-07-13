@@ -21,7 +21,7 @@ export class RegisterUseCase {
   async execute(
     username: string,
     password: string,
-    role: 'admin' | 'user' | 'guest',
+    role: 'admin' | 'staff' | 'viewer',
     email?: string,
   ): Promise<UserEntity> {
     const existing = await this.repo.findByUsername(username);

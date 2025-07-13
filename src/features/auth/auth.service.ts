@@ -18,7 +18,7 @@ export class AuthService {
   async register(
     username: string,
     password: string,
-    role: 'admin' | 'user' | 'guest',
+    role: 'admin' | 'staff' | 'viewer',
   ) {
     try {
       return await this.registerUseCase.execute(username, password, role);

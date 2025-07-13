@@ -26,8 +26,8 @@ export class CreateUserDto {
   @IsString()
   password: string;
 
-  @IsEnum(['admin', 'user', 'guest'])
-  role: 'admin' | 'user' | 'guest';
+  @IsEnum(['admin', 'staff', 'viewer'])
+  role: 'admin' | 'staff' | 'viewer';
 }
 
 export class LoginDto {
