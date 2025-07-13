@@ -7,6 +7,8 @@ import {
   UseGuards,
   Request,
   UnauthorizedException,
+  HttpCode,
+  HttpStatus,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiBody, ApiResponse } from '@nestjs/swagger';
 import { AuthService } from './auth.service';
@@ -32,6 +34,7 @@ export class AuthController {
   }
 
   @Post('login')
+  @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Login user' })
   @ApiBody({
     schema: {
@@ -59,10 +62,14 @@ export class AuthController {
       throw error; // Rethrow to let Nest handle the error
     }
 
-    return { access_token: getService.access_token }; // Return the intended payload
+    return { 
+      access_token: getService.access_token,
+      refresh_token: getService.refresh_token
+    }; // Return both tokens
   }
 
   @Post('refresh')
+  @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Login user' })
   @ApiBody({
     schema: {

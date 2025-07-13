@@ -8,6 +8,9 @@ import { ApiResponse } from "@nestjs/swagger";
 import { IsEnum, IsString, IsNotEmpty } from "class-validator";
 
 export class CompanyEntity {
+  public company_id?: string;
+  public admin_id?: string;
+  
   constructor(
     public readonly company_nm:string,
     public readonly company_email: string,

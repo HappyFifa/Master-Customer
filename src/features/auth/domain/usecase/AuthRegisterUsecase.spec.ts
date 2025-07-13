@@ -15,6 +15,8 @@ describe('RegisterUseCase', () => {
 
   const mockRepository = {
     findByUsername: jest.fn(),
+    findByCompanyEmail: jest.fn(),
+    findByUserEmail: jest.fn(),
     create: jest.fn(),
   };
 
@@ -71,7 +73,8 @@ describe('RegisterUseCase', () => {
       );
 
       // Mock repository methods
-      mockRepository.findByUsername.mockResolvedValue(null); // No existing user
+      mockRepository.findByUserEmail.mockResolvedValue(false); // No existing user email
+      mockRepository.findByCompanyEmail.mockResolvedValue(null); // No existing company
       mockRepository.create.mockResolvedValue(expectedCreatedCompany);
 
       // Mock bcrypt
@@ -79,7 +82,8 @@ describe('RegisterUseCase', () => {
 
       const result = await useCase.execute(companyEntity);
 
-      expect(repository.findByUsername).toHaveBeenCalledWith('admin@test.com');
+      expect(repository.findByUserEmail).toHaveBeenCalledWith('admin@test.com');
+      expect(repository.findByCompanyEmail).toHaveBeenCalledWith('test@company.com');
       expect(bcrypt.hash).toHaveBeenCalledWith('plainpassword', 10);
       expect(repository.create).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -99,14 +103,6 @@ describe('RegisterUseCase', () => {
     });
 
     it('should throw ConflictException when username already exists', async () => {
-      const existingUser = new UserEntity(
-        'existing-id',
-        'existinguser',
-        'hashedpass',
-        'admin',
-        'admin@test.com',
-      );
-
       const companyEntity = new CompanyEntity(
         'Test Company',
         'test@company.com',
@@ -118,13 +114,14 @@ describe('RegisterUseCase', () => {
         'plainpassword',
       );
 
-      mockRepository.findByUsername.mockResolvedValue(existingUser);
+      mockRepository.findByUserEmail.mockResolvedValue(true); // Email already exists
+      mockRepository.findByCompanyEmail.mockResolvedValue(null);
 
       await expect(useCase.execute(companyEntity)).rejects.toThrow(
-        new ConflictException('Username already taken'),
+        new ConflictException('Admin email already exists'),
       );
 
-      expect(repository.findByUsername).toHaveBeenCalledWith('admin@test.com');
+      expect(repository.findByUserEmail).toHaveBeenCalledWith('admin@test.com');
       expect(bcrypt.hash).not.toHaveBeenCalled();
       expect(repository.create).not.toHaveBeenCalled();
     });
@@ -141,7 +138,8 @@ describe('RegisterUseCase', () => {
         'plainpassword123',
       );
 
-      mockRepository.findByUsername.mockResolvedValue(null);
+      mockRepository.findByUserEmail.mockResolvedValue(false); // No existing user email
+      mockRepository.findByCompanyEmail.mockResolvedValue(null);
       mockRepository.create.mockResolvedValue(companyEntity);
       mockedBcrypt.hash.mockResolvedValue('hashedpassword' as never);
 
@@ -164,7 +162,8 @@ describe('RegisterUseCase', () => {
         99, // Input value that should be overridden
       );
 
-      mockRepository.findByUsername.mockResolvedValue(null);
+      mockRepository.findByUserEmail.mockResolvedValue(false); // No existing user email
+      mockRepository.findByCompanyEmail.mockResolvedValue(null);
       mockRepository.create.mockResolvedValue(companyEntity);
       mockedBcrypt.hash.mockResolvedValue('hashedpassword' as never);
 
@@ -189,7 +188,8 @@ describe('RegisterUseCase', () => {
         'plainpassword',
       );
 
-      mockRepository.findByUsername.mockResolvedValue(null);
+      mockRepository.findByUserEmail.mockResolvedValue(false); // No existing user email
+      mockRepository.findByCompanyEmail.mockResolvedValue(null);
       mockRepository.create.mockResolvedValue(companyEntity);
       mockedBcrypt.hash.mockResolvedValue('hashedpassword' as never);
 
@@ -216,7 +216,8 @@ describe('RegisterUseCase', () => {
         // trial_days is undefined
       );
 
-      mockRepository.findByUsername.mockResolvedValue(null);
+      mockRepository.findByUserEmail.mockResolvedValue(false); // No existing user email
+      mockRepository.findByCompanyEmail.mockResolvedValue(null);
       mockRepository.create.mockResolvedValue(companyEntity);
       mockedBcrypt.hash.mockResolvedValue('hashedpassword' as never);
 
@@ -242,7 +243,8 @@ describe('RegisterUseCase', () => {
         'plainpassword',
       );
 
-      mockRepository.findByUsername.mockResolvedValue(null);
+      mockRepository.findByUserEmail.mockResolvedValue(false); // No existing user email
+      mockRepository.findByCompanyEmail.mockResolvedValue(null);
       mockedBcrypt.hash.mockResolvedValue('hashedpassword' as never);
 
       const repositoryError = new Error('Database connection failed');
@@ -250,7 +252,7 @@ describe('RegisterUseCase', () => {
 
       await expect(useCase.execute(companyEntity)).rejects.toThrow(repositoryError);
 
-      expect(repository.findByUsername).toHaveBeenCalled();
+      expect(repository.findByUserEmail).toHaveBeenCalled();
       expect(bcrypt.hash).toHaveBeenCalled();
       expect(repository.create).toHaveBeenCalled();
     });
@@ -267,19 +269,20 @@ describe('RegisterUseCase', () => {
         'plainpassword',
       );
 
-      mockRepository.findByUsername.mockResolvedValue(null);
+      mockRepository.findByUserEmail.mockResolvedValue(false); // No existing user email
+      mockRepository.findByCompanyEmail.mockResolvedValue(null);
 
       const bcryptError = new Error('Bcrypt hashing failed');
       mockedBcrypt.hash.mockRejectedValue(bcryptError as never);
 
       await expect(useCase.execute(companyEntity)).rejects.toThrow(bcryptError);
 
-      expect(repository.findByUsername).toHaveBeenCalled();
+      expect(repository.findByUserEmail).toHaveBeenCalled();
       expect(bcrypt.hash).toHaveBeenCalled();
       expect(repository.create).not.toHaveBeenCalled();
     });
 
-    it('should handle repository findByUsername errors', async () => {
+    it('should handle repository findByUserEmail errors', async () => {
       const companyEntity = new CompanyEntity(
         'Test Company',
         'test@company.com',
@@ -292,11 +295,11 @@ describe('RegisterUseCase', () => {
       );
 
       const findError = new Error('Database query failed');
-      mockRepository.findByUsername.mockRejectedValue(findError);
+      mockRepository.findByUserEmail.mockRejectedValue(findError);
 
       await expect(useCase.execute(companyEntity)).rejects.toThrow(findError);
 
-      expect(repository.findByUsername).toHaveBeenCalled();
+      expect(repository.findByUserEmail).toHaveBeenCalled();
       expect(bcrypt.hash).not.toHaveBeenCalled();
       expect(repository.create).not.toHaveBeenCalled();
     });
@@ -316,7 +319,8 @@ describe('RegisterUseCase', () => {
         longPassword,
       );
 
-      mockRepository.findByUsername.mockResolvedValue(null);
+      mockRepository.findByUserEmail.mockResolvedValue(false); // No existing user email
+      mockRepository.findByCompanyEmail.mockResolvedValue(null);
       mockRepository.create.mockResolvedValue(companyEntity);
       mockedBcrypt.hash.mockResolvedValue('hashedlongpassword' as never);
 
@@ -338,13 +342,14 @@ describe('RegisterUseCase', () => {
         'plainpassword',
       );
 
-      mockRepository.findByUsername.mockResolvedValue(null);
+      mockRepository.findByUserEmail.mockResolvedValue(false); // No existing user email
+      mockRepository.findByCompanyEmail.mockResolvedValue(null);
       mockRepository.create.mockResolvedValue(companyEntity);
       mockedBcrypt.hash.mockResolvedValue('hashedpassword' as never);
 
       await useCase.execute(companyEntity);
 
-      expect(repository.findByUsername).toHaveBeenCalledWith(specialEmail);
+      expect(repository.findByUserEmail).toHaveBeenCalledWith(specialEmail);
     });
 
     it('should handle empty password', async () => {
@@ -359,7 +364,8 @@ describe('RegisterUseCase', () => {
         '', // Empty password
       );
 
-      mockRepository.findByUsername.mockResolvedValue(null);
+      mockRepository.findByUserEmail.mockResolvedValue(false); // No existing user email
+      mockRepository.findByCompanyEmail.mockResolvedValue(null);
       mockRepository.create.mockResolvedValue(companyEntity);
       mockedBcrypt.hash.mockResolvedValue('hashedemptypassword' as never);
 

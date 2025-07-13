@@ -16,6 +16,8 @@ interface DatabaseUser {
 
 export interface IUserDatasource {
   findByUsername(username: string): Promise<UserEntity | null>;
+  findByCompanyEmail(companyEmail: string): Promise<CompanyEntity | null>;
+  findByUserEmail(userEmail: string): Promise<boolean>;
   create(user: CompanyEntity): Promise<CompanyEntity>;
 }
 @Injectable()
@@ -83,6 +85,99 @@ export class UserDatasource implements IUserDatasource {
     }
   }
 
+  async findByCompanyEmail(companyEmail: string): Promise<CompanyEntity | null> {
+    // Input validation
+    if (!companyEmail || typeof companyEmail !== 'string' || companyEmail.trim().length === 0) {
+      throw new BadRequestException('Company email is required and must be a valid string');
+    }
+
+    const trimmedEmail = companyEmail.trim().toLowerCase();
+
+    try {
+      const companies = await this.prisma.$queryRawUnsafe<Array<any>>(
+        `SELECT * FROM company.sp_find_company_by_email($1)`,
+        trimmedEmail,
+      );
+
+      const company = companies?.[0];
+
+      this.logger.debug('Company lookup result', {
+        companyEmail: trimmedEmail,
+        found: !!company,
+        companyId: company?.id,
+      });
+
+      if (!company) {
+        return null;
+      }
+
+      // Create and return CompanyEntity
+      return new CompanyEntity(
+        company.company_nm,
+        company.company_email,
+        company.company_phone,
+        company.domain_url,
+        company.logo_url,
+        company.admin_full_nm,
+        company.admin_email,
+        company.admin_passwd_hash,
+        company.admin_phone,
+        company.trial_days,
+      );
+    } catch (error) {
+      if (error instanceof BadRequestException || error instanceof InternalServerErrorException) {
+        throw error;
+      }
+
+      this.logger.error('Database error in findByCompanyEmail', {
+        companyEmail: trimmedEmail,
+        error: error.message,
+        stack: error.stack,
+      });
+
+      throw new InternalServerErrorException('Failed to retrieve company information');
+    }
+  }
+
+  async findByUserEmail(userEmail: string): Promise<boolean> {
+    // Input validation
+    if (!userEmail || typeof userEmail !== 'string' || userEmail.trim().length === 0) {
+      throw new BadRequestException('User email is required and must be a valid string');
+    }
+
+    const trimmedEmail = userEmail.trim().toLowerCase();
+
+    try {
+      // Check if user exists by email using a simple count query
+      const result = await this.prisma.$queryRawUnsafe<Array<{ count: number }>>(
+        `SELECT COUNT(*) as count FROM public.user WHERE email = $1`,
+        trimmedEmail,
+      );
+
+      const count = result?.[0]?.count || 0;
+
+      this.logger.debug('User email existence check result', {
+        userEmail: trimmedEmail,
+        exists: count > 0,
+        count,
+      });
+
+      return count > 0;
+    } catch (error) {
+      if (error instanceof BadRequestException) {
+        throw error;
+      }
+
+      this.logger.error('Database error in findByUserEmail', {
+        userEmail: trimmedEmail,
+        error: error.message,
+        stack: error.stack,
+      });
+
+      throw new InternalServerErrorException('Failed to check user email existence');
+    }
+  }
+
   async create(user: CompanyEntity): Promise<CompanyEntity> {
     // Input validation
     if (!user) {
@@ -121,9 +216,9 @@ export class UserDatasource implements IUserDatasource {
     }
 
     try {
-      // Call stored procedure without retrieving return values since we just need execution success
-      await this.prisma.$executeRawUnsafe(
-        `SELECT company.sp_register_company($1, $2, $3, $4, $5, $6, $7, $8, $9, $10::integer)`,
+      // Call stored procedure and get the created IDs
+      const result = await this.prisma.$queryRawUnsafe<Array<{company_id: string, user_id: string}>>(
+        `SELECT * FROM company.sp_register_company($1, $2, $3, $4, $5, $6, $7, $8, $9, $10::integer)`,
         user.company_nm.trim(),
         user.company_email.trim().toLowerCase(),
         user.company_phone.trim(),
@@ -136,12 +231,21 @@ export class UserDatasource implements IUserDatasource {
         user.trial_days || 30,
       );
 
+      if (!result || result.length === 0) {
+        throw new InternalServerErrorException('Failed to create company - no result returned from database');
+      }
+
+      const { company_id, user_id } = result[0];
+
       this.logger.log('Company created successfully', {
+        companyId: company_id,
+        userId: user_id,
         companyEmail: user.company_email,
         adminEmail: user.admin_email,
       });
 
-      return new CompanyEntity(
+      // Create and return CompanyEntity with actual IDs from database
+      const createdCompany = new CompanyEntity(
         user.company_nm.trim(),
         user.company_email.trim().toLowerCase(),
         user.company_phone.trim(),
@@ -153,6 +257,12 @@ export class UserDatasource implements IUserDatasource {
         user.admin_phone?.trim(),
         user.trial_days,
       );
+      
+      // Set the actual IDs returned from stored procedure
+      createdCompany.company_id = company_id;
+      createdCompany.admin_id = user_id;
+      
+      return createdCompany;
     } catch (error) {
       this.logger.error('Database error in create', {
         companyEmail: user.company_email,

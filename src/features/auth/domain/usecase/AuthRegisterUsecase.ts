@@ -20,8 +20,13 @@ export class RegisterUseCase {
 
   async execute(req:CompanyEntity,
   ): Promise<CompanyEntity> {
-    const existing = await this.repo.findByUsername(req.admin_email);
-    if (existing) throw new ConflictException('Username already taken');
+    // Check if admin email already exists
+    const existingUserEmail = await this.repo.findByUserEmail(req.admin_email);
+    if (existingUserEmail) throw new ConflictException('Admin email already exists');
+
+    // Check if company email already exists
+    const existingCompany = await this.repo.findByCompanyEmail(req.company_email);
+    if (existingCompany) throw new ConflictException('Company email already exists');
 
     const hash = await bcrypt.hash(req.admin_passwd_hash, 10);
 
