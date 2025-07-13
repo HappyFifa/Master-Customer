@@ -3,7 +3,7 @@
 import { Module } from "@nestjs/common";
 import { TestMessageController } from "./test-message.controller";
 import { TestMessageService } from "./test-message.service";
-import { RedisService } from "src/core/services/redis.service";
+import { RedisService } from "../../core/services/redis.service";
 import { TestMessageDatasource } from "./data/datasource/TestMessageDatasource";
 import { TestMessageRepository } from "./domain/repository/TestMessageRepository";
 import { CreateTestMessageUseCase } from "./domain/usecase/CreateTestMessageUsecase";

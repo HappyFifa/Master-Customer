@@ -4,7 +4,7 @@ import {
   Logger,
   NotFoundException,
 } from '@nestjs/common';
-import { MinIOService } from 'src/core/services/minio.service';
+import { MinIOService } from '../../../../core/services/minio.service';
 import { ConfigService } from '@nestjs/config';
 
 @Injectable()

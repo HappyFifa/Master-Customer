@@ -24,8 +24,8 @@ import {
   ObjectNameParamDto,
   UploadFileResponseDto,
 } from './domain/entity/TestMinioEntity';
-import { multerOptions } from 'src/core/utils/multer.config';
-import { Auth } from 'src/core/guard/composite-auth.guard';
+import { multerOptions } from '../../core/utils/multer.config';
+import { Auth } from '../../core/guard/composite-auth.guard';
 
 @ApiTags('MinIO')
 @Controller('test-minio')

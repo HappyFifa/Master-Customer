@@ -166,12 +166,23 @@ describe('Auth Endpoints - Database Integration Tests', () => {
     try {
       console.log('🧹 Cleaning up test database...');
       
-      // Delete test users and companies
+      // Delete in proper order to avoid foreign key constraint violations
+      // Delete onboarding steps first
+      await prisma.$executeRaw`
+        DELETE FROM company.tb_t_onboarding_progress 
+        WHERE company_id IN (
+          SELECT company_id FROM company.tb_m_company 
+          WHERE company_email LIKE '%test%' OR company_email LIKE '%example.com%'
+        );
+      `;
+      
+      // Delete users
       await prisma.$executeRaw`
         DELETE FROM company.tb_m_user 
         WHERE email LIKE '%test%' OR email LIKE '%example.com%';
       `;
       
+      // Delete companies last
       await prisma.$executeRaw`
         DELETE FROM company.tb_m_company 
         WHERE company_email LIKE '%test%' OR company_email LIKE '%example.com%';

@@ -6,7 +6,7 @@ import { TestMinioGetObjectUrlUsecase } from "./domain/usecase/TestMinioGetObjec
 import { TestMinioDeleteObjectUsecase } from "./domain/usecase/TestMinioDeleteObjectUsecase";
 import { TestMinioRepository } from "./domain/repository/TestMinioRepository";
 import { TestMinioDatasource } from "./data/datasource/TestMinioDatasource";
-import { MinIOService } from "src/core/services/minio.service";
+import { MinIOService } from "../../core/services/minio.service";
 
 @Module({
     imports: [],

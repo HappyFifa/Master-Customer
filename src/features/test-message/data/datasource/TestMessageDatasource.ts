@@ -5,7 +5,7 @@
 
 import { Injectable } from '@nestjs/common';
 import { CreateTestMessageDto, TestMessageEntity as Entity } from '../../domain/entity/TestMessageEntity';
-import { RedisService } from 'src/core/services/redis.service';
+import { RedisService } from '../../../../core/services/redis.service';
 
 export interface ITestMessageDatasource {
   create(req: CreateTestMessageDto): Promise<void>;
