@@ -8,7 +8,7 @@
 import * as bcrypt from 'bcrypt';
 import { IUserRepository } from '../repository/IUserRepository';
 import { CompanyEntity,UserEntity } from '../entity/UserEntity';
-import { v4 as uuidv4 } from 'uuid'
+// import { v4 as uuidv4 } from 'uuid'
 import { ConflictException, Inject, Injectable } from '@nestjs/common';
 
 @Injectable()
@@ -18,35 +18,23 @@ export class RegisterUseCase {
     private readonly repo: IUserRepository,
   ) {}
 
-  async execute(
-    username: string,
-    password: string,
-    role: 'admin' | 'staff' | 'viewer',
-    email?: string,
+  async execute(req:CompanyEntity,
   ): Promise<CompanyEntity> {
-    const existing = await this.repo.findByUsername(username);
+    const existing = await this.repo.findByUsername(req.admin_email);
     if (existing) throw new ConflictException('Username already taken');
 
-    const hash = await bcrypt.hash(password, 10);
+    const hash = await bcrypt.hash(req.admin_passwd_hash, 10);
 
-    // const newUser = new CompanyEntity(
-
-    //   uuidv4(),
-    //   username,
-    //   hash,
-    //   role,
-    //   email,
-    // );
     const newUser = new CompanyEntity(
-      username,
-      email ?? '',
-      '', // Assuming phone is not provided in this context
-      '', // Assuming domain_url is not provided in this context
-      '', // Assuming logo_url is not provided in this context
-      '', // Assuming admin_full_nm is not provided in this context
-      email ?? '', // Using email as admin_email
+      req.company_nm,
+      req.company_email ?? '',
+      req.company_phone, // Assuming phone is not provided in this context
+      req.domain_url, // Assuming domain_url is not provided in this context
+      req.logo_url, // Assuming logo_url is not provided in this context
+      req.admin_full_nm, // Assuming admin_full_nm is not provided in this context
+      req.admin_email, // Using email as admin_email
       hash, // Using hashed password as admin_passwd_hash
-      '', // Assuming admin_phone is not provided in this context
+      req.admin_phone, // Assuming admin_phone is not provided in this context
       30, // Assuming trial_days is set to 30 days by default
     );
 

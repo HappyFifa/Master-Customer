@@ -5,7 +5,7 @@
 // in application logic.
 
 import { ApiResponse } from "@nestjs/swagger";
-import { IsEnum, IsString } from "class-validator";
+import { IsEnum, IsString, IsNotEmpty } from "class-validator";
 
 export class CompanyEntity {
   constructor(
@@ -17,7 +17,7 @@ export class CompanyEntity {
     public readonly admin_full_nm: string,
     public readonly admin_email: string,
     public readonly admin_passwd_hash: string,
-    public readonly admin_phonse?: string,
+    public readonly admin_phone?: string,
     public readonly trial_days?: number
   ) {}
 }
@@ -35,9 +35,11 @@ export class UserEntity {
 
 export class CreateUserDto {
   @IsString()
+  @IsNotEmpty()
   username: string;
 
   @IsString()
+  @IsNotEmpty()
   password: string;
 
   @IsEnum(['admin', 'staff', 'viewer'])
@@ -46,9 +48,11 @@ export class CreateUserDto {
 
 export class LoginDto {
   @IsString()
+  @IsNotEmpty()
   username: string;
 
   @IsString()
+  @IsNotEmpty()
   password: string;
 }
 

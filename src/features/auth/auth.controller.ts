@@ -13,6 +13,7 @@ import { AuthService } from './auth.service';
 import { CreateUserDto, LoginDto } from './domain/entity/UserEntity';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
+import { RegistrationDto } from './presentation/dto/RegistrationDto';
 
 @ApiTags('auth')
 @Controller('auth')
@@ -25,19 +26,9 @@ export class AuthController {
 
   @Post('register')
   @ApiOperation({ summary: 'Register a new user' })
-  @ApiBody({
-    schema: {
-      type: 'object',
-      properties: {
-        username: { type: 'string' },
-        password: { type: 'string' },
-        role: { type: 'string' },
-      },
-    },
-  })
   @ApiResponse({ status: 201, description: 'User successfully created' })
-  register(@Body() dto: CreateUserDto) {
-    return this.authService.register(dto.username, dto.password, dto.role);
+  register(@Body() dto: RegistrationDto) {
+    return this.authService.register(dto);
   }
 
   @Post('login')
