@@ -17,6 +17,13 @@ describe('Auth Endpoints - Validation & Structure Tests', () => {
 
     app = moduleFixture.createNestApplication();
     
+    // Enable CORS for testing
+    app.enableCors({
+      origin: '*',
+      methods: 'GET,HEAD,PUT,PATCH,POST,DELETE,OPTIONS',
+      allowedHeaders: '*',
+    });
+    
     // Enable validation pipe to test DTO validation
     app.useGlobalPipes(new ValidationPipe({
       whitelist: true,
