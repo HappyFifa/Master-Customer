@@ -121,8 +121,9 @@ export class UserDatasource implements IUserDatasource {
     }
 
     try {
-      await this.prisma.$queryRawUnsafe(
-        `SELECT company.sp_register_company($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
+      // Call stored procedure without retrieving return values since we just need execution success
+      await this.prisma.$executeRawUnsafe(
+        `SELECT company.sp_register_company($1, $2, $3, $4, $5, $6, $7, $8, $9, $10::integer)`,
         user.company_nm.trim(),
         user.company_email.trim().toLowerCase(),
         user.company_phone.trim(),
@@ -132,7 +133,7 @@ export class UserDatasource implements IUserDatasource {
         user.admin_email.trim().toLowerCase(),
         user.admin_passwd_hash,
         user.admin_phone?.trim(),
-        user.trial_days,
+        user.trial_days || 30,
       );
 
       this.logger.log('Company created successfully', {
