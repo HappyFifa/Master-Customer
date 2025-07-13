@@ -406,7 +406,7 @@ describe('Auth Database Integration Tests (Clean)', () => {
 
         // Verify user does not exist in database
         const user = await prisma.user.findUnique({
-          where: { email: loginData.email },
+          where: { email: loginData.username },
         });
 
         expect(user).toBeNull();
