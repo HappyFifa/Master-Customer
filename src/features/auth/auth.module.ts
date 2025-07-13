@@ -8,9 +8,9 @@ import { RegisterUseCase } from './domain/usecase/AuthRegisterUsecase';
 import { JwtModule, JwtService } from '@nestjs/jwt';
 import { UserRepository } from './domain/repository/UserRepository';
 import { UserDatasource } from './data/datasource/UserDatasource';
-import { PrismaService } from 'src/core/services/prisma.service';
+import { PrismaService } from '../../core/services/prisma.service';
 import { ConfigModule, ConfigService } from '@nestjs/config';
-import { JwtStrategy } from 'src/core/strategy/jwt.strategy';
+import { JwtStrategy } from '../../core/strategy/jwt.strategy';
 
 @Module({
   imports: [

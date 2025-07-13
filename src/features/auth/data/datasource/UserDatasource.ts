@@ -2,7 +2,7 @@
 
 import { Injectable, InternalServerErrorException, Logger, BadRequestException } from '@nestjs/common';
 import { CompanyEntity, UserEntity } from '../../domain/entity/UserEntity';
-import { PrismaService } from 'src/core/services/prisma.service';
+import { PrismaService } from '../../../../core/services/prisma.service';
 
 // Database response interface for type safety
 interface DatabaseUser {
