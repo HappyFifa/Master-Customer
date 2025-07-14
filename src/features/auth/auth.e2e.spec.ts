@@ -262,13 +262,7 @@ describe('Auth E2E Integration Tests', () => {
             it('harus return 409 untuk email duplicate', async () => {
                 // Mock existing user found - this should trigger ConflictException
                 (prismaService.$queryRawUnsafe as jest.Mock)
-                    .mockResolvedValueOnce([{
-                        user_id: 'existing-user',
-                        username: 'e2e@test.com',
-                        admin_passwd_hash: 'hashedpassword',
-                        role_nm: 'admin',
-                        company_email: 'e2e@test.com'
-                    }]); // findByUserEmail returns existing user
+                    .mockResolvedValueOnce([{ count: 1 }]); // findByUserEmail returns count 1 (existing user)
 
                 const response = await request(app.getHttpServer())
                     .post('/auth/register')
