@@ -15,7 +15,7 @@ export class AuthService {
     private readonly loginUseCase: LoginUseCase,
     private readonly jwtService: JwtService,
     private readonly config: ConfigService, // Assuming ConfigService is imported from @nestjs/config
-  ) {}
+  ) { }
 
   async register(req: RegistrationDto) {
     try {
@@ -32,7 +32,7 @@ export class AuthService {
         req.admin_phone,
         req.trial_days,
       );
-      
+
       return await this.registerUseCase.execute(companyEntity);
     } catch (error) {
       console.error('AuthService.register error:', error);
@@ -57,6 +57,12 @@ export class AuthService {
     return {
       access_token: accessToken,
       refresh_token: refreshToken,
+      user: {
+        user_id: user.id,
+        username: user.username,
+        email: user.email,
+        role: user.role
+      }
     };
   }
 }

@@ -24,7 +24,7 @@ export class AuthController {
     private readonly authService: AuthService,
     private readonly jwtService: JwtService, // Assuming JwtService is imported from @nestjs/jwt
     private readonly config: ConfigService, // Assuming ConfigService is imported from @nestjs/config
-  ) {}
+  ) { }
 
   @Post('register')
   @ApiOperation({ summary: 'Register a new user' })
@@ -62,10 +62,11 @@ export class AuthController {
       throw error; // Rethrow to let Nest handle the error
     }
 
-    return { 
+    return {
       access_token: getService.access_token,
-      refresh_token: getService.refresh_token
-    }; // Return both tokens
+      refresh_token: getService.refresh_token,
+      user: getService.user // Include user data in response
+    }; // Return tokens and user data
   }
 
   @Post('refresh')
