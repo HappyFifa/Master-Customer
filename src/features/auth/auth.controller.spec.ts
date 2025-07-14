@@ -7,6 +7,70 @@ import { UnauthorizedException, BadRequestException } from '@nestjs/common';
 import { RegistrationDto } from './presentation/dto/RegistrationDto';
 import { LoginDto, CompanyEntity } from './domain/entity/UserEntity';
 
+// Test Data Factory
+class TestDataFactory {
+    static createValidRegistrationDto(): RegistrationDto {
+        return {
+            company_nm: 'Test Company',
+            company_email: 'company@test.com',
+            company_phone: '+1234567890',
+            domain_url: 'https://test.com',
+            logo_url: 'https://test.com/logo.png',
+            admin_full_nm: 'Test Admin',
+            admin_email: 'admin@test.com',
+            admin_passwd_hash: 'password123',
+            admin_phone: '+0987654321',
+            trial_days: 30,
+        };
+    }
+
+    static createValidLoginDto(): LoginDto {
+        return {
+            username: 'test@example.com',
+            password: 'password123',
+        };
+    }
+
+    static createCompanyEntity(dto: RegistrationDto): CompanyEntity {
+        const entity = new CompanyEntity(
+            dto.company_nm,
+            dto.company_email,
+            dto.company_phone,
+            dto.domain_url,
+            dto.logo_url,
+            dto.admin_full_nm,
+            dto.admin_email,
+            dto.admin_passwd_hash,
+            dto.admin_phone,
+            dto.trial_days,
+        );
+        entity.company_id = 'comp123';
+        entity.admin_id = 'admin123';
+        return entity;
+    }
+
+    static createLoginServiceResponse() {
+        return {
+            access_token: 'access-token-123',
+            refresh_token: 'refresh-token-123',
+            user: {
+                user_id: 'user123',
+                username: 'test@example.com',
+                email: 'test@example.com',
+                role: 'admin' as const
+            }
+        };
+    }
+
+    static createJwtPayload() {
+        return {
+            sub: 'user123',
+            username: 'test@example.com',
+            role: 'admin',
+        };
+    }
+}
+
 describe('AuthController', () => {
     let controller: AuthController;
     let authService: jest.Mocked<AuthService>;
@@ -48,36 +112,12 @@ describe('AuthController', () => {
     });
 
     describe('register', () => {
-        const validRegistrationDto: RegistrationDto = {
-            company_nm: 'Test Company',
-            company_email: 'company@test.com',
-            company_phone: '+1234567890',
-            domain_url: 'https://test.com',
-            logo_url: 'https://test.com/logo.png',
-            admin_full_nm: 'Test Admin',
-            admin_email: 'admin@test.com',
-            admin_passwd_hash: 'password123',
-            admin_phone: '+0987654321',
-            trial_days: 30,
-        };
+        const validRegistrationDto = TestDataFactory.createValidRegistrationDto();
 
         describe('Positive Test Cases', () => {
             it('harus berhasil registrasi company dengan data valid', async () => {
                 // Arrange
-                const expectedResult = new CompanyEntity(
-                    validRegistrationDto.company_nm,
-                    validRegistrationDto.company_email,
-                    validRegistrationDto.company_phone,
-                    validRegistrationDto.domain_url,
-                    validRegistrationDto.logo_url,
-                    validRegistrationDto.admin_full_nm,
-                    validRegistrationDto.admin_email,
-                    validRegistrationDto.admin_passwd_hash,
-                    validRegistrationDto.admin_phone,
-                    validRegistrationDto.trial_days,
-                );
-                expectedResult.company_id = 'comp123';
-                expectedResult.admin_id = 'admin123';
+                const expectedResult = TestDataFactory.createCompanyEntity(validRegistrationDto);
                 authService.register.mockResolvedValue(expectedResult);
 
                 // Act
@@ -95,20 +135,7 @@ describe('AuthController', () => {
                 delete dtoWithoutOptional.admin_phone;
                 delete dtoWithoutOptional.trial_days;
 
-                const expectedResult = new CompanyEntity(
-                    dtoWithoutOptional.company_nm,
-                    dtoWithoutOptional.company_email,
-                    dtoWithoutOptional.company_phone,
-                    dtoWithoutOptional.domain_url,
-                    dtoWithoutOptional.logo_url,
-                    dtoWithoutOptional.admin_full_nm,
-                    dtoWithoutOptional.admin_email,
-                    dtoWithoutOptional.admin_passwd_hash,
-                    undefined,
-                    undefined,
-                );
-                expectedResult.company_id = 'comp123';
-                expectedResult.admin_id = 'admin123';
+                const expectedResult = TestDataFactory.createCompanyEntity(dtoWithoutOptional);
                 authService.register.mockResolvedValue(expectedResult);
 
                 // Act
@@ -165,19 +192,13 @@ describe('AuthController', () => {
     });
 
     describe('login', () => {
-        const validLoginDto: LoginDto = {
-            username: 'test@example.com',
-            password: 'password123',
-        };
+        const validLoginDto = TestDataFactory.createValidLoginDto();
 
         describe('Positive Test Cases', () => {
             it('harus berhasil login dengan credentials valid', async () => {
                 // Arrange
-                const expectedTokens = {
-                    access_token: 'access-token-123',
-                    refresh_token: 'refresh-token-123',
-                };
-                authService.login.mockResolvedValue(expectedTokens);
+                const expectedServiceResponse = TestDataFactory.createLoginServiceResponse();
+                authService.login.mockResolvedValue(expectedServiceResponse);
 
                 // Act
                 const result = await controller.login(validLoginDto);
@@ -188,17 +209,14 @@ describe('AuthController', () => {
                     validLoginDto.password,
                 );
                 expect(authService.login).toHaveBeenCalledTimes(1);
-                expect(result).toEqual(expectedTokens);
+                expect(result).toEqual(expectedServiceResponse);
             });
 
             it('harus log informasi login yang berhasil', async () => {
                 // Arrange
                 const consoleSpy = jest.spyOn(console, 'info').mockImplementation();
-                const expectedTokens = {
-                    access_token: 'access-token-123',
-                    refresh_token: 'refresh-token-123',
-                };
-                authService.login.mockResolvedValue(expectedTokens);
+                const expectedServiceResponse = TestDataFactory.createLoginServiceResponse();
+                authService.login.mockResolvedValue(expectedServiceResponse);
 
                 // Act
                 await controller.login(validLoginDto);
@@ -208,11 +226,31 @@ describe('AuthController', () => {
                     'AuthController.login',
                     {
                         username: validLoginDto.username,
-                        token: expectedTokens.access_token,
+                        token: expectedServiceResponse.access_token,
                     },
                 );
 
                 consoleSpy.mockRestore();
+            });
+
+            it('harus mengembalikan user data bersama dengan tokens', async () => {
+                // Arrange
+                const expectedServiceResponse = TestDataFactory.createLoginServiceResponse();
+                authService.login.mockResolvedValue(expectedServiceResponse);
+
+                // Act
+                const result = await controller.login(validLoginDto);
+
+                // Assert
+                expect(result).toHaveProperty('access_token');
+                expect(result).toHaveProperty('refresh_token');
+                expect(result).toHaveProperty('user');
+                expect(result.user).toEqual({
+                    user_id: 'user123',
+                    username: 'test@example.com',
+                    email: 'test@example.com',
+                    role: 'admin'
+                });
             });
         });
 
@@ -286,11 +324,7 @@ describe('AuthController', () => {
 
     describe('refresh', () => {
         const validRefreshToken = 'valid-refresh-token';
-        const validPayload = {
-            sub: 'user123',
-            username: 'test@example.com',
-            role: 'admin',
-        };
+        const validPayload = TestDataFactory.createJwtPayload();
 
         beforeEach(() => {
             configService.get.mockImplementation((key: string) => {
@@ -332,6 +366,23 @@ describe('AuthController', () => {
                         expiresIn: '15m',
                     },
                 );
+                expect(result).toEqual({ access_token: newAccessToken });
+            });
+
+            it('harus berhasil refresh token melalui body request', async () => {
+                // Arrange
+                const newAccessToken = 'new-access-token';
+                const refreshRequestBody = { refresh_token: validRefreshToken };
+                jwtService.verify.mockReturnValue(validPayload);
+                jwtService.sign.mockReturnValue(newAccessToken);
+
+                // Act - simulate body parameter extraction
+                const result = await controller.refresh(refreshRequestBody.refresh_token);
+
+                // Assert
+                expect(jwtService.verify).toHaveBeenCalledWith(validRefreshToken, {
+                    secret: 'refresh-secret',
+                });
                 expect(result).toEqual({ access_token: newAccessToken });
             });
 

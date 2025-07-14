@@ -344,6 +344,12 @@ describe('AuthService', () => {
                 expect(result).toEqual({
                     access_token: accessToken,
                     refresh_token: refreshToken,
+                    user: {
+                        user_id: mockUser.id,
+                        username: mockUser.username,
+                        email: mockUser.email,
+                        role: mockUser.role
+                    }
                 });
             });
 
@@ -537,6 +543,12 @@ describe('AuthService', () => {
                 expect(result).toEqual({
                     access_token: 'token',
                     refresh_token: 'token',
+                    user: {
+                        user_id: userWithoutEmail.id,
+                        username: userWithoutEmail.username,
+                        email: undefined,
+                        role: userWithoutEmail.role
+                    }
                 });
             });
 
