@@ -501,7 +501,7 @@ describe('UserDatasource', () => {
 
                 // Assert
                 expect(prismaService.$queryRawUnsafe).toHaveBeenCalledWith(
-                    'SELECT COUNT(*) as count FROM public.user WHERE email = $1',
+                    'SELECT COUNT(*) as count FROM company.tb_m_user WHERE email = $1',
                     validUserEmail.toLowerCase(),
                 );
                 expect(result).toBe(true);

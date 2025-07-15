@@ -366,6 +366,7 @@ describe('AuthService', () => {
                     sub: mockUser.id,
                     email: mockUser.email,
                     role: mockUser.role,
+                    iat: expect.any(Number),
                 };
                 expect(jwtService.sign).toHaveBeenCalledWith(expectedPayload);
             });
@@ -539,6 +540,7 @@ describe('AuthService', () => {
                     sub: userWithoutEmail.id,
                     email: undefined,
                     role: userWithoutEmail.role,
+                    iat: expect.any(Number),
                 });
                 expect(result).toEqual({
                     access_token: 'token',
@@ -593,6 +595,7 @@ describe('AuthService', () => {
                     sub: staffUser.id,
                     email: staffUser.email,
                     role: 'staff',
+                    iat: expect.any(Number),
                 });
             });
         });

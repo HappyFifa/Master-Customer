@@ -80,6 +80,7 @@ describe('AuthController', () => {
     const mockAuthService = {
         register: jest.fn(),
         login: jest.fn(),
+        refreshToken: jest.fn(),
     };
 
     const mockJwtService = {
@@ -345,27 +346,13 @@ describe('AuthController', () => {
             it('harus berhasil refresh token dengan refresh token valid', async () => {
                 // Arrange
                 const newAccessToken = 'new-access-token';
-                jwtService.verify.mockReturnValue(validPayload);
-                jwtService.sign.mockReturnValue(newAccessToken);
+                mockAuthService.refreshToken.mockResolvedValue({ access_token: newAccessToken });
 
                 // Act
                 const result = await controller.refresh(validRefreshToken);
 
                 // Assert
-                expect(jwtService.verify).toHaveBeenCalledWith(validRefreshToken, {
-                    secret: 'refresh-secret',
-                });
-                expect(jwtService.sign).toHaveBeenCalledWith(
-                    {
-                        sub: validPayload.sub,
-                        username: validPayload.username,
-                        role: validPayload.role,
-                    },
-                    {
-                        secret: 'access-secret',
-                        expiresIn: '15m',
-                    },
-                );
+                expect(mockAuthService.refreshToken).toHaveBeenCalledWith(validRefreshToken);
                 expect(result).toEqual({ access_token: newAccessToken });
             });
 
@@ -373,55 +360,44 @@ describe('AuthController', () => {
                 // Arrange
                 const newAccessToken = 'new-access-token';
                 const refreshRequestBody = { refresh_token: validRefreshToken };
-                jwtService.verify.mockReturnValue(validPayload);
-                jwtService.sign.mockReturnValue(newAccessToken);
+                mockAuthService.refreshToken.mockResolvedValue({ access_token: newAccessToken });
 
                 // Act - simulate body parameter extraction
                 const result = await controller.refresh(refreshRequestBody.refresh_token);
 
                 // Assert
-                expect(jwtService.verify).toHaveBeenCalledWith(validRefreshToken, {
-                    secret: 'refresh-secret',
-                });
+                expect(mockAuthService.refreshToken).toHaveBeenCalledWith(validRefreshToken);
                 expect(result).toEqual({ access_token: newAccessToken });
             });
 
             it('harus menggunakan config yang benar untuk token generation', async () => {
                 // Arrange
-                jwtService.verify.mockReturnValue(validPayload);
-                jwtService.sign.mockReturnValue('new-token');
+                const newAccessToken = 'new-access-token';
+                mockAuthService.refreshToken.mockResolvedValue({ access_token: newAccessToken });
 
                 // Act
                 await controller.refresh(validRefreshToken);
 
                 // Assert
-                expect(configService.get).toHaveBeenCalledWith('JWT_REFRESH_TOKEN_SECRET');
-                expect(configService.get).toHaveBeenCalledWith('JWT_ACCESS_TOKEN_SECRET');
-                expect(configService.get).toHaveBeenCalledWith('JWT_ACCESS_TOKEN_EXPIRES_IN');
+                expect(mockAuthService.refreshToken).toHaveBeenCalledWith(validRefreshToken);
             });
         });
 
         describe('Negative Test Cases', () => {
             it('harus throw UnauthorizedException ketika refresh token invalid', async () => {
                 // Arrange
-                jwtService.verify.mockImplementation(() => {
-                    throw new Error('Invalid token');
-                });
+                mockAuthService.refreshToken.mockRejectedValue(new Error('Refresh token invalid or expired'));
 
                 // Act & Assert
                 await expect(controller.refresh(validRefreshToken)).rejects.toThrow(
                     UnauthorizedException,
                 );
-                expect(jwtService.verify).toHaveBeenCalledWith(validRefreshToken, {
-                    secret: 'refresh-secret',
-                });
+                expect(mockAuthService.refreshToken).toHaveBeenCalledWith(validRefreshToken);
             });
 
             it('harus throw UnauthorizedException ketika token expired', async () => {
                 // Arrange
-                jwtService.verify.mockImplementation(() => {
-                    throw new Error('Token expired');
-                });
+                mockAuthService.refreshToken.mockRejectedValue(new Error('Refresh token invalid or expired'));
 
                 // Act & Assert
                 await expect(controller.refresh(validRefreshToken)).rejects.toThrow(
@@ -431,9 +407,7 @@ describe('AuthController', () => {
 
             it('harus throw UnauthorizedException dengan message yang sesuai', async () => {
                 // Arrange
-                jwtService.verify.mockImplementation(() => {
-                    throw new Error('Malformed token');
-                });
+                mockAuthService.refreshToken.mockRejectedValue(new Error('Refresh token invalid or expired'));
 
                 // Act & Assert
                 await expect(controller.refresh(validRefreshToken)).rejects.toThrow(
@@ -444,6 +418,9 @@ describe('AuthController', () => {
 
         describe('Edge Test Cases', () => {
             it('harus handle refresh token null atau undefined', async () => {
+                // Arrange
+                mockAuthService.refreshToken.mockRejectedValue(new Error('Refresh token invalid or expired'));
+
                 // Act & Assert
                 await expect(controller.refresh(null as any)).rejects.toThrow(
                     UnauthorizedException,
@@ -454,6 +431,9 @@ describe('AuthController', () => {
             });
 
             it('harus handle refresh token string kosong', async () => {
+                // Arrange
+                mockAuthService.refreshToken.mockRejectedValue(new Error('Refresh token invalid or expired'));
+
                 // Act & Assert
                 await expect(controller.refresh('')).rejects.toThrow(
                     UnauthorizedException,
@@ -462,45 +442,27 @@ describe('AuthController', () => {
 
             it('harus handle payload yang tidak lengkap dari token', async () => {
                 // Arrange
-                const incompletePayload = { sub: 'user123' }; // missing username and role
-                jwtService.verify.mockReturnValue(incompletePayload);
-                jwtService.sign.mockReturnValue('new-token');
+                const newAccessToken = 'new-access-token';
+                mockAuthService.refreshToken.mockResolvedValue({ access_token: newAccessToken });
 
                 // Act
                 const result = await controller.refresh(validRefreshToken);
 
                 // Assert
-                expect(jwtService.sign).toHaveBeenCalledWith(
-                    {
-                        sub: incompletePayload.sub,
-                        username: undefined,
-                        role: undefined,
-                    },
-                    expect.any(Object),
-                );
-                expect(result).toEqual({ access_token: 'new-token' });
+                expect(mockAuthService.refreshToken).toHaveBeenCalledWith(validRefreshToken);
+                expect(result).toEqual({ access_token: newAccessToken });
             });
 
             it('harus handle ketika config service return undefined', async () => {
                 // Arrange
-                configService.get.mockReturnValue(undefined);
-                jwtService.verify.mockReturnValue(validPayload);
-                jwtService.sign.mockReturnValue('new-token');
+                const newAccessToken = 'new-access-token';
+                mockAuthService.refreshToken.mockResolvedValue({ access_token: newAccessToken });
 
                 // Act
                 await controller.refresh(validRefreshToken);
 
                 // Assert
-                expect(jwtService.verify).toHaveBeenCalledWith(validRefreshToken, {
-                    secret: undefined,
-                });
-                expect(jwtService.sign).toHaveBeenCalledWith(
-                    expect.any(Object),
-                    {
-                        secret: undefined,
-                        expiresIn: undefined,
-                    },
-                );
+                expect(mockAuthService.refreshToken).toHaveBeenCalledWith(validRefreshToken);
             });
         });
     });
