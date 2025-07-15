@@ -71,7 +71,7 @@ export class AuthController {
 
   @Post('refresh')
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Login user' })
+  @ApiOperation({ summary: 'Refresh token' })
   @ApiBody({
     schema: {
       type: 'object',
@@ -80,26 +80,10 @@ export class AuthController {
       },
     },
   })
-  @ApiResponse({ status: 200, description: 'Login successful' })
+  @ApiResponse({ status: 200, description: 'Token refreshed successfully' })
   async refresh(@Body('refresh_token') refreshToken: string) {
     try {
-      const payload = this.jwtService.verify(refreshToken, {
-        secret: this.config.get('JWT_REFRESH_TOKEN_SECRET'),
-      });
-
-      const newAccessToken = this.jwtService.sign(
-        {
-          sub: payload.sub,
-          username: payload.username,
-          role: payload.role,
-        },
-        {
-          secret: this.config.get('JWT_ACCESS_TOKEN_SECRET'),
-          expiresIn: this.config.get('JWT_ACCESS_TOKEN_EXPIRES_IN'),
-        },
-      );
-
-      return { access_token: newAccessToken };
+      return await this.authService.refreshToken(refreshToken);
     } catch (err) {
       throw new UnauthorizedException('Refresh token invalid or expired');
     }

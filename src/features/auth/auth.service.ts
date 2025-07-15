@@ -43,7 +43,7 @@ export class AuthService {
 
   async login(email: string, password: string) {
     const user = await this.loginUseCase.execute(email, password);
-    const payload = { sub: user.id, email: user.email, role: user.role };
+    const payload = { sub: user.id, email: user.email, role: user.role, iat: Math.floor(Date.now() / 1000) };
 
     const accessToken = this.jwtService.sign(payload); // pakai config default dari module
     const refreshToken = this.jwtService.sign(payload, {
@@ -64,5 +64,30 @@ export class AuthService {
         role: user.role
       }
     };
+  }
+
+  async refreshToken(refreshToken: string) {
+    try {
+      const payload = this.jwtService.verify(refreshToken, {
+        secret: this.config.get('JWT_REFRESH_TOKEN_SECRET'),
+      });
+
+      // Pastikan timestamp baru dengan menghapus iat lama
+      const { iat, exp, ...cleanPayload } = payload;
+      
+      const newPayload = { 
+        ...cleanPayload,
+        iat: Math.floor(Date.now() / 1000) // Force new timestamp
+      };
+
+      const newAccessToken = this.jwtService.sign(newPayload, {
+        secret: this.config.get('JWT_ACCESS_TOKEN_SECRET'),
+        expiresIn: this.config.get('JWT_ACCESS_TOKEN_EXPIRES_IN'),
+      });
+
+      return { access_token: newAccessToken };
+    } catch (err) {
+      throw new Error('Refresh token invalid or expired');
+    }
   }
 }

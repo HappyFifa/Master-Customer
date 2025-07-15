@@ -24,7 +24,7 @@ export interface IUserDatasource {
 export class UserDatasource implements IUserDatasource {
   private readonly logger = new Logger(UserDatasource.name);
 
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService) { }
 
   async findByUsername(username: string): Promise<UserEntity | null> {
     // Input validation
@@ -150,7 +150,7 @@ export class UserDatasource implements IUserDatasource {
     try {
       // Check if user exists by email using a simple count query
       const result = await this.prisma.$queryRawUnsafe<Array<{ count: number }>>(
-        `SELECT COUNT(*) as count FROM public.user WHERE email = $1`,
+        `SELECT COUNT(*) as count FROM company.tb_m_user WHERE email = $1`,
         trimmedEmail,
       );
 
@@ -217,7 +217,7 @@ export class UserDatasource implements IUserDatasource {
 
     try {
       // Call stored procedure and get the created IDs
-      const result = await this.prisma.$queryRawUnsafe<Array<{company_id: string, user_id: string}>>(
+      const result = await this.prisma.$queryRawUnsafe<Array<{ company_id: string, user_id: string }>>(
         `SELECT * FROM company.sp_register_company($1, $2, $3, $4, $5, $6, $7, $8, $9, $10::integer)`,
         user.company_nm.trim(),
         user.company_email.trim().toLowerCase(),
@@ -257,11 +257,11 @@ export class UserDatasource implements IUserDatasource {
         user.admin_phone?.trim(),
         user.trial_days,
       );
-      
+
       // Set the actual IDs returned from stored procedure
       createdCompany.company_id = company_id;
       createdCompany.admin_id = user_id;
-      
+
       return createdCompany;
     } catch (error) {
       this.logger.error('Database error in create', {
@@ -290,15 +290,15 @@ export class UserDatasource implements IUserDatasource {
         );
       }
 
-      if (error.message?.includes('conversion from data type') || 
-          error.message?.includes('invalid input syntax')) {
+      if (error.message?.includes('conversion from data type') ||
+        error.message?.includes('invalid input syntax')) {
         throw new InternalServerErrorException(
           'Invalid data format. Please check the input data types.',
         );
       }
 
-      if (error.message?.includes('connection') || 
-          error.message?.includes('timeout')) {
+      if (error.message?.includes('connection') ||
+        error.message?.includes('timeout')) {
         throw new InternalServerErrorException(
           'Database connection issue. Please try again later.',
         );
