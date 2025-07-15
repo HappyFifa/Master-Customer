@@ -11,10 +11,12 @@ import { UserDatasource } from './data/datasource/UserDatasource';
 import { PrismaService } from '../../core/services/prisma.service';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { JwtStrategy } from '../../core/strategy/jwt.strategy';
+import { PassportModule } from '@nestjs/passport';
 
 @Module({
   imports: [
     ConfigModule,
+    PassportModule.register({ defaultStrategy: 'jwt' }),
     JwtModule.registerAsync({
       imports: [ConfigModule],
       inject: [ConfigService],
@@ -41,6 +43,6 @@ import { JwtStrategy } from '../../core/strategy/jwt.strategy';
     AuthService,
     JwtStrategy,
   ],
-  exports: [],
+  exports: [JwtStrategy, PassportModule],
 })
 export class AuthModule {}

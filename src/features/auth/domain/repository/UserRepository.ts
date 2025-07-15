@@ -22,6 +22,10 @@ export class UserRepository implements IUserRepository {
     return this.datasource.findByUserEmail(userEmail);
   }
 
+  findById(userId: string): Promise<Entity | null> {
+    return this.datasource.findById(userId);
+  }
+
   create(user: CompanyEntity): Promise<CompanyEntity> {
     return this.datasource.create(user);
   }

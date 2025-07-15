@@ -9,13 +9,15 @@ import {
   UnauthorizedException,
   HttpCode,
   HttpStatus,
+  Get,
 } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiBody, ApiResponse } from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiBody, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
 import { AuthService } from './auth.service';
 import { CreateUserDto, LoginDto } from './domain/entity/UserEntity';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import { RegistrationDto } from './presentation/dto/RegistrationDto';
+import { AuthGuard } from '@nestjs/passport';
 
 @ApiTags('auth')
 @Controller('auth')
@@ -86,6 +88,20 @@ export class AuthController {
       return await this.authService.refreshToken(refreshToken);
     } catch (err) {
       throw new UnauthorizedException('Refresh token invalid or expired');
+    }
+  }
+
+  @Get('me')
+  @UseGuards(AuthGuard('jwt'))
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Get current user profile' })
+  @ApiResponse({ status: 200, description: 'User profile retrieved successfully' })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
+  async getProfile(@Request() req) {
+    try {
+      return await this.authService.getProfile(req.user.sub);
+    } catch (err) {
+      throw new UnauthorizedException('Unable to retrieve user profile');
     }
   }
 }

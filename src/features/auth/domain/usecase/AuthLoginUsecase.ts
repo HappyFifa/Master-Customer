@@ -32,4 +32,13 @@ export class LoginUseCase {
     });
     return user;
   }
+
+  async findById(userId: string): Promise<UserEntity | null> {
+    try {
+      return await this.repo.findById(userId);
+    } catch (error) {
+      console.error('LoginUseCase.findById error:', error);
+      return null;
+    }
+  }
 }

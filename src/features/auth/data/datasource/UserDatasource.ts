@@ -18,6 +18,7 @@ export interface IUserDatasource {
   findByUsername(username: string): Promise<UserEntity | null>;
   findByCompanyEmail(companyEmail: string): Promise<CompanyEntity | null>;
   findByUserEmail(userEmail: string): Promise<boolean>;
+  findById(userId: string): Promise<UserEntity | null>;
   create(user: CompanyEntity): Promise<CompanyEntity>;
 }
 @Injectable()
@@ -307,6 +308,58 @@ export class UserDatasource implements IUserDatasource {
       // Generic error for any other cases
       throw new InternalServerErrorException(
         'Failed to create company. Please contact support if the issue persists.',
+      );
+    }
+  }
+
+  async findById(userId: string): Promise<UserEntity | null> {
+    // Input validation
+    if (!userId || typeof userId !== 'string' || userId.trim().length === 0) {
+      throw new BadRequestException('User ID is required and must be a valid string');
+    }
+
+    const trimmedUserId = userId.trim();
+
+    try {
+      const users = await this.prisma.$queryRawUnsafe<Array<DatabaseUser>>(
+        `SELECT u.user_id as id, u.email as username, u.password_hash as password, u.role_cd as role, u.email 
+         FROM company.tb_m_user u 
+         WHERE u.user_id = $1 AND u.is_deleted = false`,
+        trimmedUserId,
+      );
+
+      const user = users?.[0];
+
+      this.logger.debug('User lookup by ID result', {
+        userId: trimmedUserId,
+        found: !!user,
+        userEmail: user?.email,
+      });
+
+      if (!user) {
+        return null;
+      }
+
+      return new UserEntity(
+        user.id,
+        user.username,
+        user.password,
+        user.role as 'admin' | 'staff' | 'viewer',
+        user.email,
+      );
+    } catch (error) {
+      this.logger.error('Error finding user by ID', {
+        userId: trimmedUserId,
+        error: error.message,
+        stack: error.stack,
+      });
+
+      if (error instanceof BadRequestException) {
+        throw error;
+      }
+
+      throw new InternalServerErrorException(
+        'Failed to find user. Please contact support if the issue persists.',
       );
     }
   }
