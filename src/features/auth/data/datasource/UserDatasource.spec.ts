@@ -518,6 +518,22 @@ describe('UserDatasource', () => {
                 expect(result).toBe(false);
             });
 
+            it('harus normalize email dengan case insensitive', async () => {
+                // Arrange
+                const upperCaseEmail = 'USER@TEST.COM';
+                prismaService.$queryRawUnsafe.mockResolvedValue([{ count: 1 }]);
+
+                // Act
+                const result = await datasource.findByUserEmail(upperCaseEmail);
+
+                // Assert
+                expect(prismaService.$queryRawUnsafe).toHaveBeenCalledWith(
+                    'SELECT COUNT(*) as count FROM company.tb_m_user WHERE email = $1',
+                    upperCaseEmail.toLowerCase(),
+                );
+                expect(result).toBe(true);
+            });
+
             it('harus return false ketika query result null', async () => {
                 // Arrange
                 prismaService.$queryRawUnsafe.mockResolvedValue(null as any);
@@ -540,6 +556,43 @@ describe('UserDatasource', () => {
                 await expect(datasource.findByUserEmail(validUserEmail)).rejects.toThrow(
                     'Failed to check user email existence',
                 );
+            });
+
+            it('harus handle empty email string', async () => {
+                // Arrange
+                const emptyEmail = '';
+
+                // Act & Assert
+                await expect(datasource.findByUserEmail(emptyEmail)).rejects.toThrow(BadRequestException);
+                await expect(datasource.findByUserEmail(emptyEmail)).rejects.toThrow('User email is required and must be a valid string');
+            });
+
+            it('harus handle email dengan special characters', async () => {
+                // Arrange
+                const specialEmail = 'user+test@example.com';
+                prismaService.$queryRawUnsafe.mockResolvedValue([{ count: 1 }]);
+
+                // Act
+                const result = await datasource.findByUserEmail(specialEmail);
+
+                // Assert
+                expect(prismaService.$queryRawUnsafe).toHaveBeenCalledWith(
+                    'SELECT COUNT(*) as count FROM company.tb_m_user WHERE email = $1',
+                    specialEmail.toLowerCase(),
+                );
+                expect(result).toBe(true);
+            });
+
+            it('harus handle email yang sangat panjang', async () => {
+                // Arrange
+                const longEmail = 'a'.repeat(200) + '@example.com';
+                prismaService.$queryRawUnsafe.mockResolvedValue([{ count: 0 }]);
+
+                // Act
+                const result = await datasource.findByUserEmail(longEmail);
+
+                // Assert
+                expect(result).toBe(false);
             });
         });
 
