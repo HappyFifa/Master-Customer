@@ -55,7 +55,7 @@ export class AuthController {
     schema: {
       type: 'object',
       properties: {
-        email: { type: 'string' },
+        username: { type: 'string' },
         password: { type: 'string' },
       },
     },
