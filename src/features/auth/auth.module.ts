@@ -20,14 +20,19 @@ import { PassportModule } from '@nestjs/passport';
     JwtModule.registerAsync({
       imports: [ConfigModule],
       inject: [ConfigService],
-      useFactory: async (config: ConfigService) => ({
-        secret:
-          config.get<string>('JWT_ACCESS_TOKEN_SECRET') ??
-          config.get('JWT_SECRET'),
-        signOptions: {
-          expiresIn: config.get<string>('JWT_ACCESS_TOKEN_EXPIRES_IN')?.replace(/['"]/g, '') || '1h',
-        },
-      }),
+      useFactory: async (config: ConfigService) => {
+        const secret = config.get<string>('JWT_SECRET');
+        if (!secret) {
+          throw new Error('JWT_SECRET is not defined in environment variables');
+        }
+        const expiresIn = config.get<string>('JWT_ACCESS_TOKEN_EXPIRES_IN');
+        return {
+          secret,
+          signOptions: {
+            expiresIn: expiresIn?.replace(/['"]/g, '') || '1h',
+          },
+        };
+      },
     }),
   ],
   controllers: [AuthController],
@@ -45,4 +50,4 @@ import { PassportModule } from '@nestjs/passport';
   ],
   exports: [JwtStrategy, PassportModule],
 })
-export class AuthModule {}
+export class AuthModule { }

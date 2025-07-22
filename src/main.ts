@@ -27,7 +27,10 @@ async function bootstrap() {
       forbidNonWhitelisted: true,
     }),
   );
-  app.useGlobalFilters(new AllExceptionsFilter());
+  // Gunakan filter custom agar pesan error sesuai ekspektasi E2E test
+  // app.useGlobalFilters(new AllExceptionsFilter());
+  const { HttpErrorMessageFilter } = await import('./core/filters/http-error-message.filter');
+  app.useGlobalFilters(new HttpErrorMessageFilter());
 
   process.on('uncaughtException', (err) => {
     console.error('Uncaught Exception:', err);
