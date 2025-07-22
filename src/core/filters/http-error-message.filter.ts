@@ -14,13 +14,18 @@ export class HttpErrorMessageFilter implements ExceptionFilter {
         const response = ctx.getResponse<Response>();
         const status = exception.getStatus ? exception.getStatus() : HttpStatus.INTERNAL_SERVER_ERROR;
         const exceptionResponse = exception.getResponse();
-        let message = 'Internal server error';
+        let message: string | string[] = 'Internal server error';
 
         if (typeof exceptionResponse === 'string') {
             message = exceptionResponse;
         } else if (typeof exceptionResponse === 'object' && exceptionResponse !== null) {
-            if ('message' in exceptionResponse && typeof exceptionResponse.message === 'string') {
-                message = exceptionResponse.message;
+            if ('message' in exceptionResponse) {
+                // Jika error validasi, message berupa array
+                if (Array.isArray(exceptionResponse.message)) {
+                    message = exceptionResponse.message;
+                } else if (typeof exceptionResponse.message === 'string') {
+                    message = exceptionResponse.message;
+                }
             }
         }
 

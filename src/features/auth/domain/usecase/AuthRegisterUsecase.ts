@@ -52,7 +52,7 @@ export class RegisterUseCase {
       }
       // Handle bcrypt errors
       if (error.message?.includes('bcrypt')) {
-        throw new Error('Password hashing failed');
+        throw error;
       }
       // Handle database errors
       if (error.code === 'P2002') {
