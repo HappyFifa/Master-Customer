@@ -48,7 +48,8 @@ RETURNS TABLE (
     password text,
     role text,
     email text,
-    refreshToken text
+    refreshToken text,
+    company_id text
 ) 
 LANGUAGE plpgsql
 AS $$
@@ -60,7 +61,8 @@ BEGIN
         u.password_hash::text as password,
         u.role_cd::text as role,
         u.email::text as email,
-        NULL::text as refreshToken
+        NULL::text as refreshToken,
+        u.company_id::text as company_id
     FROM company.tb_m_user u
     WHERE u.email = p_identifier 
        AND u.is_deleted = false;
