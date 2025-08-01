@@ -41,6 +41,8 @@ END;
 $$;
 
 -- Function to handle user login by email or username
+DROP FUNCTION company.sp_login_user(text);
+
 CREATE OR REPLACE FUNCTION company.sp_login_user(p_identifier text)
 RETURNS TABLE (
     id text,
@@ -67,7 +69,8 @@ BEGIN
     WHERE u.email = p_identifier 
        AND u.is_deleted = false;
 END;
-$$;
+$function$
+;
 
 -- Function to register a new company with admin user
 CREATE OR REPLACE FUNCTION company.sp_register_company(
