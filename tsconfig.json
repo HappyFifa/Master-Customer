@@ -21,4 +21,9 @@
       "generated/prisma": ["./generated/prisma"]
     }
   }
+  ,
+  "exclude": [
+    "dist",
+    "src/features/master-defect/**"
+  ]
 }
