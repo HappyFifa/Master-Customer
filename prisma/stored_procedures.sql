@@ -59,14 +59,14 @@ BEGIN
     RETURN QUERY
     SELECT 
         u.user_id::text as id,
-        u.email::text as username,
+        COALESCE(u.username, u.email)::text as username,
         u.password_hash::text as password,
         u.role_cd::text as role,
         u.email::text as email,
         NULL::text as refreshToken,
         u.company_id::text as company_id
     FROM company.tb_m_user u
-    WHERE u.email = p_identifier 
+    WHERE (u.email = p_identifier OR u.username = p_identifier)
        AND u.is_deleted = false;
 END;
 $function$
