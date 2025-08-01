@@ -57,7 +57,8 @@ class TestDataFactory {
                 user_id: 'user123',
                 username: 'test@example.com',
                 email: 'test@example.com',
-                role: 'admin' as const
+                role: 'admin' as const,
+                company_id: undefined
             }
         };
     }
@@ -250,7 +251,8 @@ describe('AuthController', () => {
                     user_id: 'user123',
                     username: 'test@example.com',
                     email: 'test@example.com',
-                    role: 'admin'
+                    role: 'admin',
+                    company_id: undefined
                 });
             });
         });
