@@ -208,15 +208,9 @@ describe('Auth E2E Integration Tests - Comprehensive Test Suite', () => {
         const hashedPassword = await bcrypt.hash('TestPassword123!', 12);
 
         (prismaService.$queryRawUnsafe as jest.Mock)
-            .mockResolvedValueOnce([{
-                id: 'user-123',
-                username: 'admin.e2e@test.com',
-                password: hashedPassword,
-                role: 'admin',
-                email: 'admin.e2e@test.com',
-                company_id: 'company-123', // Add required company_id
-                refreshToken: null
-            }]);
+            .mockResolvedValueOnce([
+                createUserMockData({ password: hashedPassword })
+            ]);
 
         const response = await request(app.getHttpServer())
             .post('/auth/login')
@@ -1077,15 +1071,9 @@ describe('Auth E2E Integration Tests - Comprehensive Test Suite', () => {
             it('should successfully login with valid credentials', async () => {
                 const hashedPassword = await bcrypt.hash('TestPassword123!', 12);
                 (prismaService.$queryRawUnsafe as jest.Mock)
-                    .mockResolvedValueOnce([{
-                        id: 'user-123',
-                        username: 'admin.e2e@test.com',
-                        password: hashedPassword,
-                        role: 'admin',
-                        email: 'admin.e2e@test.com',
-                        refreshToken: null,
-                        company_id: 'company-123'
-                    }]);
+                    .mockResolvedValueOnce([
+                        createUserMockData({ password: hashedPassword })
+                    ]);
 
                 const response = await request(app.getHttpServer())
                     .post('/auth/login')
@@ -1457,7 +1445,7 @@ describe('Auth E2E Integration Tests - Comprehensive Test Suite', () => {
                 const specialData = {
                     ...generateUniqueTestData('special'),
                     company_nm: 'Test & Company <script>alert("xss")</script>',
-                    admin_full_nm: 'Admin O\'Brien & Associates',
+                    admin_full_nm: '<img src=x onerror=alert("xss")>',
                     company_phone: '+1-234-567-8900 ext. 123',
                 };
 
@@ -1553,15 +1541,9 @@ describe('Auth E2E Integration Tests - Comprehensive Test Suite', () => {
                 const hashedPassword = await bcrypt.hash(longPassword, 12);
                 
                 (prismaService.$queryRawUnsafe as jest.Mock)
-                    .mockResolvedValueOnce([{
-                        id: 'user-123',
-                        username: 'admin.e2e@test.com',
-                        password: hashedPassword,
-                        role: 'admin',
-                        email: 'admin.e2e@test.com',
-                        refreshToken: null,
-                        company_id: 'company-123'
-                    }]);
+                    .mockResolvedValueOnce([
+                        createUserMockData({ password: hashedPassword })
+                    ]);
 
                 const response = await request(app.getHttpServer())
                     .post('/auth/login')
@@ -1783,15 +1765,13 @@ describe('Auth E2E Integration Tests - Comprehensive Test Suite', () => {
                 // Step 2: Login with registered credentials
                 const hashedPassword = await bcrypt.hash(uniqueTestData.admin_passwd_hash, 12);
                 (prismaService.$queryRawUnsafe as jest.Mock)
-                    .mockResolvedValueOnce([{
-                        id: registerResponse.body.admin_id,
-                        username: uniqueTestData.admin_email,
-                        password: hashedPassword,
-                        role: 'admin',
-                        email: uniqueTestData.admin_email,
-                        refreshToken: null,
-                        company_id: 'company-123'
-                    }]);
+                    .mockResolvedValueOnce([
+                        createUserMockData({ 
+                            username: uniqueTestData.admin_email,
+                            email: uniqueTestData.admin_email,
+                            password: hashedPassword 
+                        })
+                    ]);
 
                 const loginResponse = await request(app.getHttpServer())
                     .post('/auth/login')

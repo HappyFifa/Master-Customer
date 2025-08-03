@@ -344,9 +344,11 @@ describe('AuthService', () => {
                 expect(result).toEqual({
                     access_token: accessToken,
                     refresh_token: refreshToken,
+                    company_id: mockUser.company_id,
                     user: {
                         user_id: mockUser.id,
                         username: mockUser.username,
+                        company_id: mockUser.company_id,
                         email: mockUser.email,
                         role: mockUser.role
                     }
@@ -364,6 +366,7 @@ describe('AuthService', () => {
                 // Assert
                 const expectedPayload = {
                     sub: mockUser.id,
+                    username: mockUser.username,
                     email: mockUser.email,
                     role: mockUser.role,
                     iat: expect.any(Number),
@@ -538,6 +541,7 @@ describe('AuthService', () => {
                 // Assert
                 expect(jwtService.sign).toHaveBeenCalledWith({
                     sub: userWithoutEmail.id,
+                    username: userWithoutEmail.username,
                     email: undefined,
                     role: userWithoutEmail.role,
                     iat: expect.any(Number),
@@ -545,9 +549,11 @@ describe('AuthService', () => {
                 expect(result).toEqual({
                     access_token: 'token',
                     refresh_token: 'token',
+                    company_id: null,
                     user: {
                         user_id: userWithoutEmail.id,
                         username: userWithoutEmail.username,
+                        company_id: null,
                         email: undefined,
                         role: userWithoutEmail.role
                     }
@@ -593,6 +599,7 @@ describe('AuthService', () => {
                 // Assert
                 expect(jwtService.sign).toHaveBeenCalledWith({
                     sub: staffUser.id,
+                    username: staffUser.username,
                     email: staffUser.email,
                     role: 'staff',
                     iat: expect.any(Number),
