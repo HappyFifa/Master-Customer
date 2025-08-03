@@ -257,21 +257,7 @@ describe('Auth E2E Integration Tests - Comprehensive Test Suite', () => {
             });
 
             it('harus return 200 untuk login berhasil', async () => {
-                // Create real bcrypt hash for test password
-                const hashedPassword = await bcrypt.hash('TestPassword123!', 12);
-
-                // Mock successful login with proper DatabaseUser structure
-                (prismaService.$queryRawUnsafe as jest.Mock)
-                    .mockResolvedValueOnce([{
-                        id: 'user-123',
-                        username: 'admin.e2e@test.com',
-                        password: hashedPassword,
-                        role: 'admin',
-                        email: 'admin.e2e@test.com',
-                        company_id: 'company-123', // Add required company_id
-                        refreshToken: null
-                    }]);
-
+                await setupDefaultMocks();
                 const response = await request(app.getHttpServer())
                     .post('/auth/login')
                     .send(testLoginData)
@@ -286,19 +272,9 @@ describe('Auth E2E Integration Tests - Comprehensive Test Suite', () => {
             });
 
             it('harus return 401 untuk credentials salah', async () => {
-                // Mock user found but wrong password
-                const hashedPassword = await bcrypt.hash('different-password', 12);
-                (prismaService.$queryRawUnsafe as jest.Mock)
-                    .mockResolvedValueOnce([{
-                        id: 'user-123',
-                        username: 'admin.e2e@test.com',
-                        password: hashedPassword,
-                        role: 'admin',
-                        email: 'admin.e2e@test.com',
-                        refreshToken: null,
-                        company_id: 'company-123'
-                    }]);
-
+                await setupDefaultMocks();
+                // Override bcrypt.compare to always return false for wrong password
+                jest.spyOn(bcrypt, 'compare').mockResolvedValueOnce(false as never);
                 const response = await request(app.getHttpServer())
                     .post('/auth/login')
                     .send({
