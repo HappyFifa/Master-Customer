@@ -1142,7 +1142,7 @@ describe('Auth E2E Integration Tests - Comprehensive Test Suite', () => {
                             role: role,
                             email: `${role}@test.com`,
                             refreshToken: null,
-                        company_id: 'company-123'
+                            company_id: 'company-123'
                         }]);
 
                     const response = await request(app.getHttpServer())
