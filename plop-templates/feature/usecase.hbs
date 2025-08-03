@@ -1,0 +1,12 @@
+// src/features/{{dashCase name}}/domain/usecase/Get{{properCase name}}ByIdUsecase.ts
+
+import { I{{properCase name}}Repository } from '../repository/I{{properCase name}}Repository';
+import { {{properCase name}}Entity } from '../entity/{{properCase name}}Entity';
+
+export class Get{{properCase name}}ByIdUsecase {
+  constructor(private readonly repository: I{{properCase name}}Repository) {}
+
+  async execute(id: string): Promise<{{properCase name}}Entity | null> {
+    return this.repository.findById(id);
+  }
+}
