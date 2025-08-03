@@ -219,6 +219,7 @@ describe('AuthModule Integration Tests', () => {
             password: '$2b$10$password123hashedvalue', // Hash yang akan match dengan bcrypt mock
             role: 'admin',
             email: 'test@example.com',
+            company_id: 'company123', // Add required company_id
             refreshToken: null,
         };
 
@@ -340,6 +341,7 @@ describe('AuthModule Integration Tests', () => {
                     password: '$2b$10$password123hashedvalue',
                     role: 'admin',
                     email: 'admin@test.com',
+                    company_id: 'comp123', // Add required company_id
                     refreshToken: null,
                 };
 
@@ -581,6 +583,7 @@ describe('AuthModule Integration Tests', () => {
                     password: '$2b$10$password123hashedvalue',
                     role: 'admin',
                     email: 'test@example.com',
+                    company_id: 'company123', // Add required company_id
                     refreshToken: null,
                 };
 

@@ -130,6 +130,20 @@ describe('Auth E2E Integration Tests - Comprehensive Test Suite', () => {
         };
     }
 
+    // Helper function to create user mock data with required company_id
+    function createUserMockData(overrides: any = {}) {
+        return {
+            id: 'user-123',
+            username: 'admin.e2e@test.com',
+            password: '$2b$12$hashedpassword',
+            role: 'admin',
+            email: 'admin.e2e@test.com',
+            company_id: 'company-123', // Always include company_id
+            refreshToken: null,
+            ...overrides // Allow specific test overrides
+        };
+    }
+
     // Helper function to setup default successful mocks
     async function setupDefaultMocks() {
         // Generate a real bcrypt hash for the test password
@@ -181,6 +195,7 @@ describe('Auth E2E Integration Tests - Comprehensive Test Suite', () => {
                     password: hashedPassword, // Use real bcrypt hash
                     role: 'admin',
                     email: 'admin.e2e@test.com',
+                    company_id: 'company-123', // Add required company_id
                     refreshToken: null
                 }]);
             }
@@ -199,6 +214,7 @@ describe('Auth E2E Integration Tests - Comprehensive Test Suite', () => {
                 password: hashedPassword,
                 role: 'admin',
                 email: 'admin.e2e@test.com',
+                company_id: 'company-123', // Add required company_id
                 refreshToken: null
             }]);
 
@@ -252,6 +268,7 @@ describe('Auth E2E Integration Tests - Comprehensive Test Suite', () => {
                         password: hashedPassword,
                         role: 'admin',
                         email: 'admin.e2e@test.com',
+                        company_id: 'company-123', // Add required company_id
                         refreshToken: null
                     }]);
 
@@ -278,7 +295,8 @@ describe('Auth E2E Integration Tests - Comprehensive Test Suite', () => {
                         password: hashedPassword,
                         role: 'admin',
                         email: 'admin.e2e@test.com',
-                        refreshToken: null
+                        refreshToken: null,
+                        company_id: 'company-123'
                     }]);
 
                 const response = await request(app.getHttpServer())
@@ -401,7 +419,8 @@ describe('Auth E2E Integration Tests - Comprehensive Test Suite', () => {
                         password: hashedPassword,
                         role: 'admin',
                         email: 'admin.e2e@test.com',
-                        refreshToken: null
+                        refreshToken: null,
+                        company_id: 'company-123'
                     }]);
 
                 const response = await request(app.getHttpServer())
@@ -564,7 +583,8 @@ describe('Auth E2E Integration Tests - Comprehensive Test Suite', () => {
                         password: hashedPassword,
                         role: 'admin',
                         email: 'admin.e2e@test.com',
-                        refreshToken: null
+                        refreshToken: null,
+                        company_id: 'company-123'
                     }]);
 
                 const response = await request(app.getHttpServer())
@@ -593,7 +613,8 @@ describe('Auth E2E Integration Tests - Comprehensive Test Suite', () => {
                         password: hashedPassword,
                         role: 'admin',
                         email: 'admin.e2e@test.com',
-                        refreshToken: null
+                        refreshToken: null,
+                        company_id: 'company-123'
                     }]);
 
                 const response = await request(app.getHttpServer())
@@ -623,7 +644,8 @@ describe('Auth E2E Integration Tests - Comprehensive Test Suite', () => {
                         password: hashedPassword,
                         role: 'admin',
                         email: 'admin.e2e@test.com',
-                        refreshToken: null
+                        refreshToken: null,
+                        company_id: 'company-123'
                     }]);
 
                 const loginResult = await performLogin();
@@ -726,6 +748,7 @@ describe('Auth E2E Integration Tests - Comprehensive Test Suite', () => {
                         password: hashedPassword, // Use correct field name from stored procedure
                         role: 'admin',
                         email: testData.admin_email,
+                        company_id: 'company-123', // Add required company_id
                         refreshToken: null
                     }]);
 
@@ -752,7 +775,8 @@ describe('Auth E2E Integration Tests - Comprehensive Test Suite', () => {
                         password: hashedPassword,
                         role: 'admin',
                         email: 'admin.e2e@test.com',
-                        refreshToken: null
+                        refreshToken: null,
+                        company_id: 'company-123'
                     }]);
 
                 const loginResult = await performLogin();
@@ -776,6 +800,7 @@ describe('Auth E2E Integration Tests - Comprehensive Test Suite', () => {
                         password: hashedPassword,
                         role: 'admin',
                         email: testData.admin_email,
+                        company_id: 'company-123', // Add required company_id
                         refreshToken: null
                     }]);
 
@@ -1082,7 +1107,8 @@ describe('Auth E2E Integration Tests - Comprehensive Test Suite', () => {
                         password: hashedPassword,
                         role: 'admin',
                         email: 'admin.e2e@test.com',
-                        refreshToken: null
+                        refreshToken: null,
+                        company_id: 'company-123'
                     }]);
 
                 const response = await request(app.getHttpServer())
@@ -1093,6 +1119,7 @@ describe('Auth E2E Integration Tests - Comprehensive Test Suite', () => {
                 expect(response.body).toEqual({
                     access_token: expect.any(String),
                     refresh_token: expect.any(String),
+                    company_id: expect.any(String),
                     user: expect.objectContaining({
                         user_id: expect.any(String),
                         username: expect.any(String),
@@ -1114,7 +1141,8 @@ describe('Auth E2E Integration Tests - Comprehensive Test Suite', () => {
                             password: hashedPassword,
                             role: role,
                             email: `${role}@test.com`,
-                            refreshToken: null
+                            refreshToken: null,
+                        company_id: 'company-123'
                         }]);
 
                     const response = await request(app.getHttpServer())
@@ -1308,7 +1336,8 @@ describe('Auth E2E Integration Tests - Comprehensive Test Suite', () => {
                         password: hashedPassword,
                         role: 'admin',
                         email: 'admin.e2e@test.com',
-                        refreshToken: null
+                        refreshToken: null,
+                        company_id: 'company-123'
                     }]);
 
                 const response = await request(app.getHttpServer())
@@ -1511,7 +1540,8 @@ describe('Auth E2E Integration Tests - Comprehensive Test Suite', () => {
                         password: hashedPassword,
                         role: 'admin',
                         email: 'admin.e2e@test.com',
-                        refreshToken: null
+                        refreshToken: null,
+                        company_id: 'company-123'
                     }]);
 
                 const loginPromises = Array.from({ length: 5 }, () =>
@@ -1553,7 +1583,8 @@ describe('Auth E2E Integration Tests - Comprehensive Test Suite', () => {
                         password: hashedPassword,
                         role: 'admin',
                         email: 'admin.e2e@test.com',
-                        refreshToken: null
+                        refreshToken: null,
+                        company_id: 'company-123'
                     }]);
 
                 const response = await request(app.getHttpServer())
@@ -1664,7 +1695,8 @@ describe('Auth E2E Integration Tests - Comprehensive Test Suite', () => {
                         password: hashedPassword,
                         role: 'admin',
                         email: 'admin.e2e@test.com',
-                        refreshToken: null
+                        refreshToken: null,
+                        company_id: 'company-123'
                     }]);
 
                 const successResponse = await request(app.getHttpServer())
@@ -1736,7 +1768,8 @@ describe('Auth E2E Integration Tests - Comprehensive Test Suite', () => {
                         password: hashedPassword,
                         role: 'admin',
                         email: 'admin.e2e@test.com',
-                        refreshToken: null
+                        refreshToken: null,
+                        company_id: 'company-123'
                     }]);
 
                 // Make multiple successful login attempts
@@ -1780,7 +1813,8 @@ describe('Auth E2E Integration Tests - Comprehensive Test Suite', () => {
                         password: hashedPassword,
                         role: 'admin',
                         email: uniqueTestData.admin_email,
-                        refreshToken: null
+                        refreshToken: null,
+                        company_id: 'company-123'
                     }]);
 
                 const loginResponse = await request(app.getHttpServer())

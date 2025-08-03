@@ -31,6 +31,7 @@ export class UserEntity {
     public readonly username: string,
     public readonly password: string,
     public readonly role: 'admin' | 'staff' | 'viewer',
+    public readonly company_id?: string,
     public readonly email?: string,
     public readonly refreshToken?: string
   ) {}
