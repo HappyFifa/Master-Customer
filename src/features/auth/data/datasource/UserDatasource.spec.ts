@@ -12,6 +12,7 @@ const mockDatabaseUser = {
     role: 'admin',
     email: 'test@example.com',
     refreshToken: 'refresh-token-123',
+    company_id: 'comp123',
 };
 
 const mockDatabaseCompany = {
@@ -344,6 +345,7 @@ describe('UserDatasource', () => {
                     username: 'testuser',
                     password: 'hashedpassword',
                     role: 'admin',
+                    company_id: 'comp123',
                     // missing email dan refreshToken
                 };
                 prismaService.$queryRawUnsafe.mockResolvedValue([incompleteUser]);

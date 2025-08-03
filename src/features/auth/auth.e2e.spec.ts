@@ -130,6 +130,20 @@ describe('Auth E2E Integration Tests - Comprehensive Test Suite', () => {
         };
     }
 
+    // Helper function to create user mock data with required company_id
+    function createUserMockData(overrides: any = {}) {
+        return {
+            id: 'user-123',
+            username: 'admin.e2e@test.com',
+            password: '$2b$12$hashedpassword',
+            role: 'admin',
+            email: 'admin.e2e@test.com',
+            company_id: 'company-123', // Always include company_id
+            refreshToken: null,
+            ...overrides // Allow specific test overrides
+        };
+    }
+
     // Helper function to setup default successful mocks
     async function setupDefaultMocks() {
         // Generate a real bcrypt hash for the test password
@@ -181,6 +195,7 @@ describe('Auth E2E Integration Tests - Comprehensive Test Suite', () => {
                     password: hashedPassword, // Use real bcrypt hash
                     role: 'admin',
                     email: 'admin.e2e@test.com',
+                    company_id: 'company-123', // Add required company_id
                     refreshToken: null
                 }]);
             }
@@ -193,14 +208,9 @@ describe('Auth E2E Integration Tests - Comprehensive Test Suite', () => {
         const hashedPassword = await bcrypt.hash('TestPassword123!', 12);
 
         (prismaService.$queryRawUnsafe as jest.Mock)
-            .mockResolvedValueOnce([{
-                id: 'user-123',
-                username: 'admin.e2e@test.com',
-                password: hashedPassword,
-                role: 'admin',
-                email: 'admin.e2e@test.com',
-                refreshToken: null
-            }]);
+            .mockResolvedValueOnce([
+                createUserMockData({ password: hashedPassword })
+            ]);
 
         const response = await request(app.getHttpServer())
             .post('/auth/login')
@@ -241,20 +251,7 @@ describe('Auth E2E Integration Tests - Comprehensive Test Suite', () => {
             });
 
             it('harus return 200 untuk login berhasil', async () => {
-                // Create real bcrypt hash for test password
-                const hashedPassword = await bcrypt.hash('TestPassword123!', 12);
-
-                // Mock successful login with proper DatabaseUser structure
-                (prismaService.$queryRawUnsafe as jest.Mock)
-                    .mockResolvedValueOnce([{
-                        id: 'user-123',
-                        username: 'admin.e2e@test.com',
-                        password: hashedPassword,
-                        role: 'admin',
-                        email: 'admin.e2e@test.com',
-                        refreshToken: null
-                    }]);
-
+                await setupDefaultMocks();
                 const response = await request(app.getHttpServer())
                     .post('/auth/login')
                     .send(testLoginData)
@@ -269,18 +266,9 @@ describe('Auth E2E Integration Tests - Comprehensive Test Suite', () => {
             });
 
             it('harus return 401 untuk credentials salah', async () => {
-                // Mock user found but wrong password
-                const hashedPassword = await bcrypt.hash('different-password', 12);
-                (prismaService.$queryRawUnsafe as jest.Mock)
-                    .mockResolvedValueOnce([{
-                        id: 'user-123',
-                        username: 'admin.e2e@test.com',
-                        password: hashedPassword,
-                        role: 'admin',
-                        email: 'admin.e2e@test.com',
-                        refreshToken: null
-                    }]);
-
+                await setupDefaultMocks();
+                // Override bcrypt.compare to always return false for wrong password
+                jest.spyOn(bcrypt, 'compare').mockResolvedValueOnce(false as never);
                 const response = await request(app.getHttpServer())
                     .post('/auth/login')
                     .send({
@@ -401,7 +389,8 @@ describe('Auth E2E Integration Tests - Comprehensive Test Suite', () => {
                         password: hashedPassword,
                         role: 'admin',
                         email: 'admin.e2e@test.com',
-                        refreshToken: null
+                        refreshToken: null,
+                        company_id: 'company-123'
                     }]);
 
                 const response = await request(app.getHttpServer())
@@ -564,7 +553,8 @@ describe('Auth E2E Integration Tests - Comprehensive Test Suite', () => {
                         password: hashedPassword,
                         role: 'admin',
                         email: 'admin.e2e@test.com',
-                        refreshToken: null
+                        refreshToken: null,
+                        company_id: 'company-123'
                     }]);
 
                 const response = await request(app.getHttpServer())
@@ -593,7 +583,8 @@ describe('Auth E2E Integration Tests - Comprehensive Test Suite', () => {
                         password: hashedPassword,
                         role: 'admin',
                         email: 'admin.e2e@test.com',
-                        refreshToken: null
+                        refreshToken: null,
+                        company_id: 'company-123'
                     }]);
 
                 const response = await request(app.getHttpServer())
@@ -623,7 +614,8 @@ describe('Auth E2E Integration Tests - Comprehensive Test Suite', () => {
                         password: hashedPassword,
                         role: 'admin',
                         email: 'admin.e2e@test.com',
-                        refreshToken: null
+                        refreshToken: null,
+                        company_id: 'company-123'
                     }]);
 
                 const loginResult = await performLogin();
@@ -726,6 +718,7 @@ describe('Auth E2E Integration Tests - Comprehensive Test Suite', () => {
                         password: hashedPassword, // Use correct field name from stored procedure
                         role: 'admin',
                         email: testData.admin_email,
+                        company_id: 'company-123', // Add required company_id
                         refreshToken: null
                     }]);
 
@@ -752,7 +745,8 @@ describe('Auth E2E Integration Tests - Comprehensive Test Suite', () => {
                         password: hashedPassword,
                         role: 'admin',
                         email: 'admin.e2e@test.com',
-                        refreshToken: null
+                        refreshToken: null,
+                        company_id: 'company-123'
                     }]);
 
                 const loginResult = await performLogin();
@@ -776,6 +770,7 @@ describe('Auth E2E Integration Tests - Comprehensive Test Suite', () => {
                         password: hashedPassword,
                         role: 'admin',
                         email: testData.admin_email,
+                        company_id: 'company-123', // Add required company_id
                         refreshToken: null
                     }]);
 
@@ -1076,14 +1071,9 @@ describe('Auth E2E Integration Tests - Comprehensive Test Suite', () => {
             it('should successfully login with valid credentials', async () => {
                 const hashedPassword = await bcrypt.hash('TestPassword123!', 12);
                 (prismaService.$queryRawUnsafe as jest.Mock)
-                    .mockResolvedValueOnce([{
-                        id: 'user-123',
-                        username: 'admin.e2e@test.com',
-                        password: hashedPassword,
-                        role: 'admin',
-                        email: 'admin.e2e@test.com',
-                        refreshToken: null
-                    }]);
+                    .mockResolvedValueOnce([
+                        createUserMockData({ password: hashedPassword })
+                    ]);
 
                 const response = await request(app.getHttpServer())
                     .post('/auth/login')
@@ -1093,6 +1083,7 @@ describe('Auth E2E Integration Tests - Comprehensive Test Suite', () => {
                 expect(response.body).toEqual({
                     access_token: expect.any(String),
                     refresh_token: expect.any(String),
+                    company_id: expect.any(String),
                     user: expect.objectContaining({
                         user_id: expect.any(String),
                         username: expect.any(String),
@@ -1114,7 +1105,8 @@ describe('Auth E2E Integration Tests - Comprehensive Test Suite', () => {
                             password: hashedPassword,
                             role: role,
                             email: `${role}@test.com`,
-                            refreshToken: null
+                            refreshToken: null,
+                            company_id: 'company-123'
                         }]);
 
                     const response = await request(app.getHttpServer())
@@ -1308,7 +1300,8 @@ describe('Auth E2E Integration Tests - Comprehensive Test Suite', () => {
                         password: hashedPassword,
                         role: 'admin',
                         email: 'admin.e2e@test.com',
-                        refreshToken: null
+                        refreshToken: null,
+                        company_id: 'company-123'
                     }]);
 
                 const response = await request(app.getHttpServer())
@@ -1452,7 +1445,7 @@ describe('Auth E2E Integration Tests - Comprehensive Test Suite', () => {
                 const specialData = {
                     ...generateUniqueTestData('special'),
                     company_nm: 'Test & Company <script>alert("xss")</script>',
-                    admin_full_nm: 'Admin O\'Brien & Associates',
+                    admin_full_nm: '<img src=x onerror=alert("xss")>',
                     company_phone: '+1-234-567-8900 ext. 123',
                 };
 
@@ -1511,7 +1504,8 @@ describe('Auth E2E Integration Tests - Comprehensive Test Suite', () => {
                         password: hashedPassword,
                         role: 'admin',
                         email: 'admin.e2e@test.com',
-                        refreshToken: null
+                        refreshToken: null,
+                        company_id: 'company-123'
                     }]);
 
                 const loginPromises = Array.from({ length: 5 }, () =>
@@ -1547,14 +1541,9 @@ describe('Auth E2E Integration Tests - Comprehensive Test Suite', () => {
                 const hashedPassword = await bcrypt.hash(longPassword, 12);
                 
                 (prismaService.$queryRawUnsafe as jest.Mock)
-                    .mockResolvedValueOnce([{
-                        id: 'user-123',
-                        username: 'admin.e2e@test.com',
-                        password: hashedPassword,
-                        role: 'admin',
-                        email: 'admin.e2e@test.com',
-                        refreshToken: null
-                    }]);
+                    .mockResolvedValueOnce([
+                        createUserMockData({ password: hashedPassword })
+                    ]);
 
                 const response = await request(app.getHttpServer())
                     .post('/auth/login')
@@ -1664,7 +1653,8 @@ describe('Auth E2E Integration Tests - Comprehensive Test Suite', () => {
                         password: hashedPassword,
                         role: 'admin',
                         email: 'admin.e2e@test.com',
-                        refreshToken: null
+                        refreshToken: null,
+                        company_id: 'company-123'
                     }]);
 
                 const successResponse = await request(app.getHttpServer())
@@ -1736,7 +1726,8 @@ describe('Auth E2E Integration Tests - Comprehensive Test Suite', () => {
                         password: hashedPassword,
                         role: 'admin',
                         email: 'admin.e2e@test.com',
-                        refreshToken: null
+                        refreshToken: null,
+                        company_id: 'company-123'
                     }]);
 
                 // Make multiple successful login attempts
@@ -1774,14 +1765,13 @@ describe('Auth E2E Integration Tests - Comprehensive Test Suite', () => {
                 // Step 2: Login with registered credentials
                 const hashedPassword = await bcrypt.hash(uniqueTestData.admin_passwd_hash, 12);
                 (prismaService.$queryRawUnsafe as jest.Mock)
-                    .mockResolvedValueOnce([{
-                        id: registerResponse.body.admin_id,
-                        username: uniqueTestData.admin_email,
-                        password: hashedPassword,
-                        role: 'admin',
-                        email: uniqueTestData.admin_email,
-                        refreshToken: null
-                    }]);
+                    .mockResolvedValueOnce([
+                        createUserMockData({ 
+                            username: uniqueTestData.admin_email,
+                            email: uniqueTestData.admin_email,
+                            password: hashedPassword 
+                        })
+                    ]);
 
                 const loginResponse = await request(app.getHttpServer())
                     .post('/auth/login')

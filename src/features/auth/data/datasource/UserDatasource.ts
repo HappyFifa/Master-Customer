@@ -10,6 +10,7 @@ interface DatabaseUser {
   username: string;
   password: string;
   role: string;
+  company_id?: string;
   email?: string;
   refreshToken?: string;
   company_id?: string;
@@ -64,11 +65,21 @@ export class UserDatasource implements IUserDatasource {
         throw new InternalServerErrorException('Invalid user role configuration');
       }
 
+      // Validasi company_id harus ada dan string
+      if (!user.company_id || typeof user.company_id !== 'string' || user.company_id.trim() === '') {
+        this.logger.error('User login tanpa company_id, data tidak valid', {
+          userId: user.id,
+          username: trimmedUsername,
+        });
+        throw new InternalServerErrorException('User login tidak memiliki company_id');
+      }
+
       return new UserEntity(
         user.id,
         user.username,
         user.password,
         user.role as 'admin' | 'staff' | 'viewer',
+        user.company_id,
         user.email ?? undefined,
         user.refreshToken ?? undefined,
         user.company_id ?? undefined,

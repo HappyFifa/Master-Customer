@@ -131,7 +131,8 @@ describe('Auth E2E - Focused Test Suite', () => {
                 password: hashedPassword,
                 role: 'admin',
                 email: 'admin.focus@test.com',
-                refreshToken: null
+                refreshToken: null,
+                company_id: 'company-123'
             }]);
     }
 
@@ -230,7 +231,8 @@ describe('Auth E2E - Focused Test Suite', () => {
                             password: hashedPassword,
                             role: role,
                             email: `${role}@test.com`,
-                            refreshToken: null
+                            refreshToken: null,
+                            company_id: `company-${role}`
                         }]);
 
                     const response = await request(app.getHttpServer())
@@ -406,7 +408,8 @@ describe('Auth E2E - Focused Test Suite', () => {
                         password: hashedPassword,
                         role: 'admin',
                         email: 'admin.focus@test.com',
-                        refreshToken: null
+                        refreshToken: null,
+                        company_id: 'company-123'
                     }]);
 
                 const response = await request(app.getHttpServer())
@@ -561,7 +564,8 @@ describe('Auth E2E - Focused Test Suite', () => {
                         password: hashedPassword,
                         role: 'admin',
                         email: 'admin.focus@test.com',
-                        refreshToken: null
+                        refreshToken: null,
+                        company_id: 'company-123'
                     }]);
 
                 const loginPromises = Array.from({ length: 5 }, () =>
@@ -588,7 +592,8 @@ describe('Auth E2E - Focused Test Suite', () => {
                         password: hashedPassword,
                         role: 'admin',
                         email: 'admin.focus@test.com',
-                        refreshToken: null
+                        refreshToken: null,
+                        company_id: 'company-123'
                     }]);
 
                 const response = await request(app.getHttpServer())
@@ -677,7 +682,8 @@ describe('Auth E2E - Focused Test Suite', () => {
                         password: hashedPassword,
                         role: 'admin',
                         email: uniqueTestData.admin_email,
-                        refreshToken: null
+                        refreshToken: null,
+                        company_id: registerResponse.body.company_id
                     }]);
 
                 const loginResponse = await request(app.getHttpServer())

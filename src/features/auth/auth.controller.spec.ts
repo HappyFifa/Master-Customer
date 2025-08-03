@@ -53,12 +53,13 @@ class TestDataFactory {
         return {
             access_token: 'access-token-123',
             refresh_token: 'refresh-token-123',
+            company_id: 'comp123',
             user: {
                 user_id: 'user123',
                 username: 'test@example.com',
                 email: 'test@example.com',
                 role: 'admin' as const,
-                company_id: undefined
+                company_id: 'comp123'
             }
         };
     }
@@ -247,12 +248,14 @@ describe('AuthController', () => {
                 expect(result).toHaveProperty('access_token');
                 expect(result).toHaveProperty('refresh_token');
                 expect(result).toHaveProperty('user');
+                expect(result).toHaveProperty('company_id');
+                expect(result.company_id).toBeDefined();
                 expect(result.user).toEqual({
                     user_id: 'user123',
                     username: 'test@example.com',
                     email: 'test@example.com',
                     role: 'admin',
-                    company_id: undefined
+                    company_id: result.company_id
                 });
             });
         });

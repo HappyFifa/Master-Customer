@@ -60,7 +60,27 @@ export class AuthController {
       },
     },
   })
-  @ApiResponse({ status: 200, description: 'Login successful' })
+  @ApiResponse({
+    status: 200,
+    description: 'Login successful',
+    schema: {
+      type: 'object',
+      properties: {
+        access_token: { type: 'string' },
+        refresh_token: { type: 'string' },
+        company_id: { type: 'string' },
+        user: {
+          type: 'object',
+          properties: {
+            id: { type: 'string' },
+            username: { type: 'string' },
+            company_id: { type: 'string' },
+            // ... add other user properties as needed
+          },
+        },
+      },
+    },
+  })
   async login(@Body() dto: LoginDto) {
     let getService;
     try {
@@ -77,11 +97,22 @@ export class AuthController {
       throw error; // Rethrow to let Nest handle the error
     }
 
+    // Pastikan company_id ada di root dan di dalam objek user, dan field user sesuai ekspektasi e2e
+    const company_id = getService.user?.company_id || getService.company_id;
+    // Ambil field user yang diharapkan oleh e2e (user_id, username, company_id, role, email)
+    const user = {
+      user_id: getService.user?.user_id,
+      username: getService.user?.username,
+      company_id: company_id,
+      role: getService.user?.role,
+      email: getService.user?.email,
+    };
     return {
       access_token: getService.access_token,
       refresh_token: getService.refresh_token,
-      user: getService.user // Include user data in response
-    }; // Return tokens and user data
+      company_id: company_id,
+      user: user,
+    };
   }
 
   @Post('refresh')
