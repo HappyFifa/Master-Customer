@@ -1,0 +1,11 @@
+// src/features/{{dashCase name}}/presentation/{{dashCase name}}.module.ts
+
+import { Module } from '@nestjs/common';
+import { {{properCase name}}Controller } from './{{dashCase name}}.controller';
+import { PrismaService } from '../../../core/services/prisma.service';
+
+@Module({
+  controllers: [{{properCase name}}Controller],
+  providers: [PrismaService],
+})
+export class {{properCase name}}Module {}

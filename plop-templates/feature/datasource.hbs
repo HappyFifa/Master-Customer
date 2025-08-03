@@ -1,0 +1,13 @@
+// src/features/{{dashCase name}}/data/datasource/{{properCase name}}PrismaDatasource.ts
+
+import { PrismaService } from '../../../../core/services/prisma.service';
+import { {{properCase name}}Entity } from '../../domain/entity/{{properCase name}}Entity';
+
+export class {{properCase name}}PrismaDatasource {
+  constructor(private readonly prisma: PrismaService) {}
+
+  async findById(id: string): Promise<{{properCase name}}Entity | null> {
+    // Implementasi query Prisma
+    return null;
+  }
+}
