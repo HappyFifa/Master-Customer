@@ -13,6 +13,7 @@ interface DatabaseUser {
   company_id?: string;
   email?: string;
   refreshToken?: string;
+  company_id?: string;
 }
 
 export interface IUserDatasource {
@@ -81,6 +82,7 @@ export class UserDatasource implements IUserDatasource {
         user.company_id,
         user.email ?? undefined,
         user.refreshToken ?? undefined,
+        user.company_id ?? undefined,
       );
     } catch (error) {
       if (error instanceof BadRequestException || error instanceof InternalServerErrorException) {

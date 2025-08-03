@@ -10,9 +10,9 @@ import { IsEnum, IsString, IsNotEmpty } from "class-validator";
 export class CompanyEntity {
   public company_id?: string;
   public admin_id?: string;
-  
+
   constructor(
-    public readonly company_nm:string,
+    public readonly company_nm: string,
     public readonly company_email: string,
     public readonly company_phone: string,
     public readonly domain_url: string,
@@ -22,7 +22,7 @@ export class CompanyEntity {
     public readonly admin_passwd_hash: string,
     public readonly admin_phone?: string,
     public readonly trial_days?: number
-  ) {}
+  ) { }
 }
 
 export class UserEntity {
@@ -33,8 +33,9 @@ export class UserEntity {
     public readonly role: 'admin' | 'staff' | 'viewer',
     public readonly company_id?: string,
     public readonly email?: string,
-    public readonly refreshToken?: string
-  ) {}
+    public readonly refreshToken?: string,
+    public readonly company_id?: string
+  ) { }
 }
 
 export class CreateUserDto {
@@ -63,4 +64,12 @@ export class LoginDto {
 @ApiResponse({ status: 200, type: LoginResponseDto })
 export class LoginResponseDto {
   access_token: string;
+  refresh_token?: string;
+  user: {
+    user_id: string;
+    username: string;
+    email?: string;
+    role: 'admin' | 'staff' | 'viewer';
+    company_id?: string;
+  };
 }
