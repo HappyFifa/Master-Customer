@@ -6,19 +6,18 @@
 //
 
 import { NestFactory } from '@nestjs/core';
-import { AppModule } from './app.module';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import { BadRequestException, ValidationPipe } from '@nestjs/common';
 import { AllExceptionsFilter } from './core/filters/http-exception.filter';
 import { LoggingInterceptor } from './core/interceptors/logging.interceptor';
+import { AppModule } from './app.module';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   app.enableCors({
-    origin: '*', // Allow all origins, adjust as needed
+    origin: '*',
     methods: 'GET,HEAD,PUT,PATCH,POST,DELETE,OPTIONS',
-    // allowedHeaders: 'Content-Type, Accept',
-    allowedHeaders: '*', // Allow all headers, adjust as needed
+    allowedHeaders: '*',
   });
   app.useGlobalPipes(
     new ValidationPipe({
@@ -26,13 +25,11 @@ async function bootstrap() {
       transform: true,
       forbidNonWhitelisted: true,
       exceptionFactory: (errors) => {
-        // Agar response.message berupa array dari class-validator
+
         return new BadRequestException(errors);
       },
     }),
   );
-  // Gunakan filter custom agar pesan error sesuai ekspektasi E2E test
-  // app.useGlobalFilters(new AllExceptionsFilter());
   const { HttpErrorMessageFilter } = await import('./core/filters/http-error-message.filter');
   app.useGlobalFilters(new HttpErrorMessageFilter());
 
@@ -59,7 +56,7 @@ async function bootstrap() {
         type: 'http',
         in: 'Header',
       },
-      'access-token', // This name here is important for matching up with @ApiBearerAuth() in your controller!
+      'access-token',
     )
     .build();
   const documentFactory = () => SwaggerModule.createDocument(app, config);
