@@ -25,7 +25,9 @@ import { PassportModule } from '@nestjs/passport';
         if (!secret) {
           throw new Error('JWT_SECRET is not defined in environment variables');
         }
-        const expiresIn = config.get<string>('JWT_ACCESS_TOKEN_EXPIRES_IN');
+        const expiresIn = config.get<string>('JWT_SECRET_EXPIRES_IN');
+        console.log('AuthModule: JWT Secret from config:', secret);
+        console.log('AuthModule: JWT Expires In from config:', expiresIn);
         return {
           secret,
           signOptions: {
