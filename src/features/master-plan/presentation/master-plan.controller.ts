@@ -1,7 +1,8 @@
 // src/features/master-plan/presentation/master-plan.controller.ts
 
 
-import { Controller, Get, Param, Post, Put, Delete, Body, Query, Inject } from '@nestjs/common';
+import { Controller, Get, Param, Post, Put, Delete, Body, Query, Inject, UsePipes, ValidationPipe, BadRequestException, Req } from '@nestjs/common';
+import { Request } from 'express';
 import { ApiTags, ApiOperation, ApiResponse, ApiQuery, ApiParam, ApiBody, ApiBearerAuth } from '@nestjs/swagger';
 import { MasterPlanService } from '../master-plan.service';
 import { MasterPlanRequestDto } from './dto/MasterPlanRequestDto';
@@ -33,35 +34,37 @@ export class MasterPlanController {
   @ApiQuery({ name: 'isTrial', required: false, type: Boolean, description: 'Filter by isTrial (true/false)' })
   @ApiQuery({ name: 'isActive', required: false, type: Boolean, description: 'Filter by isActive (true/false)' })
   @ApiResponse({ status: 200, description: 'List of master plans' })
+  @UsePipes(new ValidationPipe({ transform: true, forbidNonWhitelisted: true }))
   async getAll(
-    @Query('page') page: string | number = 1,
-    @Query('limit') limit: string | number = 10,
-    @Query('search') search?: string,
-    @Query('sortBy') sortBy?: string,
-    @Query('sortOrder') sortOrder?: 'asc' | 'desc',
-    @Query('fields') fields?: string,
-    @Query() filters?: MasterPlanPagingFilterDto,
+    @Query() filters: MasterPlanPagingFilterDto,
+    @Req() req: Request,
   ) {
-    // Validasi hanya untuk page/limit, filter/query lain biarkan opsional
-    let BadRequestException;
-    try {
-      BadRequestException = require('@nestjs/common').BadRequestException;
-    } catch { BadRequestException = undefined; }
+    const allowedQueryParams = Object.keys(new MasterPlanPagingFilterDto());
+    const receivedQueryParams = Object.keys(req.query || {});
+
+    const unknownQueryParams = receivedQueryParams.filter(
+      (param) => !allowedQueryParams.includes(param)
+    );
+
+    if (unknownQueryParams.length > 0) {
+      throw new BadRequestException(`Unknown query parameter(s): ${unknownQueryParams.join(', ')}`);
+    }
+
     let pageNum = 1;
     let limitNum = 10;
-    if (page !== undefined && page !== null && page !== '') {
-      pageNum = typeof page === 'string' ? parseInt(page as string, 10) : page;
+    if (filters.page !== undefined && filters.page !== null) {
+      pageNum = filters.page;
     }
-    if (limit !== undefined && limit !== null && limit !== '') {
-      limitNum = typeof limit === 'string' ? parseInt(limit as string, 10) : limit;
+    if (filters.limit !== undefined && filters.limit !== null) {
+      limitNum = filters.limit;
     }
-    if (BadRequestException && (isNaN(pageNum) || isNaN(limitNum) || pageNum < 1 || limitNum < 0)) {
+    if (isNaN(pageNum) || isNaN(limitNum) || pageNum < 1 || limitNum < 0) {
       throw new BadRequestException([
         'Parameter "page" harus berupa angka valid dan lebih dari 0, dan "limit" minimal 0',
       ]);
     }
-    const selectedFields = fields ? fields.split(',') : undefined;
-    return this.service.paging(pageNum, limitNum, search, sortBy, sortOrder, selectedFields, filters);
+    const selectedFields = filters.fields ? filters.fields.split(',') : undefined;
+    return this.service.paging(pageNum, limitNum, filters.search, filters.sortBy, filters.sortOrder, selectedFields, filters);
   }
 
   @Get(':id')

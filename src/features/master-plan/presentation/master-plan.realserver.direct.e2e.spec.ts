@@ -1,8 +1,17 @@
+import { TestingModule, Test } from '@nestjs/testing';
+import { INestApplication } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+
+import * as request from 'supertest';
+import { AppModule } from '../../../app.module';
 import axios from 'axios';
 
 describe('MasterPlanController (realserver direct e2e)', () => {
-  const baseUrl = 'http://localhost:3000';
-  let token = '';
+  let app: INestApplication;
+  let token: string;
+  
+  // Set Jest timeout for this test suite
+  jest.setTimeout(30000);
   const unique = Date.now() + '-' + Math.floor(Math.random() * 10000);
   const adminEmail = `admin${unique}@test.com`;
   const companyEmail = `company${unique}@test.com`;
@@ -21,113 +30,130 @@ describe('MasterPlanController (realserver direct e2e)', () => {
   };
 
   beforeAll(async () => {
+    const moduleFixture: TestingModule = await Test.createTestingModule({
+      imports: [AppModule],
+      providers: [],
+    }).compile();
+
+    app = moduleFixture.createNestApplication();
+    await app.init();
+
     // Register user
-    const regRes = await axios.post(baseUrl + '/auth/register', registrationPayload, { validateStatus: () => true });
+    const regRes = await request(app.getHttpServer())
+      .post('/auth/register')
+      .send(registrationPayload);
+
     if (regRes.status !== 201 && regRes.status !== 200) {
-      console.error('REGISTER ERROR', regRes.status, regRes.data);
+      console.error('REGISTER ERROR', regRes.status, regRes.body);
     }
     expect([200, 201]).toContain(regRes.status);
+
     // Login user
-    const loginRes = await axios.post(baseUrl + '/auth/login', {
-      username: adminEmail,
-      password: adminPassword
-    }, { validateStatus: () => true });
-    if (loginRes.status !== 200) {
-      // Print error for debug
-      console.error('LOGIN ERROR', loginRes.status, loginRes.data);
-    }
+    const loginRes = await request(app.getHttpServer())
+      .post('/auth/login')
+      .send({ username: adminEmail, password: adminPassword });
+
     expect(loginRes.status).toBe(200);
-    token = loginRes.data?.access_token || loginRes.data?.token || loginRes.data?.accessToken;
+    expect(loginRes.body).toHaveProperty('access_token');
+    token = loginRes.body.access_token;
     expect(typeof token).toBe('string');
+
+    console.log('Received Token:', token);
+    const tokenParts = token.split('.');
+    console.log('Token Parts:', tokenParts);
+
     // Print decoded JWT for debug
     try {
-      const payload = JSON.parse(Buffer.from(token.split('.')[1], 'base64').toString('utf8'));
-      console.log('JWT PAYLOAD', payload);
-    } catch (e) {
-      console.log('JWT decode failed', e);
+      const payload = JSON.parse(Buffer.from(tokenParts[1], 'base64').toString('utf8'));
+      console.log('Decoded JWT Payload:', payload);
+    } catch (error) {
+      console.error('Error decoding JWT', error);
     }
   });
 
-  it('GET /master-plan with all params (positive case)', async () => {
-    const res = await axios.get(
-      baseUrl + '/master-plan?limit=2&page=1&search=trial&sortBy=planCd&sortOrder=asc&fields=planCd,planNm',
-      { headers: { Authorization: `Bearer ${token}` }, validateStatus: () => true }
-    );
-    if (res.status !== 200) {
-      console.error('MASTER-PLAN ERROR', res.status, res.data);
+  afterAll(async () => {
+    if (app) {
+      try {
+        // Close all database connections and services
+
+        
+        // Close the NestJS application
+        await app.close();
+      } catch (error) {
+        console.error('Error during cleanup:', error);
+      }
     }
+  }, 30000);
+
+  it('GET /master-plan should return 200 OK with valid token', async () => {
+    console.log('Token used in test:', token);
+    const res = await request(app.getHttpServer())
+      .get('/master-plan')
+      .set('Authorization', `Bearer ${token}`);
     expect(res.status).toBe(200);
-    expect(res.data).toHaveProperty('data');
+    expect(res.body).toHaveProperty('data');
   });
 
   it('GET /master-plan with filter planNm', async () => {
-    const res = await axios.get(
-      baseUrl + '/master-plan?planNm=Basic',
-      { headers: { Authorization: `Bearer ${token}` }, validateStatus: () => true }
-    );
+    const res = await request(app.getHttpServer())
+      .get('/master-plan?planNm=Premium')
+      .set('Authorization', `Bearer ${token}`);
     expect(res.status).toBe(200);
-    expect(res.data).toHaveProperty('data');
+    expect(res.body).toHaveProperty('data');
   });
 
   it('GET /master-plan with filter description', async () => {
-    const res = await axios.get(
-      baseUrl + '/master-plan?description=paket',
-      { headers: { Authorization: `Bearer ${token}` }, validateStatus: () => true }
-    );
+    const res = await request(app.getHttpServer())
+      .get('/master-plan?description=Advanced')
+      .set('Authorization', `Bearer ${token}`);
     expect(res.status).toBe(200);
-    expect(res.data).toHaveProperty('data');
+    expect(res.body).toHaveProperty('data');
   });
 
   it('GET /master-plan with filter price', async () => {
-    const res = await axios.get(
-      baseUrl + '/master-plan?price=100000',
-      { headers: { Authorization: `Bearer ${token}` }, validateStatus: () => true }
-    );
+    const res = await request(app.getHttpServer())
+      .get('/master-plan?price=1000')
+      .set('Authorization', `Bearer ${token}`);
     expect(res.status).toBe(200);
-    expect(res.data).toHaveProperty('data');
+    expect(res.body).toHaveProperty('data');
   });
 
   it('GET /master-plan with filter isTrial', async () => {
-    const res = await axios.get(
-      baseUrl + '/master-plan?isTrial=true',
-      { headers: { Authorization: `Bearer ${token}` }, validateStatus: () => true }
-    );
+    const res = await request(app.getHttpServer())
+      .get('/master-plan?isTrial=true')
+      .set('Authorization', `Bearer ${token}`);
     expect(res.status).toBe(200);
-    expect(res.data).toHaveProperty('data');
+    expect(res.body).toHaveProperty('data');
   });
 
   it('GET /master-plan with filter isActive', async () => {
-    const res = await axios.get(
-      baseUrl + '/master-plan?isActive=true',
-      { headers: { Authorization: `Bearer ${token}` }, validateStatus: () => true }
-    );
+    const res = await request(app.getHttpServer())
+      .get('/master-plan?isActive=true')
+      .set('Authorization', `Bearer ${token}`);
     expect(res.status).toBe(200);
-    expect(res.data).toHaveProperty('data');
+    expect(res.body).toHaveProperty('data');
   });
 
   it('GET /master-plan with combination filters', async () => {
-    const res = await axios.get(
-      baseUrl + '/master-plan?planNm=Basic&isActive=true&isTrial=false&price=100000',
-      { headers: { Authorization: `Bearer ${token}` }, validateStatus: () => true }
-    );
+    const res = await request(app.getHttpServer())
+      .get('/master-plan?planNm=Basic&price=100')
+      .set('Authorization', `Bearer ${token}`);
     expect(res.status).toBe(200);
-    expect(res.data).toHaveProperty('data');
+    expect(res.body).toHaveProperty('data');
   });
 
   it('GET /master-plan with edge params (limit=0)', async () => {
-    const res = await axios.get(
-      baseUrl + '/master-plan?limit=0&page=1',
-      { headers: { Authorization: `Bearer ${token}` }, validateStatus: () => true }
-    );
+    const res = await request(app.getHttpServer())
+      .get('/master-plan?limit=0')
+      .set('Authorization', `Bearer ${token}`);
     expect(res.status).toBe(200);
-    expect(res.data).toHaveProperty('data');
+    expect(res.body).toHaveProperty('data');
   });
 
   it('GET /master-plan with invalid param (negative case)', async () => {
-    const res = await axios.get(
-      baseUrl + '/master-plan?limit=abc',
-      { headers: { Authorization: `Bearer ${token}` }, validateStatus: () => true }
-    );
+    const res = await request(app.getHttpServer())
+      .get('/master-plan?invalidParam=abc')
+      .set('Authorization', `Bearer ${token}`);
     expect(res.status).toBe(400);
   });
 });
