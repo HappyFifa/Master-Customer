@@ -337,9 +337,9 @@ describe('AuthController', () => {
                 switch (key) {
                     case 'JWT_REFRESH_TOKEN_SECRET':
                         return 'refresh-secret';
-                    case 'JWT_ACCESS_TOKEN_SECRET':
+                    case 'JWT_SECRET_SECRET':
                         return 'access-secret';
-                    case 'JWT_ACCESS_TOKEN_EXPIRES_IN':
+                    case 'JWT_SECRET_EXPIRES_IN':
                         return '15m';
                     default:
                         return undefined;

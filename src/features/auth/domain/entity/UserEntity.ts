@@ -33,8 +33,7 @@ export class UserEntity {
     public readonly role: 'admin' | 'staff' | 'viewer',
     public readonly company_id?: string,
     public readonly email?: string,
-    public readonly refreshToken?: string,
-    public readonly company_id?: string
+    public readonly refreshToken?: string
   ) { }
 }
 

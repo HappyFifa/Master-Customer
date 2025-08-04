@@ -1,6 +1,6 @@
 // File: src/features/auth/data/datasource/UserDatasource.ts
 
-import { Injectable, InternalServerErrorException, Logger, BadRequestException } from '@nestjs/common';
+import { Injectable, InternalServerErrorException, Logger, BadRequestException, ConflictException } from '@nestjs/common';
 import { CompanyEntity, UserEntity } from '../../domain/entity/UserEntity';
 import { PrismaService } from '../../../../core/services/prisma.service';
 
@@ -13,7 +13,6 @@ interface DatabaseUser {
   company_id?: string;
   email?: string;
   refreshToken?: string;
-  company_id?: string;
 }
 
 export interface IUserDatasource {
@@ -82,7 +81,6 @@ export class UserDatasource implements IUserDatasource {
         user.company_id,
         user.email ?? undefined,
         user.refreshToken ?? undefined,
-        user.company_id ?? undefined,
       );
     } catch (error) {
       if (error instanceof BadRequestException || error instanceof InternalServerErrorException) {
@@ -230,6 +228,19 @@ export class UserDatasource implements IUserDatasource {
     }
 
     try {
+      this.logger.debug('Calling sp_register_company with:', {
+        company_nm: user.company_nm.trim(),
+        company_email: user.company_email.trim().toLowerCase(),
+        company_phone: user.company_phone.trim(),
+        domain_url: user.domain_url.trim(),
+        logo_url: user.logo_url.trim(),
+        admin_full_nm: user.admin_full_nm.trim(),
+        admin_email: user.admin_email.trim().toLowerCase(),
+        admin_passwd_hash: '***masked***',
+        admin_phone: user.admin_phone?.trim(),
+        trial_days: user.trial_days || 30,
+      });
+
       // Call stored procedure and get the created IDs
       const result = await this.prisma.$queryRawUnsafe<Array<{ company_id: string, user_id: string }>>(
         `SELECT * FROM company.sp_register_company($1, $2, $3, $4, $5, $6, $7, $8, $9, $10::integer)`,
@@ -244,6 +255,8 @@ export class UserDatasource implements IUserDatasource {
         user.admin_phone?.trim(),
         user.trial_days || 30,
       );
+
+      this.logger.debug('Result from sp_register_company:', result);
 
       if (!result || result.length === 0) {
         throw new InternalServerErrorException('Failed to create company - no result returned from database');
@@ -283,11 +296,12 @@ export class UserDatasource implements IUserDatasource {
         adminEmail: user.admin_email,
         error: error.message,
         errorCode: error.code,
+        stack: error.stack,
       });
 
       // Handle specific database errors
       if (error.code === 'P2002') {
-        throw new InternalServerErrorException(
+        throw new ConflictException(
           'A company with this email already exists. Please use a different email address.',
         );
       }

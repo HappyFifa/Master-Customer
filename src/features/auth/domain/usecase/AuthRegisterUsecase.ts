@@ -9,10 +9,12 @@ import * as bcrypt from 'bcrypt';
 import { IUserRepository } from '../repository/IUserRepository';
 import { CompanyEntity, UserEntity } from '../entity/UserEntity';
 // import { v4 as uuidv4 } from 'uuid'
-import { ConflictException, Inject, Injectable } from '@nestjs/common';
+import { ConflictException, Inject, Injectable, Logger } from '@nestjs/common';
 
 @Injectable()
 export class RegisterUseCase {
+  private readonly logger = new Logger(RegisterUseCase.name);
+
   constructor(
     @Inject('IUserRepository')
     private readonly repo: IUserRepository,
@@ -23,7 +25,7 @@ export class RegisterUseCase {
     try {
       // Check if admin email already exists
       const existingUserEmail = await this.repo.findByUserEmail(req.admin_email);
-      if (existingUserEmail) throw new ConflictException('Admin email already exists');
+      if (existingUserEmail === true) throw new ConflictException('Admin email already exists');
 
       // Check if company email already exists
       const existingCompany = await this.repo.findByCompanyEmail(req.company_email);
@@ -44,7 +46,15 @@ export class RegisterUseCase {
         30,
       );
 
-      return await this.repo.create(newUser);
+      this.logger.log(`Attempting to create new user with company_email: ${newUser.company_email}, admin_email: ${newUser.admin_email}`);
+          try {
+            const createdEntity = await this.repo.create(newUser);
+            this.logger.log(`Successfully created new user: ${JSON.stringify(createdEntity)}`);
+            return createdEntity;
+          } catch (error) {
+            this.logger.error(`Error creating user: ${error.message}, Stack: ${error.stack}`);
+            throw error;
+          }
     } catch (error) {
       // Re-throw known errors
       if (error instanceof ConflictException) {

@@ -33,9 +33,9 @@ describe('AuthModule Integration Tests', () => {
     const mockConfigService = {
         get: jest.fn((key: string) => {
             const config = {
-                JWT_ACCESS_TOKEN_SECRET: 'test-access-secret',
+                JWT_SECRET_SECRET: 'test-access-secret',
                 JWT_SECRET: 'test-fallback-secret',
-                JWT_ACCESS_TOKEN_EXPIRES_IN: '15m',
+                JWT_SECRET_EXPIRES_IN: '15m',
                 JWT_REFRESH_TOKEN_SECRET: 'test-refresh-secret',
                 JWT_REFRESH_TOKEN_EXPIRES_IN: '7d',
             };
@@ -110,9 +110,9 @@ describe('AuthModule Integration Tests', () => {
             it('harus setup JWT module dengan config yang benar', () => {
                 // Act & Assert
                 expect(jwtService).toBeDefined();
-                expect(configService.get).toHaveBeenCalledWith('JWT_ACCESS_TOKEN_SECRET');
+                expect(configService.get).toHaveBeenCalledWith('JWT_SECRET_SECRET');
                 expect(configService.get).toHaveBeenCalledWith('JWT_SECRET');
-                expect(configService.get).toHaveBeenCalledWith('JWT_ACCESS_TOKEN_EXPIRES_IN');
+                expect(configService.get).toHaveBeenCalledWith('JWT_SECRET_EXPIRES_IN');
             });
 
             it('harus inject dependencies dengan benar ke AuthController', () => {
@@ -194,7 +194,7 @@ describe('AuthModule Integration Tests', () => {
                     .overrideProvider(ConfigService)
                     .useValue({
                         get: jest.fn((key: string) => {
-                            if (key === 'JWT_ACCESS_TOKEN_EXPIRES_IN') return '"15m"'; // dengan quotes
+                            if (key === 'JWT_SECRET_EXPIRES_IN') return '"15m"'; // dengan quotes
                             return 'test-value';
                         }),
                     })
@@ -517,7 +517,7 @@ describe('AuthModule Integration Tests', () => {
                     .overrideProvider(ConfigService)
                     .useValue({
                         get: jest.fn((key: string) => {
-                            if (key === 'JWT_ACCESS_TOKEN_SECRET') return undefined;
+                            if (key === 'JWT_SECRET_SECRET') return undefined;
                             if (key === 'JWT_SECRET') return 'fallback-secret';
                             return 'default-value';
                         }),

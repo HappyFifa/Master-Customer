@@ -107,8 +107,8 @@ export class AuthService {
         iat: Math.floor(Date.now() / 1000) // Force new timestamp
       };
       const newAccessToken = this.jwtService.sign(newPayload, {
-        secret: this.config.get('JWT_ACCESS_TOKEN_SECRET'),
-        expiresIn: this.config.get('JWT_ACCESS_TOKEN_EXPIRES_IN'),
+        secret: this.config.get('JWT_SECRET_SECRET'),
+        expiresIn: this.config.get('JWT_SECRET_EXPIRES_IN'),
       });
       // Generate new refresh token as well
       const newRefreshToken = this.jwtService.sign(newPayload, {
