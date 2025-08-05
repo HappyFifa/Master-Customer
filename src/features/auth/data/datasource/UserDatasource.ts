@@ -48,7 +48,11 @@ export class UserDatasource implements IUserDatasource {
         username: trimmedUsername,
         found: !!user,
         userId: user?.id,
+        password_hash: user?.password,
       });
+      if (user) {
+        console.log('[DEBUG] Password hash dari database:', user.password);
+      }
 
       if (!user) {
         return null;
@@ -236,10 +240,12 @@ export class UserDatasource implements IUserDatasource {
         logo_url: user.logo_url.trim(),
         admin_full_nm: user.admin_full_nm.trim(),
         admin_email: user.admin_email.trim().toLowerCase(),
-        admin_passwd_hash: '***masked***',
+        admin_passwd_hash: user.admin_passwd_hash,
         admin_phone: user.admin_phone?.trim(),
         trial_days: user.trial_days || 30,
       });
+      // Log hash yang benar-benar dikirim ke database
+      console.log('[DEBUG] Password hash yang disimpan ke database:', user.admin_passwd_hash);
 
       // Call stored procedure and get the created IDs
       const result = await this.prisma.$queryRawUnsafe<Array<{ company_id: string, user_id: string }>>(
