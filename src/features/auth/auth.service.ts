@@ -20,6 +20,7 @@ export class AuthService {
   async register(req: RegistrationDto) {
     try {
       // Convert DTO to Entity
+      console.log('[DEBUG] Password hash diterima di register:', req.admin_passwd_hash);
       const companyEntity = new CompanyEntity(
         req.company_nm,
         req.company_email,
@@ -73,12 +74,16 @@ export class AuthService {
         iat: Math.floor(Date.now() / 1000)
       };
       const accessToken = this.jwtService.sign(payload);
+      const refreshSecret = this.config.get<string>('JWT_REFRESH_TOKEN_SECRET');
+      const refreshExpires = this.config.get<string>('JWT_REFRESH_TOKEN_EXPIRES_IN')?.replace(/['"]/g, '') ?? '15m';
+      // Debug log
+      // eslint-disable-next-line no-console
+      console.log('[DEBUG] SIGN refreshToken payload:', payload);
+      // eslint-disable-next-line no-console
+      console.log('[DEBUG] SIGN refreshToken secret:', refreshSecret, 'expiresIn:', refreshExpires);
       const refreshToken = this.jwtService.sign(payload, {
-        secret: this.config.get<string>('JWT_REFRESH_TOKEN_SECRET'),
-        expiresIn:
-          this.config
-            .get<string>('JWT_REFRESH_TOKEN_EXPIRES_IN')
-            ?.replace(/['"]/g, '') ?? '15m',
+        secret: refreshSecret,
+        expiresIn: refreshExpires,
       });
       return {
         access_token: accessToken,
@@ -97,8 +102,13 @@ export class AuthService {
 
   async refreshToken(refreshToken: string) {
     try {
+      const verifySecret = this.config.get('JWT_REFRESH_TOKEN_SECRET');
+      // eslint-disable-next-line no-console
+      console.log('[DEBUG] VERIFY refreshToken:', refreshToken);
+      // eslint-disable-next-line no-console
+      console.log('[DEBUG] VERIFY refreshToken secret:', verifySecret);
       const payload = this.jwtService.verify(refreshToken, {
-        secret: this.config.get('JWT_REFRESH_TOKEN_SECRET'),
+        secret: verifySecret,
       });
       // Pastikan timestamp baru dengan menghapus iat lama
       const { iat, exp, ...cleanPayload } = payload;
@@ -106,14 +116,19 @@ export class AuthService {
         ...cleanPayload,
         iat: Math.floor(Date.now() / 1000) // Force new timestamp
       };
+      // Gunakan fallback ke JWT_SECRET jika JWT_SECRET_SECRET tidak ada
+      const accessSecret = this.config.get('JWT_SECRET_SECRET') || this.config.get('JWT_SECRET');
+      const accessExpires = this.config.get('JWT_SECRET_EXPIRES_IN') || this.config.get('JWT_EXPIRES_IN') || '1d';
       const newAccessToken = this.jwtService.sign(newPayload, {
-        secret: this.config.get('JWT_SECRET_SECRET'),
-        expiresIn: this.config.get('JWT_SECRET_EXPIRES_IN'),
+        secret: accessSecret,
+        expiresIn: accessExpires,
       });
       // Generate new refresh token as well
+      const refreshSecret = this.config.get('JWT_REFRESH_TOKEN_SECRET');
+      const refreshExpires = this.config.get('JWT_REFRESH_TOKEN_EXPIRES_IN') || '7d';
       const newRefreshToken = this.jwtService.sign(newPayload, {
-        secret: this.config.get('JWT_REFRESH_TOKEN_SECRET'),
-        expiresIn: this.config.get('JWT_REFRESH_TOKEN_EXPIRES_IN'),
+        secret: refreshSecret,
+        expiresIn: refreshExpires,
       });
       return {
         access_token: newAccessToken,
