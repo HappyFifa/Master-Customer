@@ -1,0 +1,7 @@
+import { IsNotEmpty, IsUUID } from 'class-validator';
+
+export class {{pascalCase name}}{{pascalCase uniqueKey}}ParamDto {
+  @IsUUID(4, { message: '{{uniqueKey}} must be a valid UUID' })
+  @IsNotEmpty({ message: '{{uniqueKey}} is required' })
+  {{uniqueKey}}: string;
+}

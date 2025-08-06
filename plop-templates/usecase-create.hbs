@@ -1,0 +1,16 @@
+// domain/usecase/{{pascalCase name}}CreateUsecase.ts
+import { Injectable, Inject } from '@nestjs/common';
+import { I{{pascalCase name}}Repository } from '@/features/{{kebabCase name}}/domain/repository/I{{pascalCase name}}Repository';
+import { {{pascalCase name}}Entity } from '@/features/{{kebabCase name}}/domain/entity/{{pascalCase name}}Entity';
+
+@Injectable()
+export class {{pascalCase name}}CreateUsecase {
+  constructor(
+    @Inject('I{{pascalCase name}}Repository')
+    private readonly repository: I{{pascalCase name}}Repository,
+  ) {}
+
+  async execute(data: {{pascalCase name}}Entity): Promise<void> {
+    return this.repository.create(data);
+  }
+}

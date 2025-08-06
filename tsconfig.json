@@ -18,8 +18,10 @@
     "strictBindCallApply": false,
     "noFallthroughCasesInSwitch": false,
     "paths": {
-      "generated/prisma": ["./generated/prisma"]
+      "generated/prisma": ["./generated/prisma"],
+      "@/*": ["src/*"]
     }
+
   }
   ,
   "exclude": [

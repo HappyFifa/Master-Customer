@@ -1,0 +1,22 @@
+// Entitas domain untuk fitur {{pascalCase name}}
+// File: src/features/{{kebabCase name}}/domain/entity/{{pascalCase name}}Entity.ts
+
+export class {{pascalCase name}}Entity {
+  constructor(
+    public readonly {{lowerCase primaryKey}}: string,
+    {{#each (split entityFields ",")}}
+    public readonly {{cleanFieldName this}}: string,
+    {{/each}}
+    public readonly createdDt: Date,
+    public readonly createdBy: string,
+    public readonly changedDt: Date,
+    public readonly changedBy: string
+  ) {}
+
+  // TODO: Tambahkan parameter constructor berdasarkan skema database Anda
+  // Contoh pola:
+  // public readonly numberField: number,
+  // public readonly booleanField: boolean,
+  // public readonly optionalField?: string | null,
+  // public readonly dateField: Date,
+}

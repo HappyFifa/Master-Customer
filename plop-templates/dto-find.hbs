@@ -1,0 +1,8 @@
+import { IsNotEmpty, IsNumber, Min } from 'class-validator';
+
+export class {{pascalCase name}}FindDto {
+  @IsNumber({}, { message: '{{camelCase primaryKey}} must be a valid number' })
+  @Min(1, { message: '{{camelCase primaryKey}} must be greater than 0' })
+  @IsNotEmpty({ message: '{{camelCase primaryKey}} is required' })
+  {{camelCase primaryKey}}: number;
+}

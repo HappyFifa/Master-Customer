@@ -1,0 +1,43 @@
+// src/features/{{kebabCase name}}/data/{{pascalCase name}}Repository.ts
+
+import { Injectable } from '@nestjs/common';
+import { Inject } from '@nestjs/common';
+import { I{{pascalCase name}}Repository } from '@/features/{{kebabCase name}}/domain/repository/I{{pascalCase name}}Repository';
+import { {{pascalCase name}}Entity } from '@/features/{{kebabCase name}}/domain/entity/{{pascalCase name}}Entity';
+import { {{pascalCase name}}PrismaDatasource } from './datasource/{{pascalCase name}}PrismaDatasource';
+
+@Injectable()
+export class {{pascalCase name}}Repository implements I{{pascalCase name}}Repository {
+  constructor(
+    @Inject({{pascalCase name}}PrismaDatasource)
+    private readonly datasource: {{pascalCase name}}PrismaDatasource,
+  ) {}
+
+  findAll(
+    page: number,
+    limit: number,
+    search?: string,
+    sortBy?: string,
+    sortOrder?: 'asc' | 'desc',
+    selectedFields?: string[],
+    filters?: any,
+  ) {
+    return this.datasource.findAll(page, limit, search, sortBy, sortOrder, selectedFields, filters);
+  }
+
+  findById(id: string): Promise<{{pascalCase name}}Entity | null> {
+    return this.datasource.findById(id);
+  }
+  
+  create(entity: {{pascalCase name}}Entity): Promise<{{pascalCase name}}Entity> {
+    return this.datasource.create(entity);
+  }
+  
+  update(entity: {{pascalCase name}}Entity): Promise<{{pascalCase name}}Entity> {
+    return this.datasource.update(entity);
+  }
+  
+  delete(id: string): Promise<void> {
+    return this.datasource.delete(id);
+  }
+}

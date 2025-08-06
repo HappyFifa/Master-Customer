@@ -1,0 +1,15 @@
+import { Injectable, Inject } from '@nestjs/common';
+import { I{{pascalCase name}}Repository } from '@/features/{{kebabCase name}}/domain/repository/I{{pascalCase name}}Repository';
+import { {{pascalCase name}}Entity } from '@/features/{{kebabCase name}}/domain/entity/{{pascalCase name}}Entity';
+
+@Injectable()
+export class Get{{pascalCase name}}ByIdUsecase {
+  constructor(
+    @Inject('I{{pascalCase name}}Repository')
+    private readonly repository: I{{pascalCase name}}Repository,
+  ) {}
+
+  async execute(id: string): Promise<{{pascalCase name}}Entity | null> {
+    return this.repository.findById(id);
+  }
+}

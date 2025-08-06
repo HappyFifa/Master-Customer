@@ -1,0 +1,162 @@
+// src/features/{{kebabCase name}}/data/datasource/{{pascalCase name}}PrismaDatasource.ts
+
+import { Injectable } from '@nestjs/common';
+import { PrismaService } from '@/core/services/prisma.service';
+import { {{pascalCase name}}Entity } from '@/features/{{kebabCase name}}/domain/entity/{{pascalCase name}}Entity';
+import { PagingDataResponse } from '@/core/domain/DataTransferObject';
+
+@Injectable()
+export class {{pascalCase name}}PrismaDatasource {
+  constructor(private readonly prisma: PrismaService) {}
+
+  async findAll(
+    page: number,
+    limit: number,
+    search?: string,
+    sortBy?: string,
+    sortOrder?: 'asc' | 'desc',
+    selectedFields?: string[],
+    filters?: any,
+  ): Promise<PagingDataResponse<{{pascalCase name}}Entity>> {
+    const skip = (page - 1) * limit;
+    const where: any = {};
+
+    // Apply search
+    if (search) {
+      where.OR = [
+        {{#each (split searchableFields ",")}}
+        { {{lowerCase this}}: { contains: search, mode: 'insensitive' } },
+        {{/each}}
+      ];
+    }
+
+    // Apply filters
+    if (filters) {
+      {{#each (split searchableFields ",")}}
+      if (filters.{{lowerCase this}}) {
+        where.{{lowerCase this}} = { contains: filters.{{lowerCase this}}, mode: 'insensitive' };
+      }
+      {{/each}}
+
+      if (filters.isActive !== undefined) {
+        where.isActive = filters.isActive;
+      }
+    }
+
+    // Build select object
+    const select = selectedFields ? 
+      Object.fromEntries(selectedFields.map(field => [field, true])) : 
+      undefined;
+
+    const [data, total] = await Promise.all([
+      this.prisma.{{tableName}}.findMany({
+        where,
+        select,
+        skip,
+        take: limit,
+        orderBy: sortBy ? { [sortBy]: sortOrder } : undefined,
+      }),
+      this.prisma.{{tableName}}.count({ where }),
+    ]);
+
+    const mappedData = data.map(item => new {{pascalCase name}}Entity(
+      item.{{lowerCase primaryKey}},
+      item.{{uniqueKey}},
+      {{#each (split entityFields ",")}}
+      {{this}},
+      {{/each}}
+      item.description,
+      item.isActive,
+      item.createdDt,
+      item.createdBy
+    ));
+
+    return {
+      data: mappedData,
+      meta: {
+        total,
+        page,
+        limit,
+        totalPages: Math.ceil(total / limit),
+      },
+    };
+  }
+
+  async findById(id: string): Promise<{{pascalCase name}}Entity | null> {
+    const item = await this.prisma.{{tableName}}.findUnique({
+      where: { {{uniqueKey}}: id },
+    });
+
+    if (!item) return null;
+
+    return new {{pascalCase name}}Entity(
+      item.{{lowerCase primaryKey}},
+      item.{{uniqueKey}},
+      {{#each (split entityFields ",")}}
+      {{this}},
+      {{/each}}
+      item.description,
+      item.isActive,
+      item.createdDt,
+      item.createdBy
+    );
+  }
+
+  async create(entity: {{pascalCase name}}Entity): Promise<{{pascalCase name}}Entity> {
+    const created = await this.prisma.{{tableName}}.create({
+      data: {
+        // TODO: Map entity properties to database fields
+        {{#each (split entityFields ",")}}
+        {{this}}: entity.{{this}},
+        {{/each}}
+        description: entity.description,
+        isActive: entity.isActive,
+        createdBy: entity.createdBy,
+      },
+    });
+
+    return new {{pascalCase name}}Entity(
+      created.{{lowerCase primaryKey}},
+      created.{{uniqueKey}},
+      {{#each (split entityFields ",")}}
+      created.{{this}},
+      {{/each}}
+      created.description,
+      created.isActive,
+      created.createdDt,
+      created.createdBy
+    );
+  }
+
+  async update(entity: {{pascalCase name}}Entity): Promise<{{pascalCase name}}Entity> {
+    const updated = await this.prisma.{{tableName}}.update({
+      where: { {{uniqueKey}}: entity.{{uniqueKey}} },
+      data: {
+        // TODO: Map entity properties to database fields
+        {{#each (split entityFields ",")}}
+        {{this}}: entity.{{this}},
+        {{/each}}
+        description: entity.description,
+        isActive: entity.isActive,
+      },
+    });
+
+    return new {{pascalCase name}}Entity(
+      updated.{{lowerCase primaryKey}},
+      updated.{{uniqueKey}},
+      {{#each (split entityFields ",")}}
+      updated.{{this}},
+      {{/each}}
+      updated.description,
+      updated.isActive,
+      updated.createdDt,
+      updated.createdBy
+    );
+  }
+
+  async delete(id: string): Promise<void> {
+    await this.prisma.{{tableName}}.delete({
+      where: { {{uniqueKey}}: id },
+    });
+  }
+}

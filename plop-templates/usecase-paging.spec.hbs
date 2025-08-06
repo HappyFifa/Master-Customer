@@ -1,0 +1,52 @@
+import { Test, TestingModule } from '@nestjs/testing';
+import { {{pascalCase name}}PagingUsecase } from './{{pascalCase name}}PagingUsecase';
+import { I{{pascalCase name}}Repository } from '../repository/I{{pascalCase name}}Repository';
+
+describe('{{pascalCase name}}PagingUsecase', () => {
+  let usecase: {{pascalCase name}}PagingUsecase;
+  let repository: I{{pascalCase name}}Repository;
+
+  const mockRepository = {
+    findAll: jest.fn(),
+  };
+
+  beforeEach(async () => {
+    const module: TestingModule = await Test.createTestingModule({
+      providers: [
+        {{pascalCase name}}PagingUsecase,
+        {
+          provide: 'I{{pascalCase name}}Repository',
+          useValue: mockRepository,
+        },
+      ],
+    }).compile();
+
+    usecase = module.get<{{pascalCase name}}PagingUsecase>({{pascalCase name}}PagingUsecase);
+    repository = module.get<I{{pascalCase name}}Repository>('I{{pascalCase name}}Repository');
+  });
+
+  it('should be defined', () => {
+    expect(usecase).toBeDefined();
+  });
+
+  it('should call repository findAll', async () => {
+    const mockResult = {
+      data: [],
+      meta: {
+        page: 1,
+        limit: 10,
+        total: 0,
+        totalPages: 0,
+        hasNextPage: false,
+        hasPreviousPage: false,
+      },
+    };
+
+    mockRepository.findAll.mockResolvedValue(mockResult);
+
+    const result = await usecase.execute(1, 10);
+
+    expect(repository.findAll).toHaveBeenCalledWith(1, 10, undefined, undefined, undefined, undefined, undefined);
+    expect(result).toEqual(mockResult);
+  });
+});

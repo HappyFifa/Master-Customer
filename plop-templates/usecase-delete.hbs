@@ -1,0 +1,15 @@
+// domain/usecase/{{pascalCase name}}DeleteUsecase.ts
+import { Injectable, Inject } from '@nestjs/common';
+import { I{{pascalCase name}}Repository } from '@/features/{{kebabCase name}}/domain/repository/I{{pascalCase name}}Repository';
+
+@Injectable()
+export class {{pascalCase name}}DeleteUsecase {
+  constructor(
+    @Inject('I{{pascalCase name}}Repository')
+    private readonly repository: I{{pascalCase name}}Repository,
+  ) {}
+
+  async execute({{uniqueKey}}: string): Promise<void> {
+    return this.repository.delete({{uniqueKey}});
+  }
+}

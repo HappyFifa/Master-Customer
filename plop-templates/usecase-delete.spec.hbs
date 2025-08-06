@@ -1,0 +1,41 @@
+import { Test, TestingModule } from '@nestjs/testing';
+import { {{pascalCase name}}DeleteUsecase } from './{{pascalCase name}}DeleteUsecase';
+import { I{{pascalCase name}}Repository } from '../repository/I{{pascalCase name}}Repository';
+
+describe('{{pascalCase name}}DeleteUsecase', () => {
+  let usecase: {{pascalCase name}}DeleteUsecase;
+  let repository: I{{pascalCase name}}Repository;
+
+  const mockRepository = {
+    delete: jest.fn(),
+  };
+
+  beforeEach(async () => {
+    const module: TestingModule = await Test.createTestingModule({
+      providers: [
+        {{pascalCase name}}DeleteUsecase,
+        {
+          provide: 'I{{pascalCase name}}Repository',
+          useValue: mockRepository,
+        },
+      ],
+    }).compile();
+
+    usecase = module.get<{{pascalCase name}}DeleteUsecase>({{pascalCase name}}DeleteUsecase);
+    repository = module.get<I{{pascalCase name}}Repository>('I{{pascalCase name}}Repository');
+  });
+
+  it('should be defined', () => {
+    expect(usecase).toBeDefined();
+  });
+
+  it('should call repository delete', async () => {
+    const {{uniqueKey}} = 'test-{{uniqueKey}}';
+
+    mockRepository.delete.mockResolvedValue(undefined);
+
+    await usecase.execute({{uniqueKey}});
+
+    expect(repository.delete).toHaveBeenCalledWith({{uniqueKey}});
+  });
+});

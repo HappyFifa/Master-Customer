@@ -1,0 +1,53 @@
+// src/features/{{kebabCase name}}/presentation/{{kebabCase name}}.module.ts
+
+import { Module } from '@nestjs/common';
+import { {{pascalCase name}}Controller } from './{{kebabCase name}}.controller';
+import { PrismaService } from '@/core/services/prisma.service';
+
+import { {{pascalCase name}}Service } from '@/features/{{kebabCase name}}/{{kebabCase name}}.service';
+{{#if (includes usecases "paging")}}
+import { {{pascalCase name}}PagingUsecase } from '@/features/{{kebabCase name}}/domain/usecase/{{pascalCase name}}PagingUsecase';
+{{/if}}
+{{#if (includes usecases "create")}}
+import { {{pascalCase name}}CreateUsecase } from '@/features/{{kebabCase name}}/domain/usecase/{{pascalCase name}}CreateUsecase';
+{{/if}}
+{{#if (includes usecases "update")}}
+import { {{pascalCase name}}UpdateUsecase } from '@/features/{{kebabCase name}}/domain/usecase/{{pascalCase name}}UpdateUsecase';
+{{/if}}
+{{#if (includes usecases "delete")}}
+import { {{pascalCase name}}DeleteUsecase } from '@/features/{{kebabCase name}}/domain/usecase/{{pascalCase name}}DeleteUsecase';
+{{/if}}
+import { Get{{pascalCase name}}ByIdUsecase } from '@/features/{{kebabCase name}}/domain/usecase/Get{{pascalCase name}}ByIdUsecase';
+import { {{pascalCase name}}Repository } from '@/features/{{kebabCase name}}/data/{{pascalCase name}}Repository';
+import { {{pascalCase name}}PrismaDatasource } from '@/features/{{kebabCase name}}/data/datasource/{{pascalCase name}}PrismaDatasource';
+
+@Module({
+  controllers: [{{pascalCase name}}Controller],
+  providers: [
+    PrismaService,
+    {{pascalCase name}}Service,
+    {{#if (includes usecases "paging")}}
+    {{pascalCase name}}PagingUsecase,
+    {{/if}}
+    {{#if (includes usecases "create")}}
+    {{pascalCase name}}CreateUsecase,
+    {{/if}}
+    {{#if (includes usecases "update")}}
+    {{pascalCase name}}UpdateUsecase,
+    {{/if}}
+    {{#if (includes usecases "delete")}}
+    {{pascalCase name}}DeleteUsecase,
+    {{/if}}
+    Get{{pascalCase name}}ByIdUsecase,
+    {
+      provide: 'I{{pascalCase name}}Repository',
+      useClass: {{pascalCase name}}Repository,
+    },
+    {
+      provide: {{pascalCase name}}PrismaDatasource,
+      useClass: {{pascalCase name}}PrismaDatasource,
+    },
+  ],
+  // exports: [{{pascalCase name}}Repository],
+})
+export class {{pascalCase name}}Module {}

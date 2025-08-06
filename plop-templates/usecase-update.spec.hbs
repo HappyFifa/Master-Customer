@@ -1,0 +1,44 @@
+import { Test, TestingModule } from '@nestjs/testing';
+import { {{pascalCase name}}UpdateUsecase } from './{{pascalCase name}}UpdateUsecase';
+import { I{{pascalCase name}}Repository } from '../repository/I{{pascalCase name}}Repository';
+
+describe('{{pascalCase name}}UpdateUsecase', () => {
+  let usecase: {{pascalCase name}}UpdateUsecase;
+  let repository: I{{pascalCase name}}Repository;
+
+  const mockRepository = {
+    update: jest.fn(),
+  };
+
+  beforeEach(async () => {
+    const module: TestingModule = await Test.createTestingModule({
+      providers: [
+        {{pascalCase name}}UpdateUsecase,
+        {
+          provide: 'I{{pascalCase name}}Repository',
+          useValue: mockRepository,
+        },
+      ],
+    }).compile();
+
+    usecase = module.get<{{pascalCase name}}UpdateUsecase>({{pascalCase name}}UpdateUsecase);
+    repository = module.get<I{{pascalCase name}}Repository>('I{{pascalCase name}}Repository');
+  });
+
+  it('should be defined', () => {
+    expect(usecase).toBeDefined();
+  });
+
+  it('should call repository update', async () => {
+    const {{uniqueKey}} = 'test-{{uniqueKey}}';
+    const mockData = {
+      // TODO: Add your update data
+    };
+
+    mockRepository.update.mockResolvedValue(undefined);
+
+    await usecase.execute({{uniqueKey}}, mockData);
+
+    expect(repository.update).toHaveBeenCalledWith({{uniqueKey}}, mockData);
+  });
+});

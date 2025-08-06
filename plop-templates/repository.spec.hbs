@@ -1,0 +1,99 @@
+import { Test, TestingModule } from '@nestjs/testing';
+import { {{pascalCase name}}Repository } from './{{pascalCase name}}Repository';
+import { {{pascalCase name}}Datasource } from '../../data/datasource/{{pascalCase name}}Datasource';
+
+describe('{{pascalCase name}}Repository', () => {
+  let repository: {{pascalCase name}}Repository;
+  let datasource: {{pascalCase name}}Datasource;
+
+  const mockDatasource = {
+    findAll: jest.fn(),
+    findById: jest.fn(),
+    create: jest.fn(),
+    update: jest.fn(),
+    delete: jest.fn(),
+  };
+
+  beforeEach(async () => {
+    const module: TestingModule = await Test.createTestingModule({
+      providers: [
+        {{pascalCase name}}Repository,
+        {
+          provide: {{pascalCase name}}Datasource,
+          useValue: mockDatasource,
+        },
+      ],
+    }).compile();
+
+    repository = module.get<{{pascalCase name}}Repository>({{pascalCase name}}Repository);
+    datasource = module.get<{{pascalCase name}}Datasource>({{pascalCase name}}Datasource);
+  });
+
+  it('should be defined', () => {
+    expect(repository).toBeDefined();
+  });
+
+  describe('findAll', () => {
+    it('should call datasource findAll', async () => {
+      const mockResult = {
+        data: [],
+        meta: {
+          page: 1,
+          limit: 10,
+          total: 0,
+          totalPages: 0,
+          hasNextPage: false,
+          hasPreviousPage: false,
+        },
+      };
+
+      mockDatasource.findAll.mockResolvedValue(mockResult);
+
+      const result = await repository.findAll(1, 10);
+
+      expect(datasource.findAll).toHaveBeenCalledWith(1, 10, undefined, undefined, undefined, undefined, undefined);
+      expect(result).toEqual(mockResult);
+    });
+  });
+
+  describe('create', () => {
+    it('should call datasource create', async () => {
+      const mockData = {
+        // TODO: Add your entity data
+      };
+
+      mockDatasource.create.mockResolvedValue(undefined);
+
+      await repository.create(mockData);
+
+      expect(datasource.create).toHaveBeenCalledWith(mockData);
+    });
+  });
+
+  describe('update', () => {
+    it('should call datasource update', async () => {
+      const {{uniqueKey}} = 'test-{{uniqueKey}}';
+      const mockData = {
+        // TODO: Add your update data
+      };
+
+      mockDatasource.update.mockResolvedValue(undefined);
+
+      await repository.update({{uniqueKey}}, mockData);
+
+      expect(datasource.update).toHaveBeenCalledWith({{uniqueKey}}, mockData);
+    });
+  });
+
+  describe('delete', () => {
+    it('should call datasource delete', async () => {
+      const {{uniqueKey}} = 'test-{{uniqueKey}}';
+
+      mockDatasource.delete.mockResolvedValue(undefined);
+
+      await repository.delete({{uniqueKey}});
+
+      expect(datasource.delete).toHaveBeenCalledWith({{uniqueKey}});
+    });
+  });
+});

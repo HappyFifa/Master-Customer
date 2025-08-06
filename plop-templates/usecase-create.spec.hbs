@@ -1,0 +1,43 @@
+import { Test, TestingModule } from '@nestjs/testing';
+import { {{pascalCase name}}CreateUsecase } from './{{pascalCase name}}CreateUsecase';
+import { I{{pascalCase name}}Repository } from '../repository/I{{pascalCase name}}Repository';
+
+describe('{{pascalCase name}}CreateUsecase', () => {
+  let usecase: {{pascalCase name}}CreateUsecase;
+  let repository: I{{pascalCase name}}Repository;
+
+  const mockRepository = {
+    create: jest.fn(),
+  };
+
+  beforeEach(async () => {
+    const module: TestingModule = await Test.createTestingModule({
+      providers: [
+        {{pascalCase name}}CreateUsecase,
+        {
+          provide: 'I{{pascalCase name}}Repository',
+          useValue: mockRepository,
+        },
+      ],
+    }).compile();
+
+    usecase = module.get<{{pascalCase name}}CreateUsecase>({{pascalCase name}}CreateUsecase);
+    repository = module.get<I{{pascalCase name}}Repository>('I{{pascalCase name}}Repository');
+  });
+
+  it('should be defined', () => {
+    expect(usecase).toBeDefined();
+  });
+
+  it('should call repository create', async () => {
+    const mockEntity = {
+      // TODO: Add your entity data
+    };
+
+    mockRepository.create.mockResolvedValue(undefined);
+
+    await usecase.execute(mockEntity as any);
+
+    expect(repository.create).toHaveBeenCalledWith(mockEntity);
+  });
+});

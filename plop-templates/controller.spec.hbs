@@ -1,0 +1,115 @@
+import { Test, TestingModule } from '@nestjs/testing';
+import { {{pascalCase name}}Controller } from './{{kebabCase name}}.controller';
+import { {{pascalCase name}}Service } from './{{kebabCase name}}.service';
+
+describe('{{pascalCase name}}Controller', () => {
+  let controller: {{pascalCase name}}Controller;
+  let service: {{pascalCase name}}Service;
+
+  const mockService = {
+    paging: jest.fn(),
+    create: jest.fn(),
+    update: jest.fn(),
+    delete: jest.fn(),
+    bulkCreate: jest.fn(),
+  };
+
+  beforeEach(async () => {
+    const module: TestingModule = await Test.createTestingModule({
+      controllers: [{{pascalCase name}}Controller],
+      providers: [
+        {
+          provide: {{pascalCase name}}Service,
+          useValue: mockService,
+        },
+      ],
+    }).compile();
+
+    controller = module.get<{{pascalCase name}}Controller>({{pascalCase name}}Controller);
+    service = module.get<{{pascalCase name}}Service>({{pascalCase name}}Service);
+  });
+
+  it('should be defined', () => {
+    expect(controller).toBeDefined();
+  });
+
+  describe('findAll', () => {
+    it('should return paginated {{lowerCase name}}s', async () => {
+      const mockResult = {
+        data: [],
+        meta: {
+          page: 1,
+          limit: 10,
+          total: 0,
+          totalPages: 0,
+          hasNextPage: false,
+          hasPreviousPage: false,
+        },
+      };
+
+      mockService.paging.mockResolvedValue(mockResult);
+
+      const result = await controller.findAll(1, 10);
+
+      expect(service.paging).toHaveBeenCalledWith(1, 10, undefined, undefined, 'asc', undefined);
+      expect(result).toEqual(mockResult);
+    });
+  });
+
+  describe('create', () => {
+    it('should create a new {{lowerCase name}}', async () => {
+      const createDto = {
+        // TODO: Add your DTO properties
+      };
+
+      mockService.create.mockResolvedValue(undefined);
+
+      await controller.create(createDto);
+
+      expect(service.create).toHaveBeenCalledWith(createDto);
+    });
+  });
+
+  describe('update', () => {
+    it('should update a {{lowerCase name}}', async () => {
+      const {{uniqueKey}} = 'test-{{uniqueKey}}';
+      const updateDto = {
+        // TODO: Add your DTO properties
+      };
+
+      mockService.update.mockResolvedValue(undefined);
+
+      await controller.update({{uniqueKey}}, updateDto);
+
+      expect(service.update).toHaveBeenCalledWith({{uniqueKey}}, updateDto);
+    });
+  });
+
+  describe('delete', () => {
+    it('should delete a {{lowerCase name}}', async () => {
+      const {{uniqueKey}} = 'test-{{uniqueKey}}';
+
+      mockService.delete.mockResolvedValue(undefined);
+
+      await controller.delete({{uniqueKey}});
+
+      expect(service.delete).toHaveBeenCalledWith({{uniqueKey}});
+    });
+  });
+
+  describe('bulkCreate', () => {
+    it('should bulk create {{lowerCase name}}s', async () => {
+      const createDtos = [
+        // TODO: Add your DTO array
+      ];
+      const mockResult = { success: 1, failed: 0, errors: [] };
+
+      mockService.bulkCreate.mockResolvedValue(mockResult);
+
+      const result = await controller.bulkCreate(createDtos);
+
+      expect(service.bulkCreate).toHaveBeenCalledWith(createDtos);
+      expect(result).toEqual(mockResult);
+    });
+  });
+});

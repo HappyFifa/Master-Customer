@@ -1,0 +1,21 @@
+import { {{pascalCase name}}Entity } from './{{pascalCase name}}Entity';
+
+describe('{{pascalCase name}}Entity', () => {
+  it('should create an entity instance', () => {
+    const entity = new {{pascalCase name}}Entity(
+      // TODO: Add constructor parameters based on your entity
+      'test-{{uniqueKey}}',
+    );
+
+    expect(entity).toBeDefined();
+    expect(entity.{{uniqueKey}}).toBe('test-{{uniqueKey}}');
+  });
+
+  it('should handle optional parameters', () => {
+    const entity = new {{pascalCase name}}Entity(
+      // TODO: Add required parameters only
+    );
+
+    expect(entity).toBeDefined();
+  });
+});

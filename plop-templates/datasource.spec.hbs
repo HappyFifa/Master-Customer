@@ -1,0 +1,145 @@
+import { Test, TestingModule } from '@nestjs/testing';
+import { {{pascalCase name}}Datasource } from './{{pascalCase name}}Datasource';
+import { PrismaService } from '@/core/services/prisma.service';
+import { NotFoundException, ConflictException } from '@nestjs/common';
+
+describe('{{pascalCase name}}Datasource', () => {
+  let datasource: {{pascalCase name}}Datasource;
+  let prismaService: PrismaService;
+
+  const mockPrismaService = {
+    {{tableName}}: {
+      findMany: jest.fn(),
+      count: jest.fn(),
+      findUnique: jest.fn(),
+      create: jest.fn(),
+      updateMany: jest.fn(),
+      deleteMany: jest.fn(),
+    },
+  };
+
+  beforeEach(async () => {
+    const module: TestingModule = await Test.createTestingModule({
+      providers: [
+        {{pascalCase name}}Datasource,
+        {
+          provide: PrismaService,
+          useValue: mockPrismaService,
+        },
+      ],
+    }).compile();
+
+    datasource = module.get<{{pascalCase name}}Datasource>({{pascalCase name}}Datasource);
+    prismaService = module.get<PrismaService>(PrismaService);
+  });
+
+  it('should be defined', () => {
+    expect(datasource).toBeDefined();
+  });
+
+  describe('findAll', () => {
+    it('should return paginated data', async () => {
+      const mockData = [
+        // TODO: Add mock data based on your table structure
+      ];
+      const mockTotal = 1;
+
+      mockPrismaService.{{tableName}}.findMany.mockResolvedValue(mockData);
+      mockPrismaService.{{tableName}}.count.mockResolvedValue(mockTotal);
+
+      const result = await datasource.findAll(1, 10);
+
+      expect(result).toHaveProperty('data');
+      expect(result).toHaveProperty('meta');
+      expect(result.meta.page).toBe(1);
+      expect(result.meta.limit).toBe(10);
+      expect(result.meta.total).toBe(mockTotal);
+    });
+  });
+
+  describe('findById', () => {
+    it('should return entity when found', async () => {
+      const mockItem = {
+        // TODO: Add mock item based on your table structure
+        {{uniqueKey}}: 'test-{{uniqueKey}}',
+      };
+
+      mockPrismaService.{{tableName}}.findUnique.mockResolvedValue(mockItem);
+
+      const result = await datasource.findById({ {{camelCase primaryKey}}: 1 });
+
+      expect(result).toBeDefined();
+      expect(result.{{uniqueKey}}).toBe('test-{{uniqueKey}}');
+    });
+
+    it('should throw NotFoundException when not found', async () => {
+      mockPrismaService.{{tableName}}.findUnique.mockResolvedValue(null);
+
+      await expect(datasource.findById({ {{camelCase primaryKey}}: 999 })).rejects.toThrow(NotFoundException);
+    });
+  });
+
+  describe('create', () => {
+    it('should create successfully', async () => {
+      const mockData = {
+        // TODO: Add mock data
+      };
+
+      mockPrismaService.{{tableName}}.create.mockResolvedValue(mockData);
+
+      await expect(datasource.create(mockData)).resolves.not.toThrow();
+    });
+
+    it('should throw ConflictException on duplicate', async () => {
+      const mockData = {
+        // TODO: Add mock data
+      };
+
+      mockPrismaService.{{tableName}}.create.mockRejectedValue({ code: 'P2002' });
+
+      await expect(datasource.create(mockData)).rejects.toThrow(ConflictException);
+    });
+  });
+
+  describe('update', () => {
+    it('should update successfully', async () => {
+      const {{uniqueKey}} = 'test-{{uniqueKey}}';
+      const mockData = {
+        // TODO: Add mock data
+      };
+
+      mockPrismaService.{{tableName}}.updateMany.mockResolvedValue({ count: 1 });
+
+      await expect(datasource.update({{uniqueKey}}, mockData)).resolves.not.toThrow();
+    });
+
+    it('should throw NotFoundException when not found', async () => {
+      const {{uniqueKey}} = 'test-{{uniqueKey}}';
+      const mockData = {
+        // TODO: Add mock data
+      };
+
+      mockPrismaService.{{tableName}}.updateMany.mockResolvedValue({ count: 0 });
+
+      await expect(datasource.update({{uniqueKey}}, mockData)).rejects.toThrow(NotFoundException);
+    });
+  });
+
+  describe('delete', () => {
+    it('should delete successfully', async () => {
+      const {{uniqueKey}} = 'test-{{uniqueKey}}';
+
+      mockPrismaService.{{tableName}}.deleteMany.mockResolvedValue({ count: 1 });
+
+      await expect(datasource.delete({{uniqueKey}})).resolves.not.toThrow();
+    });
+
+    it('should throw NotFoundException when not found', async () => {
+      const {{uniqueKey}} = 'test-{{uniqueKey}}';
+
+      mockPrismaService.{{tableName}}.deleteMany.mockResolvedValue({ count: 0 });
+
+      await expect(datasource.delete({{uniqueKey}})).rejects.toThrow(NotFoundException);
+    });
+  });
+});

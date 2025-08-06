@@ -1,0 +1,36 @@
+import { validate } from 'class-validator';
+import { {{pascalCase name}}CreateDto } from './{{pascalCase name}}CreateDto';
+
+describe('{{pascalCase name}}CreateDto', () => {
+  it('should pass validation with valid data', async () => {
+    const dto = new {{pascalCase name}}CreateDto();
+    // TODO: Set valid properties based on your DTO
+    // Example:
+    // dto.name = 'Test Name';
+    // dto.description = 'Test Description';
+
+    const errors = await validate(dto);
+    expect(errors).toHaveLength(0);
+  });
+
+  it('should fail validation with invalid data', async () => {
+    const dto = new {{pascalCase name}}CreateDto();
+    // TODO: Set invalid properties to test validation
+    // Example:
+    // dto.name = ''; // Empty string should fail if required
+
+    const errors = await validate(dto);
+    expect(errors.length).toBeGreaterThan(0);
+  });
+
+  // TODO: Add more specific validation tests based on your DTO rules
+  // Example:
+  // it('should fail validation when name is too long', async () => {
+  //   const dto = new {{pascalCase name}}CreateDto();
+  //   dto.name = 'a'.repeat(256); // Assuming max length is 255
+  //   
+  //   const errors = await validate(dto);
+  //   expect(errors).toHaveLength(1);
+  //   expect(errors[0].property).toBe('name');
+  // });
+});

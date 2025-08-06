@@ -1,0 +1,25 @@
+// domain/usecase/{{pascalCase name}}PagingUsecase.ts
+import { Injectable, Inject } from '@nestjs/common';
+import { I{{pascalCase name}}Repository } from '@/features/{{kebabCase name}}/domain/repository/I{{pascalCase name}}Repository';
+import { {{pascalCase name}}Entity } from '@/features/{{kebabCase name}}/domain/entity/{{pascalCase name}}Entity';
+import { PagingDataResponse } from '@/core/domain/DataTransferObject';
+
+@Injectable()
+export class {{pascalCase name}}PagingUsecase {
+  constructor(
+    @Inject('I{{pascalCase name}}Repository')
+    private readonly repository: I{{pascalCase name}}Repository,
+  ) {}
+
+  async execute(
+    page: number,
+    limit: number,
+    search?: string,
+    sortBy?: string,
+    sortOrder?: 'asc' | 'desc',
+    selectedFields?: string[],
+    filters?: any,
+  ): Promise<PagingDataResponse<{{pascalCase name}}Entity>> {
+    return this.repository.findAll(page, limit, search, sortBy, sortOrder, selectedFields, filters);
+  }
+}

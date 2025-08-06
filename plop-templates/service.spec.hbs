@@ -1,0 +1,128 @@
+import { Test, TestingModule } from '@nestjs/testing';
+import { {{pascalCase name}}Service } from './{{kebabCase name}}.service';
+import { {{pascalCase name}}PagingUsecase } from './domain/usecase/{{pascalCase name}}PagingUsecase';
+import { {{pascalCase name}}CreateUsecase } from './domain/usecase/{{pascalCase name}}CreateUsecase';
+import { {{pascalCase name}}UpdateUsecase } from './domain/usecase/{{pascalCase name}}UpdateUsecase';
+import { {{pascalCase name}}DeleteUsecase } from './domain/usecase/{{pascalCase name}}DeleteUsecase';
+
+describe('{{pascalCase name}}Service', () => {
+  let service: {{pascalCase name}}Service;
+  let pagingUsecase: {{pascalCase name}}PagingUsecase;
+  let createUsecase: {{pascalCase name}}CreateUsecase;
+  let updateUsecase: {{pascalCase name}}UpdateUsecase;
+  let deleteUsecase: {{pascalCase name}}DeleteUsecase;
+
+  const mockPagingUsecase = {
+    execute: jest.fn(),
+  };
+
+  const mockCreateUsecase = {
+    execute: jest.fn(),
+  };
+
+  const mockUpdateUsecase = {
+    execute: jest.fn(),
+  };
+
+  const mockDeleteUsecase = {
+    execute: jest.fn(),
+  };
+
+  beforeEach(async () => {
+    const module: TestingModule = await Test.createTestingModule({
+      providers: [
+        {{pascalCase name}}Service,
+        {
+          provide: {{pascalCase name}}PagingUsecase,
+          useValue: mockPagingUsecase,
+        },
+        {
+          provide: {{pascalCase name}}CreateUsecase,
+          useValue: mockCreateUsecase,
+        },
+        {
+          provide: {{pascalCase name}}UpdateUsecase,
+          useValue: mockUpdateUsecase,
+        },
+        {
+          provide: {{pascalCase name}}DeleteUsecase,
+          useValue: mockDeleteUsecase,
+        },
+      ],
+    }).compile();
+
+    service = module.get<{{pascalCase name}}Service>({{pascalCase name}}Service);
+    pagingUsecase = module.get<{{pascalCase name}}PagingUsecase>({{pascalCase name}}PagingUsecase);
+    createUsecase = module.get<{{pascalCase name}}CreateUsecase>({{pascalCase name}}CreateUsecase);
+    updateUsecase = module.get<{{pascalCase name}}UpdateUsecase>({{pascalCase name}}UpdateUsecase);
+    deleteUsecase = module.get<{{pascalCase name}}DeleteUsecase>({{pascalCase name}}DeleteUsecase);
+  });
+
+  it('should be defined', () => {
+    expect(service).toBeDefined();
+  });
+
+  describe('paging', () => {
+    it('should call paging usecase', async () => {
+      const mockResult = {
+        data: [],
+        meta: {
+          page: 1,
+          limit: 10,
+          total: 0,
+          totalPages: 0,
+          hasNextPage: false,
+          hasPreviousPage: false,
+        },
+      };
+
+      mockPagingUsecase.execute.mockResolvedValue(mockResult);
+
+      const result = await service.paging(1, 10);
+
+      expect(pagingUsecase.execute).toHaveBeenCalledWith(1, 10, undefined, undefined, undefined, undefined, undefined);
+      expect(result).toEqual(mockResult);
+    });
+  });
+
+  describe('create', () => {
+    it('should create a {{lowerCase name}}', async () => {
+      const createDto = {
+        // TODO: Add your DTO properties
+      };
+
+      mockCreateUsecase.execute.mockResolvedValue(undefined);
+
+      await service.create(createDto);
+
+      expect(createUsecase.execute).toHaveBeenCalled();
+    });
+  });
+
+  describe('update', () => {
+    it('should update a {{lowerCase name}}', async () => {
+      const {{uniqueKey}} = 'test-{{uniqueKey}}';
+      const updateDto = {
+        // TODO: Add your DTO properties
+      };
+
+      mockUpdateUsecase.execute.mockResolvedValue(undefined);
+
+      await service.update({{uniqueKey}}, updateDto);
+
+      expect(updateUsecase.execute).toHaveBeenCalledWith({{uniqueKey}}, updateDto);
+    });
+  });
+
+  describe('delete', () => {
+    it('should delete a {{lowerCase name}}', async () => {
+      const {{uniqueKey}} = 'test-{{uniqueKey}}';
+
+      mockDeleteUsecase.execute.mockResolvedValue(undefined);
+
+      await service.delete({{uniqueKey}});
+
+      expect(deleteUsecase.execute).toHaveBeenCalledWith({{uniqueKey}});
+    });
+  });
+});

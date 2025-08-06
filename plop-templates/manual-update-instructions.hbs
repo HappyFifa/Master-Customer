@@ -1,0 +1,345 @@
+# Manual Update Instructions
+
+Setelah menambahkan use case **{{usecaseType}}** untuk feature **{{featureName}}**, Anda perlu melakukan update manual pada beberapa file:
+
+## 1. Update Module ({{pascalCase featureName}}Module)
+File: `src/features/{{kebabCase featureName}}/presentation/{{kebabCase featureName}}.module.ts`
+
+### Tambahkan import:
+```typescript
+{{#if (eq usecaseType "create")}}
+import { {{pascalCase featureName}}CreateUsecase } from '../domain/usecase/{{pascalCase featureName}}CreateUsecase';
+{{/if}}
+{{#if (eq usecaseType "update")}}
+import { {{pascalCase featureName}}UpdateUsecase } from '../domain/usecase/{{pascalCase featureName}}UpdateUsecase';
+{{/if}}
+{{#if (eq usecaseType "delete")}}
+import { {{pascalCase featureName}}DeleteUsecase } from '../domain/usecase/{{pascalCase featureName}}DeleteUsecase';
+{{/if}}
+{{#if (eq usecaseType "paging")}}
+import { {{pascalCase featureName}}PagingUsecase } from '../domain/usecase/{{pascalCase featureName}}PagingUsecase';
+{{/if}}
+```
+
+### Tambahkan ke providers array:
+```typescript
+providers: [
+  // ... existing providers
+{{#if (eq usecaseType "create")}}
+  {{pascalCase featureName}}CreateUsecase,
+{{/if}}
+{{#if (eq usecaseType "update")}}
+  {{pascalCase featureName}}UpdateUsecase,
+{{/if}}
+{{#if (eq usecaseType "delete")}}
+  {{pascalCase featureName}}DeleteUsecase,
+{{/if}}
+{{#if (eq usecaseType "paging")}}
+  {{pascalCase featureName}}PagingUsecase,
+{{/if}}
+],
+```
+
+## 2. Update Service ({{pascalCase featureName}}Service)
+File: `src/features/{{kebabCase featureName}}/{{kebabCase featureName}}.service.ts`
+
+### Tambahkan import:
+```typescript
+{{#if (eq usecaseType "create")}}
+import { {{pascalCase featureName}}CreateUsecase } from './domain/usecase/{{pascalCase featureName}}CreateUsecase';
+{{/if}}
+{{#if (eq usecaseType "update")}}
+import { {{pascalCase featureName}}UpdateUsecase } from './domain/usecase/{{pascalCase featureName}}UpdateUsecase';
+{{/if}}
+{{#if (eq usecaseType "delete")}}
+import { {{pascalCase featureName}}DeleteUsecase } from './domain/usecase/{{pascalCase featureName}}DeleteUsecase';
+{{/if}}
+{{#if (eq usecaseType "paging")}}
+import { {{pascalCase featureName}}PagingUsecase } from './domain/usecase/{{pascalCase featureName}}PagingUsecase';
+import { {{pascalCase featureName}}PagingFilterDto } from './presentation/dto/{{pascalCase featureName}}PagingFilterDto';
+{{/if}}
+```
+
+### Tambahkan ke constructor:
+```typescript
+constructor(
+  // ... existing injections
+{{#if (eq usecaseType "create")}}
+  @Inject({{pascalCase featureName}}CreateUsecase)
+  private readonly createUsecase: {{pascalCase featureName}}CreateUsecase,
+{{/if}}
+{{#if (eq usecaseType "update")}}
+  @Inject({{pascalCase featureName}}UpdateUsecase)
+  private readonly updateUsecase: {{pascalCase featureName}}UpdateUsecase,
+{{/if}}
+{{#if (eq usecaseType "delete")}}
+  @Inject({{pascalCase featureName}}DeleteUsecase)
+  private readonly deleteUsecase: {{pascalCase featureName}}DeleteUsecase,
+{{/if}}
+{{#if (eq usecaseType "paging")}}
+  @Inject({{pascalCase featureName}}PagingUsecase)
+  private readonly pagingUsecase: {{pascalCase featureName}}PagingUsecase,
+{{/if}}
+) {}
+```
+
+### Tambahkan method:
+```typescript
+{{#if (eq usecaseType "create")}}
+async create(createDto: {{pascalCase featureName}}RequestDto) {
+  // TODO: Map DTO to Entity
+  const entity = new {{pascalCase featureName}}Entity(
+    '', // Primary key will be generated
+    '', // Unique key will be generated
+    // ... map other fields
+    createDto.description || null,
+    createDto.isActive || true,
+    new Date(),
+    'system' // TODO: Get from auth context
+  );
+  
+  return this.createUsecase.execute(entity);
+}
+{{/if}}
+{{#if (eq usecaseType "update")}}
+async update({{uniqueKey}}: string, updateDto: {{pascalCase featureName}}RequestDto) {
+  // TODO: Get existing entity and update it
+  const entity = new {{pascalCase featureName}}Entity(
+    '', // Primary key from existing
+    {{uniqueKey}},
+    // ... map fields
+    updateDto.description || null,
+    updateDto.isActive || true,
+    new Date(), // Created date from existing
+    'system' // Created by from existing
+  );
+  
+  return this.updateUsecase.execute(entity);
+}
+{{/if}}
+{{#if (eq usecaseType "delete")}}
+async delete({{uniqueKey}}: string) {
+  return this.deleteUsecase.execute({{uniqueKey}});
+}
+{{/if}}
+{{#if (eq usecaseType "paging")}}
+async findAll(filters: {{pascalCase featureName}}PagingFilterDto) {
+  return this.pagingUsecase.execute(
+    filters.page || 1,
+    filters.limit || 10,
+    filters.search,
+    filters.sortBy,
+    filters.sortOrder,
+    filters.fields?.split(','),
+    filters
+  );
+}
+{{/if}}
+```
+
+## 3. Update Controller ({{pascalCase featureName}}Controller)
+File: `src/features/{{kebabCase featureName}}/presentation/{{kebabCase featureName}}.controller.ts`
+
+### Tambahkan import jika belum ada:
+```typescript
+{{#if (eq usecaseType "paging")}}
+import { {{pascalCase featureName}}PagingFilterDto } from './dto/{{pascalCase featureName}}PagingFilterDto';
+{{/if}}
+```
+
+### Tambahkan endpoint method:
+```typescript
+{{#if (eq usecaseType "create")}}
+@Post()
+@ApiOperation({ summary: 'Create new {{lowerCase featureName}}' })
+@ApiBody({ type: {{pascalCase featureName}}RequestDto })
+@ApiResponse({ status: 201, description: 'Successfully created {{lowerCase featureName}}', type: {{pascalCase featureName}}ResponseDto })
+@ApiResponse({ status: 400, description: 'Bad request' })
+@UsePipes(new ValidationPipe({ transform: true, forbidNonWhitelisted: true }))
+async create(
+  @Body() createDto: {{pascalCase featureName}}RequestDto,
+) {
+  return this.service.create(createDto);
+}
+{{/if}}
+{{#if (eq usecaseType "update")}}
+@Put(':{{uniqueKey}}')
+@ApiOperation({ summary: 'Update {{lowerCase featureName}} by {{uniqueKey}}' })
+@ApiParam({ name: '{{uniqueKey}}', description: 'Unique identifier', example: 'uuid-string' })
+@ApiBody({ type: {{pascalCase featureName}}RequestDto })
+@ApiResponse({ status: 200, description: 'Successfully updated {{lowerCase featureName}}', type: {{pascalCase featureName}}ResponseDto })
+@ApiResponse({ status: 404, description: '{{pascalCase featureName}} not found' })
+@UsePipes(new ValidationPipe({ transform: true, forbidNonWhitelisted: true }))
+async update(
+  @Param('{{uniqueKey}}') {{uniqueKey}}: string,
+  @Body() updateDto: {{pascalCase featureName}}RequestDto,
+) {
+  return this.service.update({{uniqueKey}}, updateDto);
+}
+{{/if}}
+{{#if (eq usecaseType "delete")}}
+@Delete(':{{uniqueKey}}')
+@ApiOperation({ summary: 'Delete {{lowerCase featureName}} by {{uniqueKey}}' })
+@ApiParam({ name: '{{uniqueKey}}', description: 'Unique identifier', example: 'uuid-string' })
+@ApiResponse({ status: 200, description: 'Successfully deleted {{lowerCase featureName}}' })
+@ApiResponse({ status: 404, description: '{{pascalCase featureName}} not found' })
+async delete(
+  @Param('{{uniqueKey}}') {{uniqueKey}}: string,
+) {
+  return this.service.delete({{uniqueKey}});
+}
+{{/if}}
+{{#if (eq usecaseType "paging")}}
+@Get()
+@ApiOperation({ summary: 'Get all {{lowerCase featureName}}s with pagination, search, sorting, and filtering' })
+@ApiQuery({ name: 'page', required: false, type: Number, description: 'Page number', example: 1 })
+@ApiQuery({ name: 'limit', required: false, type: Number, description: 'Items per page', example: 10 })
+@ApiQuery({ name: 'search', required: false, type: String, description: 'Search keyword' })
+@ApiQuery({ name: 'sortBy', required: false, type: String, description: 'Sort by field' })
+@ApiQuery({ name: 'sortOrder', required: false, enum: ['asc', 'desc'], description: 'Sort order' })
+@ApiQuery({ name: 'fields', required: false, type: String, description: 'Comma separated fields to select' })
+@ApiQuery({ name: 'isActive', required: false, type: Boolean, description: 'Filter by isActive (true/false)' })
+@ApiResponse({ status: 200, description: 'List of {{lowerCase featureName}}s' })
+@UsePipes(new ValidationPipe({ transform: true, forbidNonWhitelisted: true }))
+async getAll(
+  @Query() filters: {{pascalCase featureName}}PagingFilterDto,
+  @Req() req: Request,
+) {
+  const allowedQueryParams = Object.keys(new {{pascalCase featureName}}PagingFilterDto());
+  const receivedQueryParams = Object.keys(req.query || {});
+
+  const unknownQueryParams = receivedQueryParams.filter(
+    (param) => !allowedQueryParams.includes(param)
+  );
+
+  if (unknownQueryParams.length > 0) {
+    throw new BadRequestException(`Unknown query parameter(s): ${unknownQueryParams.join(', ')}`);
+  }
+
+  return this.service.findAll(filters);
+}
+{{/if}}
+```
+
+## 4. Update Repository Interface
+File: `src/features/{{kebabCase featureName}}/domain/repository/I{{pascalCase featureName}}Repository.ts`
+
+### Tambahkan method jika belum ada:
+```typescript
+{{#if (eq usecaseType "create")}}
+create(entity: {{pascalCase featureName}}Entity): Promise<{{pascalCase featureName}}Entity>;
+{{/if}}
+{{#if (eq usecaseType "update")}}
+update(entity: {{pascalCase featureName}}Entity): Promise<{{pascalCase featureName}}Entity>;
+{{/if}}
+{{#if (eq usecaseType "delete")}}
+delete(id: string): Promise<void>;
+{{/if}}
+{{#if (eq usecaseType "paging")}}
+findAll(
+  page: number,
+  limit: number,
+  search?: string,
+  sortBy?: string,
+  sortOrder?: 'asc' | 'desc',
+  selectedFields?: string[],
+  filters?: any,
+): Promise<PagingDataResponse<{{pascalCase featureName}}Entity>>;
+{{/if}}
+```
+
+## 5. Update Repository Implementation
+File: `src/features/{{kebabCase featureName}}/data/{{pascalCase featureName}}Repository.ts`
+
+### Tambahkan method implementation:
+```typescript
+{{#if (eq usecaseType "create")}}
+create(entity: {{pascalCase featureName}}Entity): Promise<{{pascalCase featureName}}Entity> {
+  return this.datasource.create(entity);
+}
+{{/if}}
+{{#if (eq usecaseType "update")}}
+update(entity: {{pascalCase featureName}}Entity): Promise<{{pascalCase featureName}}Entity> {
+  return this.datasource.update(entity);
+}
+{{/if}}
+{{#if (eq usecaseType "delete")}}
+delete(id: string): Promise<void> {
+  return this.datasource.delete(id);
+}
+{{/if}}
+{{#if (eq usecaseType "paging")}}
+findAll(
+  page: number,
+  limit: number,
+  search?: string,
+  sortBy?: string,
+  sortOrder?: 'asc' | 'desc',
+  selectedFields?: string[],
+  filters?: any,
+) {
+  return this.datasource.findAll(page, limit, search, sortBy, sortOrder, selectedFields, filters);
+}
+{{/if}}
+```
+
+## 6. Update Datasource
+File: `src/features/{{kebabCase featureName}}/data/datasource/{{pascalCase featureName}}PrismaDatasource.ts`
+
+### Tambahkan method implementation:
+```typescript
+{{#if (eq usecaseType "create")}}
+async create(entity: {{pascalCase featureName}}Entity): Promise<{{pascalCase featureName}}Entity> {
+  const created = await this.prisma.{{tableName}}.create({
+    data: {
+      // TODO: Map entity properties to database fields
+      // ... map fields from entity
+    },
+  });
+
+  return new {{pascalCase featureName}}Entity(
+    // TODO: Map created fields to entity constructor
+  );
+}
+{{/if}}
+{{#if (eq usecaseType "update")}}
+async update(entity: {{pascalCase featureName}}Entity): Promise<{{pascalCase featureName}}Entity> {
+  const updated = await this.prisma.{{tableName}}.update({
+    where: { {{uniqueKey}}: entity.{{uniqueKey}} },
+    data: {
+      // TODO: Map entity properties to database fields
+      // ... map fields from entity
+    },
+  });
+
+  return new {{pascalCase featureName}}Entity(
+    // TODO: Map updated fields to entity constructor
+  );
+}
+{{/if}}
+{{#if (eq usecaseType "delete")}}
+async delete(id: string): Promise<void> {
+  await this.prisma.{{tableName}}.delete({
+    where: { {{uniqueKey}}: id },
+  });
+}
+{{/if}}
+{{#if (eq usecaseType "paging")}}
+async findAll(
+  page: number,
+  limit: number,
+  search?: string,
+  sortBy?: string,
+  sortOrder?: 'asc' | 'desc',
+  selectedFields?: string[],
+  filters?: any,
+): Promise<PagingDataResponse<{{pascalCase featureName}}Entity>> {
+  // TODO: Implement findAll logic
+  // See master-plan example for complete implementation
+}
+{{/if}}
+```
+
+---
+
+**Note**: Hapus file ini setelah selesai melakukan update manual.
