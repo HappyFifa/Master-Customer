@@ -7,11 +7,18 @@ export class JwtAuthGuard extends AuthGuard('jwt') {
     const request = context.switchToHttp().getRequest();
     console.log('JwtAuthGuard: canActivate called');
     console.log('JwtAuthGuard: Request headers:', request.headers.authorization);
-    const result = (await super.canActivate(context)) as boolean;
-    console.log('JwtAuthGuard: super.canActivate result:', result);
-    if (result) {
-      console.log('JwtAuthGuard: User object after canActivate:', request.user);
+    try {
+      const result = (await super.canActivate(context)) as boolean;
+      console.log('JwtAuthGuard: super.canActivate result:', result);
+      if (result) {
+        console.log('JwtAuthGuard: User object after canActivate:', request.user);
+      } else {
+        console.log('JwtAuthGuard: super.canActivate returned false');
+      }
+      return result;
+    } catch (err) {
+      console.error('JwtAuthGuard: Error in canActivate:', err);
+      throw err;
     }
-    return result;
   }
 }
