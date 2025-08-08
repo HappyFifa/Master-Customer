@@ -37,10 +37,10 @@ export class UserDatasource implements IUserDatasource {
     const trimmedUsername = username.trim();
 
     try {
-      const users = await this.prisma.$queryRawUnsafe<Array<DatabaseUser>>(
+      const users = await this.prisma.$queryRawUnsafe(
         `SELECT * FROM company.sp_login_user($1)`,
         trimmedUsername,
-      );
+      ) as Array<DatabaseUser>;
 
       const user = users?.[0];
 
@@ -110,10 +110,10 @@ export class UserDatasource implements IUserDatasource {
     const trimmedEmail = companyEmail.trim().toLowerCase();
 
     try {
-      const companies = await this.prisma.$queryRawUnsafe<Array<any>>(
+      const companies = await this.prisma.$queryRawUnsafe(
         `SELECT * FROM company.sp_find_company_by_email($1)`,
         trimmedEmail,
-      );
+      ) as Array<any>;
 
       const company = companies?.[0];
 
@@ -165,10 +165,10 @@ export class UserDatasource implements IUserDatasource {
 
     try {
       // Check if user exists by email using a simple count query
-      const result = await this.prisma.$queryRawUnsafe<Array<{ count: number }>>(
+      const result = await this.prisma.$queryRawUnsafe(
         `SELECT COUNT(*) as count FROM company.tb_m_user WHERE email = $1`,
         trimmedEmail,
-      );
+      ) as Array<{ count: number }>;
 
       const count = result?.[0]?.count || 0;
 
@@ -248,7 +248,7 @@ export class UserDatasource implements IUserDatasource {
       console.log('[DEBUG] Password hash yang disimpan ke database:', user.admin_passwd_hash);
 
       // Call stored procedure and get the created IDs
-      const result = await this.prisma.$queryRawUnsafe<Array<{ company_id: string, user_id: string }>>(
+      const result = await this.prisma.$queryRawUnsafe(
         `SELECT * FROM company.sp_register_company($1, $2, $3, $4, $5, $6, $7, $8, $9, $10::integer)`,
         user.company_nm.trim(),
         user.company_email.trim().toLowerCase(),
@@ -260,7 +260,7 @@ export class UserDatasource implements IUserDatasource {
         user.admin_passwd_hash,
         user.admin_phone?.trim(),
         user.trial_days || 30,
-      );
+      ) as Array<{ company_id: string, user_id: string }>;
 
       this.logger.debug('Result from sp_register_company:', result);
 
@@ -354,12 +354,12 @@ export class UserDatasource implements IUserDatasource {
     const trimmedUserId = userId.trim();
 
     try {
-      const users = await this.prisma.$queryRawUnsafe<Array<DatabaseUser>>(
+      const users = await this.prisma.$queryRawUnsafe(
         `SELECT u.user_id as id, u.email as username, u.password_hash as password, u.role_cd as role, u.email 
          FROM company.tb_m_user u 
          WHERE u.user_id = $1 AND u.is_deleted = false`,
         trimmedUserId,
-      );
+      ) as Array<DatabaseUser>;
 
       const user = users?.[0];
 
