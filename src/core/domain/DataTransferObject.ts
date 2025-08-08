@@ -15,12 +15,34 @@ export interface PagingDataResponse<T> {
   totalPages: number;
 }
 
-export interface PagingRequest<T> {
+import { IsNumber, IsOptional, IsString, Min } from 'class-validator';
+
+export class PagingRequest<T> {
+    @IsNumber()
+    @Min(1)
     current_page: number;
+
+    @IsNumber()
+    @Min(1)
     total_page: number;
+
+    @IsNumber()
+    @Min(0)
     total_items: number;
+
+    @IsNumber()
+    @Min(1)
     items_per_page: number;
     search?: T;
-    orderBy?:"",
+
+    @IsOptional()
+    @IsString()
+    quickSearch?: string;
+
+    @IsOptional()
+    @IsString()
+    orderBy?: string;
+
+    @IsOptional()
     orderAscending?: boolean;
 }

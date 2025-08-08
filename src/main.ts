@@ -19,17 +19,11 @@ async function bootstrap() {
     methods: 'GET,HEAD,PUT,PATCH,POST,DELETE,OPTIONS',
     allowedHeaders: '*',
   });
-  app.useGlobalPipes(
-    new ValidationPipe({
-      whitelist: true,
-      transform: true,
-      forbidNonWhitelisted: true,
-      exceptionFactory: (errors) => {
-
-        return new BadRequestException(errors);
-      },
-    }),
-  );
+  app.useGlobalPipes(new ValidationPipe({
+    transform: true,
+    whitelist: true,
+    forbidNonWhitelisted: true,
+  }));
   const { HttpErrorMessageFilter } = await import('./core/filters/http-error-message.filter');
   app.useGlobalFilters(new HttpErrorMessageFilter());
 

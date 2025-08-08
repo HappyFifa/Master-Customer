@@ -7,7 +7,7 @@
 generator client {
   provider = "prisma-client-js"
   output   = "../generated/prisma"
-  // previewFeatures = ["multiSchema"]
+  // previewFeatures removed as "multiSchema" is now stable
 }
 
 datasource db {
