@@ -1,8 +1,9 @@
 // domain/usecase/{{pascalCase name}}PagingUsecase.ts
 import { Injectable, Inject } from '@nestjs/common';
-import { I{{pascalCase name}}Repository } from '@/features/{{kebabCase name}}/domain/repository/I{{pascalCase name}}Repository';
-import { {{pascalCase name}}Entity } from '@/features/{{kebabCase name}}/domain/entity/{{pascalCase name}}Entity';
-import { PagingDataResponse } from '@/core/domain/DataTransferObject';
+import { I{{pascalCase name}}Repository } from '../repository/I{{pascalCase name}}Repository';
+import { PagingDataResponse, PagingRequestDto, SearchDto } from 'src/core/domain/DataTransferObject';
+import { {{pascalCase name}}Entity } from '../entity/{{pascalCase name}}Entity';
+import { PrismaWhereUtil } from 'src/core/utils/prisma-where.util';
 
 @Injectable()
 export class {{pascalCase name}}PagingUsecase {
@@ -12,14 +13,12 @@ export class {{pascalCase name}}PagingUsecase {
   ) {}
 
   async execute(
-    page: number,
-    limit: number,
-    search?: string,
-    sortBy?: string,
-    sortOrder?: 'asc' | 'desc',
-    selectedFields?: string[],
-    filters?: any,
+    filters: PagingRequestDto
   ): Promise<PagingDataResponse<{{pascalCase name}}Entity>> {
-    return this.repository.findAll(page, limit, search, sortBy, sortOrder, selectedFields, filters);
+    const myFilters = Array.isArray(filters.search) ? filters.search : [];
+    const prismaWhere = PrismaWhereUtil.buildWhere(myFilters);
+    filters.search = prismaWhere;
+
+    return this.repository.findAll(filters);
   }
 }
