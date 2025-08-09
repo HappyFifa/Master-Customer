@@ -13,7 +13,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     if (!jwtSecret) {
       throw new Error('JWT_SECRET_SECRET or JWT_SECRET is not defined in environment variables');
     }
-    console.log('JWT Secret used:', jwtSecret);
+    // console.log('JWT Secret used:', jwtSecret);
     super({
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
       secretOrKey: jwtSecret,
@@ -22,8 +22,8 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
 
   async validate(payload: any) {
     // Tambahkan logging untuk debugging
-    console.log('JWT Strategy validate payload:', payload);
-     console.log('JWT Strategy: Validated user:', { userId: payload.sub, username: payload.username || payload.email, email: payload.email, role: payload.role });
+    // console.log('JWT Strategy validate payload:', payload);
+    //  console.log('JWT Strategy: Validated user:', { userId: payload.sub, username: payload.username || payload.email, email: payload.email, role: payload.role });
      return { 
        userId: payload.sub, 
        sub: payload.sub, 
