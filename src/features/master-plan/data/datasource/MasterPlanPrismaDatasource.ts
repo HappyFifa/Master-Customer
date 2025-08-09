@@ -3,9 +3,10 @@
 import { PrismaService } from '../../../../core/services/prisma.service';
 import { MasterPlanEntity } from '../../domain/entity/MasterPlanEntity';
 
-import { PagingDataResponse } from 'src/core/domain/DataTransferObject';
+import { PagingDataResponse, PagingRequestDto } from 'src/core/domain/DataTransferObject';
 
 import { Injectable } from '@nestjs/common';
+// import { MasterPlanPagingFilterDto } from '../../presentation/dto/MasterPlanPagingFilterDto';
 
 @Injectable()
 export class MasterPlanPrismaDatasource {
@@ -13,83 +14,37 @@ export class MasterPlanPrismaDatasource {
 
 
   async findAll(
-    page = 1,
-    limit = 10,
-    search?: string,
-    sortBy?: string,
-    sortOrder?: 'asc' | 'desc',
-    selectedFields?: string[],
-    filters?: any,
+    filters: PagingRequestDto
   ): Promise<PagingDataResponse<MasterPlanEntity>> {
     const where: any = {};
-    if (search) {
+
+    console.info({"type":"DATASOURCE",filters})
+
+    if(filters.quickSearch) {
       where.OR = [
-        { planNm: { contains: search, mode: 'insensitive' } },
-        { planCd: { contains: search, mode: 'insensitive' } },
-        { description: { contains: search, mode: 'insensitive' } },
+        { description: { contains: filters.quickSearch, mode: 'insensitive' } }
       ];
     }
-    // Filter kombinasi
-    if (filters) {
-      if (filters.planCd) {
-        where.planCd = filters.planCd;
-      }
-      if (filters.planNm) {
-        where.planNm = { contains: filters.planNm, mode: 'insensitive' };
-      }
-      if (filters.description) {
-        where.description = { contains: filters.description, mode: 'insensitive' };
-      }
-      if (filters.price !== undefined && filters.price !== null) {
-        where.price = Number(filters.price);
-      }
-      if (filters.isTrial !== undefined && filters.isTrial !== null) {
-        if (typeof filters.isTrial === 'string') {
-          if (filters.isTrial.toLowerCase() === 'true') where.isTrial = true;
-          else if (filters.isTrial.toLowerCase() === 'false') where.isTrial = false;
-        } else {
-          where.isTrial = !!filters.isTrial;
-        }
-      }
-      if (filters.isActive !== undefined && filters.isActive !== null) {
-        if (typeof filters.isActive === 'string') {
-          if (filters.isActive.toLowerCase() === 'true') where.isActive = true;
-          else if (filters.isActive.toLowerCase() === 'false') where.isActive = false;
-        } else {
-          where.isActive = !!filters.isActive;
-        }
-      }
+
+    if(filters.search) {
+      where.AND = filters.search
     }
 
-    const orderBy: any = {};
-    if (sortBy) {
-      orderBy[sortBy] = sortOrder || 'asc';
-    } else {
-      orderBy['planCd'] = 'asc';
-    }
-
-    const select = selectedFields && selectedFields.length > 0
-      ? Object.fromEntries(selectedFields.map(f => [f, true]))
-      : undefined;
-
-
-    // Guard: jika page/limit NaN, return kosong agar tidak error Prisma
-    if (isNaN(page) || isNaN(limit) || page < 1 || limit < 1) {
-      return { data: [], totalItems: 0, currentPage: page, totalPages: 0 };
-    }
-
+    const page = filters.page
+    const limit = filters.limit
+    
     const [rows, totalItems] = await Promise.all([
       this.prisma.plan.findMany({
         where,
-        skip: (page - 1) * limit,
-        take: limit,
-        orderBy,
-        select,
+        skip: ((page ?? 1) - 1) * (limit ?? 10),
+        take: limit ?? 10,
+        // orderBy,
+        // select,
       }),
       this.prisma.plan.count({ where }),
     ]);
 
-    const totalPages = Math.ceil(totalItems / limit);
+    const totalPages = Math.ceil(totalItems / (limit ?? 10));
     const data = rows.map(row => new MasterPlanEntity(
       row.planCd,
       row.planNm,
@@ -102,7 +57,7 @@ export class MasterPlanPrismaDatasource {
       row.createdDt,
       row.createdBy
     ));
-    return { data, totalItems, currentPage: page, totalPages };
+    return { data, totalItems, currentPage: filters.page ?? 1, totalPages };
   }
 
   async findById(id: string): Promise<MasterPlanEntity | null> {

@@ -1,18 +1,13 @@
 // src/features/master-plan/domain/repository/IMasterPlanRepository.ts
 
+// import { MasterPlanPagingFilterDto } from '../../presentation/dto/MasterPlanPagingFilterDto';
 import { MasterPlanEntity } from '../entity/MasterPlanEntity';
 
-import { PagingDataResponse } from 'src/core/domain/DataTransferObject';
+import { PagingDataResponse, PagingRequestDto } from 'src/core/domain/DataTransferObject';
 
 export interface IMasterPlanRepository {
   findAll(
-    page: number,
-    limit: number,
-    search?: string,
-    sortBy?: string,
-    sortOrder?: 'asc' | 'desc',
-    selectedFields?: string[],
-    filters?: any,
+    filters: PagingRequestDto
   ): Promise<PagingDataResponse<MasterPlanEntity>>;
   findById(id: string): Promise<MasterPlanEntity | null>;
   create(entity: MasterPlanEntity): Promise<MasterPlanEntity>;
