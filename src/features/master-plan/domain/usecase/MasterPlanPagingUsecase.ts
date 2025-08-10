@@ -14,11 +14,6 @@ export class MasterPlanPagingUsecase {
   async execute(
     filters: PagingRequestDto
   ): Promise<PagingDataResponse<MasterPlanEntity>> {
-    // if (typeof filters.search === 'string') {
-
-    // }else{
-    //   filters.search = {} as SearchDto;
-    // }
     console.info({ "type": "MasterPlanPagingUsecase", filters })
     return this.repository.findAll(filters);
   }

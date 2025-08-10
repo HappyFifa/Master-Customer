@@ -18,13 +18,6 @@ export class MasterPlanRepository implements IMasterPlanRepository {
 
   findAll(
     filters: PagingRequestDto
-    // page: number,
-    // limit: number,
-    // search?: string,
-    // sortBy?: string,
-    // sortOrder?: 'asc' | 'desc',
-    // selectedFields?: string[],
-    // filters?: any,
   ) {
     console.info({"type":"REPOSITORY",filters})
     return this.datasource.findAll(filters);
