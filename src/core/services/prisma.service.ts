@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { PrismaClient } from '@prisma/client'; // Path relatif agar runtime Node.js menemukan modul dengan benar
+import { PrismaClient } from '@prisma/client'; // Ganti import ke package resmi
 
 @Injectable()
 export class PrismaService extends PrismaClient {
