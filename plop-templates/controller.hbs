@@ -6,9 +6,7 @@ import { ApiTags, ApiOperation, ApiResponse, ApiQuery, ApiParam, ApiBody, ApiBea
 import { {{pascalCase name}}Service } from '@/features/{{kebabCase name}}/{{kebabCase name}}.service';
 import { {{pascalCase name}}RequestDto } from './dto/{{pascalCase name}}RequestDto';
 import { {{pascalCase name}}ResponseDto } from './dto/{{pascalCase name}}ResponseDto';
-{{#if (includes usecases "paging")}}
-import { {{pascalCase name}}PagingFilterDto } from './dto/{{pascalCase name}}PagingFilterDto';
-{{/if}}
+import { PagingRequestDto } from '@/core/domain/DataTransferObject';
 {{#if includeAuth}}
 import { Auth } from '@/core/guard/composite-auth.guard';
 {{/if}}
@@ -30,28 +28,25 @@ export class {{pascalCase name}}Controller {
 {{#if (includes usecases "paging")}}
   @Get()
   @ApiOperation({ summary: 'Get all {{lowerCase name}}s with pagination, search, sorting, and filtering' })
-  @ApiQuery({ name: 'page', required: false, type: Number, description: 'Page number', example: 1 })
-  @ApiQuery({ name: 'limit', required: false, type: Number, description: 'Items per page', example: 10 })
-  @ApiQuery({ name: 'search', required: false, type: String, description: 'Search keyword' })
-  @ApiQuery({ name: 'sort', required: false, type: String, description: 'Sort by field' })
   @ApiResponse({ status: 200, description: 'List of {{lowerCase name}}s' })
   @UsePipes(new ValidationPipe({ transform: true, forbidNonWhitelisted: true }))
   async getAll(
-    @Query() filters: {{pascalCase name}}PagingFilterDto,
-    @Req() req: Request,
+    @Query() filters: PagingRequestDto,
   ) {
-    const allowedQueryParams = Object.keys(new {{pascalCase name}}PagingFilterDto());
-    const receivedQueryParams = Object.keys(req.query || {});
-
-    const unknownQueryParams = receivedQueryParams.filter(
-      (param) => !allowedQueryParams.includes(param)
-    );
-
-    if (unknownQueryParams.length > 0) {
-      throw new BadRequestException(`Unknown query parameter(s): ${unknownQueryParams.join(', ')}`);
+    let pageNum = 1;
+    let limitNum = 10;
+    if (filters.page !== undefined && filters.page !== null) {
+      pageNum = filters.page;
     }
-
-    return this.service.findAll(filters);
+    if (filters.limit !== undefined && filters.limit !== null) {
+      limitNum = filters.limit;
+    }
+    if (isNaN(pageNum) || isNaN(limitNum) || pageNum < 1 || limitNum < 0) {
+      throw new BadRequestException([
+        'Parameter "page" harus berupa angka valid dan lebih dari 0, dan "limit" minimal 0',
+      ]);
+    }
+    return this.service.paging(filters);
   }
 {{/if}}
 
@@ -63,7 +58,11 @@ export class {{pascalCase name}}Controller {
   async getBy{{pascalCase uniqueKey}}(
     @Param('{{uniqueKey}}') {{uniqueKey}}: string,
   ) {
-    return this.service.findBy{{pascalCase uniqueKey}}({{uniqueKey}});
+    const result = await this.service.findBy{{pascalCase uniqueKey}}({{uniqueKey}});
+    if (!result) {
+      throw new BadRequestException('{{pascalCase name}} not found');
+    }
+    return result;
   }
 
 {{#if (includes usecases "create")}}
@@ -76,7 +75,18 @@ export class {{pascalCase name}}Controller {
   async create(
     @Body() createDto: {{pascalCase name}}RequestDto,
   ) {
-    return this.service.create(createDto);
+    // Validasi manual field wajib
+    const requiredFields = [{{#each (split requiredFields ',')}}'{{trim this}}',{{/each}}];
+    const missing = requiredFields.filter(f => createDto[f] === undefined || createDto[f] === null || createDto[f] === '' || (typeof createDto[f] === 'number' && isNaN(createDto[f])));
+    if (missing.length > 0) {
+      throw new BadRequestException('Invalid');
+    }
+    // Mapping DTO ke Entity
+    const entity = new {{pascalCase name}}Entity(
+      {{#each (split entityFields ',')}}createDto.{{trim this}},
+      {{/each}}
+    );
+    return this.service.create(entity);
   }
 {{/if}}
 
@@ -92,7 +102,12 @@ export class {{pascalCase name}}Controller {
     @Param('{{uniqueKey}}') {{uniqueKey}}: string,
     @Body() updateDto: {{pascalCase name}}RequestDto,
   ) {
-    return this.service.update({{uniqueKey}}, updateDto);
+    // Mapping DTO ke Entity
+    const entity = new {{pascalCase name}}Entity(
+      {{#each (split entityFields ',')}}updateDto.{{trim this}},
+      {{/each}}
+    );
+    return this.service.update(entity);
   }
 {{/if}}
 
