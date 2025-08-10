@@ -18,7 +18,21 @@ export interface PagingDataResponse<T> {
   totalItems: number;
   totalPages: number;
 }
+export class SortDto {
+  @ApiProperty({
+    description: 'Field to sort',
+    example: 'planCd'
+  })
+  @IsString()
+  field: string;
 
+  @ApiProperty({
+    description: 'Sort direction',
+    example: 'asc'
+  })
+  @IsString()
+  direction: 'asc' | 'desc' | 'des';
+};
 
 export class SearchDto {
   @ApiProperty({
@@ -51,13 +65,13 @@ export class SearchDto {
 }
 
 export class PagingRequestDto {
-  @ApiPropertyOptional({ description: 'Page number', example: 1 })
+  @ApiProperty({ description: 'Page number', example: 1 })
   @IsOptional()
   @Type(() => Number)
   @IsNumber({ allowNaN: false })
   page?: number;
 
-  @ApiPropertyOptional({ description: 'Items per page', example: 10 })
+  @ApiProperty({ description: 'Items per page', example: 10 })
   @IsOptional()
   @Type(() => Number)
   @IsNumber({ allowNaN: false })
@@ -78,18 +92,18 @@ export class PagingRequestDto {
 ]`// ubah dari array ke object
   })
   @IsOptional()
-  // @IsArray()
-  // @ValidateNested({ each: true })
   @Type(() => SearchDto)
   search?: SearchDto;
 
-  @ApiPropertyOptional({ description: 'Sort by field' })
+  @ApiPropertyOptional({
+    description: 'Sort by field',
+    type: SortDto, // ubah dari [SortDto] menjadi SortDto
+    example: `[
+{"field":"planCd","direction":"asc"},
+{"field":"createdDt","direction":"des"}
+]`// ubah dari array ke object
+  })
   @IsOptional()
-  @IsString()
-  sortBy?: string;
-
-  @ApiPropertyOptional({ description: 'Sort order', enum: ['asc', 'desc'] })
-  @IsOptional()
-  @IsString()
-  sortOrder?: 'asc' | 'desc';
+  @Type(() => SortDto)
+  sort?: SortDto;
 }
