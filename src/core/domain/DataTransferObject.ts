@@ -27,21 +27,21 @@ export class SearchDto {
   })
   @IsString()
   field: string;
-  
+
   @ApiProperty({
     description: 'Data type to search',
     example: 'string'
   })
   @IsString()
   type: string;
-  
+
   @ApiProperty({
     description: 'Operator to search',
     example: 'contains'
   })
   @IsString()
   operator: string;
-  
+
   @ApiProperty({
     description: 'Value to search',
     example: ''
@@ -70,16 +70,18 @@ export class PagingRequestDto {
 
   @ApiPropertyOptional({
     description: 'Search keyword',
-    type: [SearchDto],
-    example: [
-      { "field": "planCd", "type": "string", "operator": "contains", "value": "" }
-    ]
+    type: SearchDto, // ubah dari [SearchDto] menjadi SearchDto
+    example: `[
+{"field":"planCd","type":"string","operator":"contains","value":"3"},
+{"field":"planNm","type":"string","operator":"contains","value":"P"},
+{"field":"createdDt","type":"date","operator":"between","value":["2025-08-06T17:00:00.000Z","2025-08-10T17:00:00.000Z"]}
+]`// ubah dari array ke object
   })
   @IsOptional()
-  @IsArray()
-  @ValidateNested({ each: true })
+  // @IsArray()
+  // @ValidateNested({ each: true })
   @Type(() => SearchDto)
-  search?: SearchDto[];
+  search?: SearchDto;
 
   @ApiPropertyOptional({ description: 'Sort by field' })
   @IsOptional()

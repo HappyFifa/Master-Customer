@@ -9,16 +9,48 @@ export class PrismaWhereUtil {
    * @param filters Array filter search
    * @returns Object kondisi WHERE untuk Prisma
    */
-  static buildWhere(filters: SearchDto[]): any {
+  static buildWhere(filters: SearchDto): any {
     const where: any = {};
-
-    filters.forEach(filter => {
+    let myFilters: SearchDto[] = [];
+    if (typeof filters === 'string') {
+      const parsed = JSON.parse(filters);
+      if (Array.isArray(parsed)) {
+        myFilters = parsed.map(item =>
+          typeof item === 'string' ? JSON.parse(item) : item
+        );
+      } else {
+        myFilters = [parsed];
+      }
+    } else if (Array.isArray(filters)) {
+      myFilters = filters.map(item =>
+        typeof item === 'string' ? JSON.parse(item) : item
+      );
+    } else if (typeof filters === 'object') {
+      myFilters = [filters];
+    }
+    // Filter hanya object yang punya field, type, operator
+    myFilters = myFilters.filter(
+      (f): f is SearchDto =>
+        !!f &&
+        typeof f === 'object' &&
+        'field' in f &&
+        'type' in f &&
+        'operator' in f
+    );
+    myFilters.forEach(filter => {
+      console.log({ "type": "PrismaWhereUtil", filter })
+      if (typeof filter === 'string') {
+        filter = JSON.parse(filter);
+        console.log({
+          "xxx": filter.field
+        })
+      }
       // Skip filter if value is undefined or null, except for special operators that don't need values
       const specialOperators = ['today', 'yesterday'];
       if (!specialOperators.includes(filter.operator) && (filter.value === undefined || filter.value === null)) {
         return;
       }
-      
+
       let actualValue = filter.value;
 
       // Proses value yang mengandung format "key : value" untuk string
@@ -128,7 +160,9 @@ export class PrismaWhereUtil {
         // Anda bisa menambahkan operator lain sesuai kebutuhan
       }
     });
-
+    // console.log({
+    //   "type": "prismaWhereUtil", "parse": `${JSON.stringify(where)}`
+    // })
     return where;
   }
 
@@ -138,40 +172,42 @@ export class PrismaWhereUtil {
    * @param relationMappings Mapping untuk field relasi, contoh: { 'user.name': { relation: 'user', field: 'name' } }
    * @returns Object kondisi WHERE untuk Prisma dengan dukungan relasi
    */
-  static buildWhereWithRelations(filters: SearchDto[], relationMappings?: Record<string, { relation: string; field: string }>): any {
-    const where: any = {};
-    const relationFilters: Record<string, SearchDto[]> = {};
+  // static buildWhereWithRelations(filters: SearchDto[], relationMappings?: Record<string, { relation: string; field: string }>): any {
+  //   const where: any = {};
+  //   const relationFilters: Record<string, SearchDto[]> = {};
 
-    filters.forEach(filter => {
-        // Skip filter if value is undefined or null, except for special operators that don't need values
-        const specialOperators = ['today', 'yesterday'];
-        if (!specialOperators.includes(filter.operator) && (filter.value === undefined || filter.value === null)) {
-          return;
-        }
+  //   filters.forEach(filter => {
+  //     // Skip filter if value is undefined or null, except for special operators that don't need values
+  //     const specialOperators = ['today', 'yesterday'];
+  //     if (!specialOperators.includes(filter.operator) && (filter.value === undefined || filter.value === null)) {
+  //       return;
+  //     }
 
-      // Check if this is a relation field
-      const relationMapping = relationMappings?.[filter.field];
-      if (relationMapping) {
-        if (!relationFilters[relationMapping.relation]) {
-          relationFilters[relationMapping.relation] = [];
-        }
-        relationFilters[relationMapping.relation].push({
-          ...filter,
-          field: relationMapping.field
-        });
-      } else {
-        // Process as normal field
-        const normalFilters = [filter];
-        const normalWhere = this.buildWhere(normalFilters);
-        Object.assign(where, normalWhere);
-      }
-    });
+  //     // Check if this is a relation field
+  //     const relationMapping = relationMappings?.[filter.field];
+  //     if (relationMapping) {
+  //       if (!relationFilters[relationMapping.relation]) {
+  //         relationFilters[relationMapping.relation] = [];
+  //       }
+  //       relationFilters[relationMapping.relation].push({
+  //         ...filter,
+  //         field: relationMapping.field
+  //       });
+  //     } else {
+  //       // Process as normal field
+  //       const normalFilters = [filter];
+  //       const normalWhere = this.buildWhere(normalFilters);
+  //       Object.assign(where, normalWhere);
+  //     }
+  //   });
 
-    // Process relation filters
-    Object.entries(relationFilters).forEach(([relation, relFilters]) => {
-      where[relation] = this.buildWhere(relFilters);
-    });
+  //   // Process relation filters
+  //   Object.entries(relationFilters).forEach(([relation, relFilters]) => {
+  //     where[relation] = this.buildWhere(relFilters);
+  //   });
 
-    return where;
-  }
+  //   return where;
+  
+  // }
+
 }
