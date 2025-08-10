@@ -1,12 +1,12 @@
 // src/features/{{kebabCase name}}/presentation/{{kebabCase name}}.controller.ts
 
 import { Controller, Get, Param, Post, Put, Delete, Body, Query, Inject, UsePipes, ValidationPipe, BadRequestException, Req } from '@nestjs/common';
-import { Request } from 'express';
-import { ApiTags, ApiOperation, ApiResponse, ApiQuery, ApiParam, ApiBody, ApiBearerAuth } from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiBody, ApiBearerAuth } from '@nestjs/swagger';
 import { {{pascalCase name}}Service } from '@/features/{{kebabCase name}}/{{kebabCase name}}.service';
 import { {{pascalCase name}}RequestDto } from './dto/{{pascalCase name}}RequestDto';
-import { {{pascalCase name}}ResponseDto } from './dto/{{pascalCase name}}ResponseDto';
+{{#if (includes usecases "paging")}}
 import { PagingRequestDto } from '@/core/domain/DataTransferObject';
+{{/if}}
 {{#if includeAuth}}
 import { Auth } from '@/core/guard/composite-auth.guard';
 {{/if}}
