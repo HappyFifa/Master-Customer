@@ -10,37 +10,29 @@ export class {{pascalCase name}}PrismaDatasource {
   constructor(private readonly prisma: PrismaService) {}
 
   async findAll(
-    page: number,
-    limit: number,
-    search?: string,
-    sortBy?: string,
-    sortOrder?: 'asc' | 'desc',
-    selectedFields?: string[],
-    filters?: any,
+    filters: PagingRequestDto,
   ): Promise<PagingDataResponse<{{pascalCase name}}Entity>> {
-    const skip = (page - 1) * limit;
-    const where: any = {};
+       const where: any = {};
+    const orderBy: any[] = [];
 
     // Apply search
-    if (search) {
+    if (filters.quickSearch) {
       where.OR = [
-        {{#each (split searchableFields ",")}}
+        {{#each (split quickSearchField ",")}}
         { {{lowerCase this}}: { contains: search, mode: 'insensitive' } },
         {{/each}}
       ];
     }
 
     // Apply filters
-    if (filters) {
-      {{#each (split searchableFields ",")}}
-      if (filters.{{lowerCase this}}) {
-        where.{{lowerCase this}} = { contains: filters.{{lowerCase this}}, mode: 'insensitive' };
-      }
-      {{/each}}
+    if (filters.search) {
+      const prismaWhere = PrismaWhereUtil.buildWhere(filters.search);
+      where.AND = prismaWhere;
+    }
 
-      if (filters.isActive !== undefined) {
-        where.isActive = filters.isActive;
-      }
+    if(filters.sort) {
+      const prismaSort = PrismaSortUtil.buildOrderBy(filters.sort)
+      orderBy.push(...prismaSort);
     }
 
     // Build select object
@@ -48,11 +40,14 @@ export class {{pascalCase name}}PrismaDatasource {
       Object.fromEntries(selectedFields.map(field => [field, true])) : 
       undefined;
 
+    const page = filters.page
+    const limit = filters.limit
+
     const [data, total] = await Promise.all([
       this.prisma.{{tableName}}.findMany({
         where,
         select,
-        skip,
+        skip: ((page ?? 1) - 1) * (limit ?? 10),,
         take: limit,
         orderBy: sortBy ? { [sortBy]: sortOrder } : undefined,
       }),

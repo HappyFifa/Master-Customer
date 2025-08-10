@@ -33,13 +33,7 @@ export class {{pascalCase name}}Controller {
   @ApiQuery({ name: 'page', required: false, type: Number, description: 'Page number', example: 1 })
   @ApiQuery({ name: 'limit', required: false, type: Number, description: 'Items per page', example: 10 })
   @ApiQuery({ name: 'search', required: false, type: String, description: 'Search keyword' })
-  @ApiQuery({ name: 'sortBy', required: false, type: String, description: 'Sort by field' })
-  @ApiQuery({ name: 'sortOrder', required: false, enum: ['asc', 'desc'], description: 'Sort order' })
-  @ApiQuery({ name: 'fields', required: false, type: String, description: 'Comma separated fields to select' })
-  {{#each (split searchableFields ",")}}
-  @ApiQuery({ name: '{{lowerCase this}}', required: false, type: String, description: 'Filter by {{this}} (contains, case-insensitive)' })
-  {{/each}}
-  @ApiQuery({ name: 'isActive', required: false, type: Boolean, description: 'Filter by isActive (true/false)' })
+  @ApiQuery({ name: 'sort', required: false, type: String, description: 'Sort by field' })
   @ApiResponse({ status: 200, description: 'List of {{lowerCase name}}s' })
   @UsePipes(new ValidationPipe({ transform: true, forbidNonWhitelisted: true }))
   async getAll(
