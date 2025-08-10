@@ -81,8 +81,8 @@ module.exports = function (plop) {
       },
       {
         type: 'input',
-        name: 'searchableFields',
-        message: 'Enter searchable fields, comma-separated (e.g., NAME,CODE):',
+        name: 'quickSearchField',
+        message: 'Enter quick search fields, comma-separated (e.g., NAME,CODE):',
         default: 'NAME,CODE'
       },
       {
@@ -374,8 +374,8 @@ module.exports = function (plop) {
       },
       {
         type: 'input',
-        name: 'searchableFields',
-        message: 'Enter searchable fields, comma-separated (e.g., NAME,CODE):',
+        name: 'quickSearchField',
+        message: 'Enter quick search fields, comma-separated (e.g., NAME,CODE):',
         default: 'NAME,CODE',
         when: function(answers) {
           return answers.usecaseType === 'paging';
