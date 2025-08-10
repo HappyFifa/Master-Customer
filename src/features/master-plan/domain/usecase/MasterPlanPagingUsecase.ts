@@ -14,11 +14,7 @@ export class MasterPlanPagingUsecase {
   async execute(
     filters: PagingRequestDto
   ): Promise<PagingDataResponse<MasterPlanEntity>> {
-    const myFilters = Array.isArray(filters.search) ? filters.search : [];
-    const prismaWhere = PrismaWhereUtil.buildWhere(myFilters);
-    console.log({"prismaWhere": prismaWhere});
-    filters.search = prismaWhere;
-
+    console.info({ "type": "MasterPlanPagingUsecase", filters })
     return this.repository.findAll(filters);
   }
 

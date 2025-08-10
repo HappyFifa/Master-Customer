@@ -6,6 +6,8 @@ import { MasterPlanEntity } from '../../domain/entity/MasterPlanEntity';
 import { PagingDataResponse, PagingRequestDto } from 'src/core/domain/DataTransferObject';
 
 import { Injectable } from '@nestjs/common';
+import { PrismaWhereUtil } from '@/core/utils/prisma-where.util';
+import { PrismaSortUtil } from '@/core/utils/prisma-sort.util';
 // import { MasterPlanPagingFilterDto } from '../../presentation/dto/MasterPlanPagingFilterDto';
 
 @Injectable()
@@ -17,6 +19,8 @@ export class MasterPlanPrismaDatasource {
     filters: PagingRequestDto
   ): Promise<PagingDataResponse<MasterPlanEntity>> {
     const where: any = {};
+    const orderBy: any[] = [];
+
 
     console.info({"type":"DATASOURCE",filters})
 
@@ -26,8 +30,18 @@ export class MasterPlanPrismaDatasource {
       ];
     }
 
-    if(filters.search) {
-      where.AND = filters.search
+    if (filters.search) {
+      const prismaWhere = PrismaWhereUtil.buildWhere(filters.search);
+      console.log({ "prismaWhere": prismaWhere });
+      where.AND = prismaWhere;
+    }
+
+    if(filters.sort) {
+      const prismaSort = PrismaSortUtil.buildOrderBy(filters.sort)
+      // Prisma uses 'asc' and 'desc' for sorting
+      // orderBy.push({ [field]: direction });
+      orderBy.push(...prismaSort);
+      console.log({ "prismaSort": prismaSort,orderBy });
     }
 
     const page = filters.page
@@ -38,6 +52,7 @@ export class MasterPlanPrismaDatasource {
         where,
         skip: ((page ?? 1) - 1) * (limit ?? 10),
         take: limit ?? 10,
+        orderBy: orderBy.length > 0 ? orderBy : undefined,
         // orderBy,
         // select,
       }),
