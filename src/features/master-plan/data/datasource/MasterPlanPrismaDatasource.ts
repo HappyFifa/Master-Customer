@@ -3,14 +3,15 @@
 import { PrismaService } from '../../../../core/services/prisma.service';
 import { MasterPlanEntity } from '../../domain/entity/MasterPlanEntity';
 
-import { PagingDataResponse, PagingRequestDto } from 'src/core/domain/DataTransferObject';
+import { PagingDataResponse, PagingRequestDto, SearchDto } from 'src/core/domain/DataTransferObject';
 
 import { Injectable } from '@nestjs/common';
+import { PrismaWhereUtil } from '@/core/utils/prisma-where.util';
 // import { MasterPlanPagingFilterDto } from '../../presentation/dto/MasterPlanPagingFilterDto';
 
 @Injectable()
 export class MasterPlanPrismaDatasource {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService) { }
 
 
   async findAll(
@@ -18,21 +19,24 @@ export class MasterPlanPrismaDatasource {
   ): Promise<PagingDataResponse<MasterPlanEntity>> {
     const where: any = {};
 
-    console.info({"type":"DATASOURCE",filters})
+    console.info({ "type": "DATASOURCE", filters })
 
-    if(filters.quickSearch) {
+    if (filters.quickSearch) {
       where.OR = [
         { description: { contains: filters.quickSearch, mode: 'insensitive' } }
       ];
     }
 
-    if(filters.search) {
-      where.AND = filters.search
+    if (filters.search) {
+      // console.info({ "type": "DATASOURCE.pre.arrayData", myFilters })
+      const prismaWhere = PrismaWhereUtil.buildWhere(filters.search);
+      console.log({ "prismaWhere": prismaWhere });
+      where.AND = prismaWhere;
     }
 
     const page = filters.page
     const limit = filters.limit
-    
+
     const [rows, totalItems] = await Promise.all([
       this.prisma.plan.findMany({
         where,
