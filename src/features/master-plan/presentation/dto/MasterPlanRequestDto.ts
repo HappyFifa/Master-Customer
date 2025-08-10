@@ -1,7 +1,5 @@
 // src/features/master-plan/presentation/dto/MasterPlanRequestDto.ts
 
-
-
 import { Expose, Type } from 'class-transformer';
 import { IsString, IsOptional, IsNumber, IsBoolean } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';

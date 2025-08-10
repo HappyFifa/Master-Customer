@@ -6,6 +6,8 @@ import { Inject } from '@nestjs/common';
 import { IMasterPlanRepository } from '../domain/repository/IMasterPlanRepository';
 import { MasterPlanEntity } from '../domain/entity/MasterPlanEntity';
 import { MasterPlanPrismaDatasource } from './datasource/MasterPlanPrismaDatasource';
+// import { MasterPlanPagingFilterDto } from '../presentation/dto/MasterPlanPagingFilterDto';
+import { PagingRequestDto } from '@/core/domain/DataTransferObject';
 
 @Injectable()
 export class MasterPlanRepository implements IMasterPlanRepository {
@@ -15,15 +17,17 @@ export class MasterPlanRepository implements IMasterPlanRepository {
   ) {}
 
   findAll(
-    page: number,
-    limit: number,
-    search?: string,
-    sortBy?: string,
-    sortOrder?: 'asc' | 'desc',
-    selectedFields?: string[],
-    filters?: any,
+    filters: PagingRequestDto
+    // page: number,
+    // limit: number,
+    // search?: string,
+    // sortBy?: string,
+    // sortOrder?: 'asc' | 'desc',
+    // selectedFields?: string[],
+    // filters?: any,
   ) {
-    return this.datasource.findAll(page, limit, search, sortBy, sortOrder, selectedFields, filters);
+    console.info({"type":"REPOSITORY",filters})
+    return this.datasource.findAll(filters);
   }
 
   findById(id: string): Promise<MasterPlanEntity | null> {

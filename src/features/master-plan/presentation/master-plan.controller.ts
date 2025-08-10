@@ -2,17 +2,15 @@
 
 
 import { Controller, Get, Param, Post, Put, Delete, Body, Query, Inject, UsePipes, ValidationPipe, BadRequestException, Req } from '@nestjs/common';
-import { Request } from 'express';
 import { ApiTags, ApiOperation, ApiResponse, ApiQuery, ApiParam, ApiBody, ApiBearerAuth } from '@nestjs/swagger';
 import { MasterPlanService } from '../master-plan.service';
 import { MasterPlanRequestDto } from './dto/MasterPlanRequestDto';
-import { MasterPlanResponseDto } from './dto/MasterPlanResponseDto';
-import { MasterPlanPagingFilterDto } from './dto/MasterPlanPagingFilterDto';
 import { Auth } from 'src/core/guard/composite-auth.guard';
+import { PagingRequestDto } from '@/core/domain/DataTransferObject';
 
 @ApiTags('master-plan')
 @ApiBearerAuth('access-token')
-@Auth('admin')
+// @Auth('admin')
 @Controller('master-plan')
 export class MasterPlanController {
   constructor(
@@ -22,33 +20,14 @@ export class MasterPlanController {
 
   @Get()
   @ApiOperation({ summary: 'Get all master plans with pagination, search, sorting, and filtering' })
-  @ApiQuery({ name: 'page', required: false, type: Number, description: 'Page number', example: 1 })
-  @ApiQuery({ name: 'limit', required: false, type: Number, description: 'Items per page', example: 10 })
-  @ApiQuery({ name: 'search', required: false, type: String, description: 'Search keyword' })
-  @ApiQuery({ name: 'sortBy', required: false, type: String, description: 'Sort by field' })
-  @ApiQuery({ name: 'sortOrder', required: false, enum: ['asc', 'desc'], description: 'Sort order' })
-  @ApiQuery({ name: 'fields', required: false, type: String, description: 'Comma separated fields to select' })
-  @ApiQuery({ name: 'planNm', required: false, type: String, description: 'Filter by plan name (contains, case-insensitive)' })
-  @ApiQuery({ name: 'description', required: false, type: String, description: 'Filter by description (contains, case-insensitive)' })
-  @ApiQuery({ name: 'price', required: false, type: Number, description: 'Filter by price (exact match)' })
-  @ApiQuery({ name: 'isTrial', required: false, type: Boolean, description: 'Filter by isTrial (true/false)' })
-  @ApiQuery({ name: 'isActive', required: false, type: Boolean, description: 'Filter by isActive (true/false)' })
+
   @ApiResponse({ status: 200, description: 'List of master plans' })
   @UsePipes(new ValidationPipe({ transform: true, forbidNonWhitelisted: true }))
   async getAll(
-    @Query() filters: MasterPlanPagingFilterDto,
-    @Req() req: Request,
+    @Query() filters: PagingRequestDto,
   ) {
-    const allowedQueryParams = Object.keys(new MasterPlanPagingFilterDto());
-    const receivedQueryParams = Object.keys(req.query || {});
-
-    const unknownQueryParams = receivedQueryParams.filter(
-      (param) => !allowedQueryParams.includes(param)
-    );
-
-    if (unknownQueryParams.length > 0) {
-      throw new BadRequestException(`Unknown query parameter(s): ${unknownQueryParams.join(', ')}`);
-    }
+    
+    // const allowedQueryParams = Object.keys(new MasterPlanPagingFilterDto());
 
     let pageNum = 1;
     let limitNum = 10;
@@ -63,8 +42,11 @@ export class MasterPlanController {
         'Parameter "page" harus berupa angka valid dan lebih dari 0, dan "limit" minimal 0',
       ]);
     }
-    const selectedFields = filters.fields ? filters.fields.split(',') : undefined;
-    return this.service.paging(pageNum, limitNum, filters.search, filters.sortBy, filters.sortOrder, selectedFields, filters);
+    // const selectedFields = filters.fields ? filters.fields.split(',') : undefined;
+    
+    console.info({"type":"CONTROLLER",filters})
+    
+    return this.service.paging(filters);
   }
 
   @Get(':id')
@@ -74,7 +56,19 @@ export class MasterPlanController {
   @ApiResponse({ status: 404, description: 'Master plan not found' })
   async getById(@Param('id') id: string) {
     // TODO: mapping ke response DTO jika perlu
-    return this.service.paging(1, 1, undefined, undefined, undefined, undefined, { planCd: id });
+    // return this.service.paging(1, 1, undefined, undefined, undefined, undefined, undefined, { planCd: id });
+    return this.service.paging({
+      page: 1,
+      limit: 1,
+      search: [{ field: 'planCd', operator: 'equals', value: id, type: 'string' }],
+    } as PagingRequestDto).then(data => {
+      if (data.data.length === 0) {
+        throw new BadRequestException('Master plan not found');
+      }
+      return data.data[0];
+    }).catch(err => {
+      throw new BadRequestException(err.message);
+    })
   }
 
   @Post()
