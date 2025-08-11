@@ -1,10 +1,10 @@
 // src/features/{{kebabCase name}}/data/{{pascalCase name}}Repository.ts
 
-import { Injectable } from '@nestjs/common';
-import { Inject } from '@nestjs/common';
+import { Inject,Injectable } from '@nestjs/common';
 import { I{{pascalCase name}}Repository } from '@/features/{{kebabCase name}}/domain/repository/I{{pascalCase name}}Repository';
 import { {{pascalCase name}}Entity } from '@/features/{{kebabCase name}}/domain/entity/{{pascalCase name}}Entity';
-import { {{pascalCase name}}PrismaDatasource } from './datasource/{{pascalCase name}}PrismaDatasource';
+import { {{pascalCase name}}PrismaDatasource } from '@/features/{{kebabCase name}}/data/datasource/{{pascalCase name}}PrismaDatasource';
+import { PagingRequestDto } from '@/core/domain/DataTransferObject';
 
 @Injectable()
 export class {{pascalCase name}}Repository implements I{{pascalCase name}}Repository {
@@ -14,15 +14,10 @@ export class {{pascalCase name}}Repository implements I{{pascalCase name}}Reposi
   ) {}
 
   findAll(
-    page: number,
-    limit: number,
-    search?: string,
-    sortBy?: string,
-    sortOrder?: 'asc' | 'desc',
-    selectedFields?: string[],
-    filters?: any,
+    filters: PagingRequestDto
   ) {
-    return this.datasource.findAll(page, limit, search, sortBy, sortOrder, selectedFields, filters);
+    console.info({"type":"REPOSITORY",filters})
+    return this.datasource.findAll(filters);
   }
 
   findById(id: string): Promise<{{pascalCase name}}Entity | null> {

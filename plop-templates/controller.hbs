@@ -58,7 +58,7 @@ export class {{pascalCase name}}Controller {
   @Get(':{{uniqueKey}}')
   @ApiOperation({ summary: 'Get {{lowerCase name}} by {{uniqueKey}}' })
   @ApiParam({ name: '{{uniqueKey}}', description: 'Unique identifier', example: 'uuid-string' })
-  @ApiResponse({ status: 200, description: 'Successfully retrieved {{lowerCase name}}', type: {{pascalCase name}}ResponseDto })
+  @ApiResponse({ status: 200, description: 'Successfully retrieved {{lowerCase name}}'})
   @ApiResponse({ status: 404, description: '{{pascalCase name}} not found' })
   async getBy{{pascalCase uniqueKey}}(
     @Param('{{uniqueKey}}') {{uniqueKey}}: string,
