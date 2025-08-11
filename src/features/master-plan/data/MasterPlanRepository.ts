@@ -1,12 +1,10 @@
 // src/features/master-plan/data/MasterPlanRepository.ts
 
 
-import { Injectable } from '@nestjs/common';
-import { Inject } from '@nestjs/common';
+import { Inject,Injectable } from '@nestjs/common';
 import { IMasterPlanRepository } from '../domain/repository/IMasterPlanRepository';
 import { MasterPlanEntity } from '../domain/entity/MasterPlanEntity';
 import { MasterPlanPrismaDatasource } from './datasource/MasterPlanPrismaDatasource';
-// import { MasterPlanPagingFilterDto } from '../presentation/dto/MasterPlanPagingFilterDto';
 import { PagingRequestDto } from '@/core/domain/DataTransferObject';
 
 @Injectable()
