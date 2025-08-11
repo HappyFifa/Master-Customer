@@ -3,7 +3,10 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '@/core/services/prisma.service';
 import { {{pascalCase name}}Entity } from '@/features/{{kebabCase name}}/domain/entity/{{pascalCase name}}Entity';
-import { PagingDataResponse } from '@/core/domain/DataTransferObject';
+import { PagingDataResponse, PagingRequestDto } from '@/core/domain/DataTransferObject';
+
+import { PrismaWhereUtil } from '@/core/utils/prisma-where.util';
+import { PrismaSortUtil } from '@/core/utils/prisma-sort.util';
 
 @Injectable()
 export class {{pascalCase name}}PrismaDatasource {
@@ -12,7 +15,7 @@ export class {{pascalCase name}}PrismaDatasource {
   async findAll(
     filters: PagingRequestDto,
   ): Promise<PagingDataResponse<{{pascalCase name}}Entity>> {
-       const where: any = {};
+    const where: any = {};
     const orderBy: any[] = [];
 
     // Apply search
@@ -43,7 +46,7 @@ export class {{pascalCase name}}PrismaDatasource {
     const page = filters.page
     const limit = filters.limit
 
-    const [data, total] = await Promise.all([
+    const [data, totalItems] = await Promise.all([
       this.prisma.{{tableName}}.findMany({
         where,
         select,
@@ -54,6 +57,7 @@ export class {{pascalCase name}}PrismaDatasource {
       this.prisma.{{tableName}}.count({ where }),
     ]);
 
+    const totalPages = Math.ceil(totalItems / (limit ?? 10));
     const mappedData = data.map(item => new {{pascalCase name}}Entity(
       item.{{lowerCase primaryKey}},
       item.{{uniqueKey}},
@@ -68,12 +72,7 @@ export class {{pascalCase name}}PrismaDatasource {
 
     return {
       data: mappedData,
-      meta: {
-        total,
-        page,
-        limit,
-        totalPages: Math.ceil(total / limit),
-      },
+      totalItems, currentPage: filters.page ?? 1, totalPages
     };
   }
 
@@ -85,15 +84,10 @@ export class {{pascalCase name}}PrismaDatasource {
     if (!item) return null;
 
     return new {{pascalCase name}}Entity(
-      item.{{lowerCase primaryKey}},
       item.{{uniqueKey}},
       {{#each (split entityFields ",")}}
       {{this}},
       {{/each}}
-      item.description,
-      item.isActive,
-      item.createdDt,
-      item.createdBy
     );
   }
 
@@ -104,26 +98,19 @@ export class {{pascalCase name}}PrismaDatasource {
         {{#each (split entityFields ",")}}
         {{this}}: entity.{{this}},
         {{/each}}
-        description: entity.description,
-        isActive: entity.isActive,
-        createdBy: entity.createdBy,
       },
     });
 
     return new {{pascalCase name}}Entity(
-      created.{{lowerCase primaryKey}},
       created.{{uniqueKey}},
       {{#each (split entityFields ",")}}
       created.{{this}},
       {{/each}}
-      created.description,
-      created.isActive,
-      created.createdDt,
-      created.createdBy
     );
   }
 
   async update(entity: {{pascalCase name}}Entity): Promise<{{pascalCase name}}Entity> {
+    try{
     const updated = await this.prisma.{{tableName}}.update({
       where: { {{uniqueKey}}: entity.{{uniqueKey}} },
       data: {
@@ -131,27 +118,35 @@ export class {{pascalCase name}}PrismaDatasource {
         {{#each (split entityFields ",")}}
         {{this}}: entity.{{this}},
         {{/each}}
-        description: entity.description,
-        isActive: entity.isActive,
       },
     });
 
     return new {{pascalCase name}}Entity(
-      updated.{{lowerCase primaryKey}},
       updated.{{uniqueKey}},
       {{#each (split entityFields ",")}}
       updated.{{this}},
       {{/each}}
-      updated.description,
-      updated.isActive,
-      updated.createdDt,
-      updated.createdBy
     );
+    } catch (err: any) {
+      if (err.code === 'P2025') {
+        const { HttpException, NotFoundException } = require('@nestjs/common');
+        throw new (NotFoundException || HttpException)(`Master plan with id ${entity.planCd} not found`, 404);
+      }
+      throw err;
+    }
   }
 
   async delete(id: string): Promise<void> {
+    try {
     await this.prisma.{{tableName}}.delete({
       where: { {{uniqueKey}}: id },
     });
+    } catch (err: any) {
+      if (err.code === 'P2025') {
+        const { HttpException, NotFoundException } = require('@nestjs/common');
+        throw new (NotFoundException || HttpException)(`Master plan with id ${id} not found`, 404);
+      }
+      throw err;
+    }
   }
 }

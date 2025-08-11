@@ -54,40 +54,14 @@ export class {{pascalCase name}}Service {
   }
 
 {{#if (includes usecases "create")}}
-  async create(createDto: {{pascalCase name}}RequestDto) {
-    // TODO: Map DTO to Entity
-    const entity = new {{pascalCase name}}Entity(
-      '', // Primary key will be generated
-      '', // Unique key will be generated
-      {{#each (split entityFields ",")}}
-      createDto.{{this}},
-      {{/each}}
-      createDto.description || null,
-      createDto.isActive || true,
-      new Date(),
-      'system' // TODO: Get from auth context
-    );
-    
-    return this.createUsecase.execute(entity);
+  async create(dto: {{pascalCase name}}Entity): Promise<{pascalCase name}}Entity>  {
+    return this.createUsecase.execute(dto);
   }
 {{/if}}
 
 {{#if (includes usecases "update")}}
-  async update({{uniqueKey}}: string, updateDto: {{pascalCase name}}RequestDto) {
-    // TODO: Get existing entity and update it
-    const entity = new {{pascalCase name}}Entity(
-      '', // Primary key from existing
-      {{uniqueKey}},
-      {{#each (split entityFields ",")}}
-      updateDto.{{this}},
-      {{/each}}
-      updateDto.description || null,
-      updateDto.isActive || true,
-      new Date(), // Created date from existing
-      'system' // Created by from existing
-    );
-    
-    return this.updateUsecase.execute(entity);
+  async updatecreate(dto: {{pascalCase name}}Entity): Promise<{pascalCase name}}Entity>  {
+    return this.updateUsecase.execute(dto);
   }
 {{/if}}
 
