@@ -16,7 +16,7 @@ import { {{pascalCase name}}DeleteUsecase } from './domain/usecase/{{pascalCase 
 import { Get{{pascalCase name}}ByIdUsecase } from './domain/usecase/Get{{pascalCase name}}ByIdUsecase';
 import { {{pascalCase name}}RequestDto } from './presentation/dto/{{pascalCase name}}RequestDto';
 {{#if (includes usecases "paging")}}
-import { {{pascalCase name}}PagingFilterDto } from './presentation/dto/{{pascalCase name}}PagingFilterDto';
+import { PagingDataResponse, PagingRequestDto } from 'src/core/domain/DataTransferObject';
 {{/if}}
 import { {{pascalCase name}}Entity } from './domain/entity/{{pascalCase name}}Entity';
 
@@ -44,16 +44,8 @@ export class {{pascalCase name}}Service {
   ) {}
 
 {{#if (includes usecases "paging")}}
-  async findAll(filters: {{pascalCase name}}PagingFilterDto) {
-    return this.pagingUsecase.execute(
-      filters.page || 1,
-      filters.limit || 10,
-      filters.search,
-      filters.sortBy,
-      filters.sortOrder,
-      filters.fields?.split(','),
-      filters
-    );
+  async paging(filters: PagingRequestDto): Promise<PagingDataResponse<{{pascalCase name}}Entity>> {
+    return this.pagingUsecase.execute(filters)
   }
 {{/if}}
 
