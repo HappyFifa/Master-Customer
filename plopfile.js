@@ -59,8 +59,20 @@ module.exports = function (plop) {
         type = type.replace('?', '');
       }
 
-      return { name: name.trim(), type: type, isNullable, nullableChar, isOptional, optionalChar };
+      let isDecimal = type.toLowerCase() === 'decimal';
+      if (type.toLowerCase() === 'int' || type.toLowerCase() === 'decimal') {
+        type = 'number';
+      }
+      return { name: name.trim(), type: type, isNullable, nullableChar, isOptional, optionalChar, isDecimal };
     });
+  });
+
+  plop.setHelper('formatFieldForEntity', function (field) {
+    if (field.isDecimal) {
+      return `item.${field.name}.toNumber()`;
+    } else {
+      return `item.${field.name}`;
+    }
   });
 
   // Generator untuk membuat feature lengkap (Clean Architecture)
