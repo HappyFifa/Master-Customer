@@ -1,26 +1,22 @@
 // src/features/master-plan/data/datasource/MasterPlanPrismaDatasource.ts
 
-import { PrismaService } from '../../../../core/services/prisma.service';
-import { MasterPlanEntity } from '../../domain/entity/MasterPlanEntity';
-
-import { PagingDataResponse, PagingRequestDto, SearchDto } from 'src/core/domain/DataTransferObject';
-
 import { Injectable } from '@nestjs/common';
+import { PrismaService } from '@/core/services/prisma.service';
+import { MasterPlanEntity } from '../../domain/entity/MasterPlanEntity';
+import { PagingDataResponse, PagingRequestDto} from '@/core/domain/DataTransferObject';
+
 import { PrismaWhereUtil } from '@/core/utils/prisma-where.util';
 import { PrismaSortUtil } from '@/core/utils/prisma-sort.util';
-// import { MasterPlanPagingFilterDto } from '../../presentation/dto/MasterPlanPagingFilterDto';
 
 @Injectable()
 export class MasterPlanPrismaDatasource {
   constructor(private readonly prisma: PrismaService) { }
-
 
   async findAll(
     filters: PagingRequestDto
   ): Promise<PagingDataResponse<MasterPlanEntity>> {
     const where: any = {};
     const orderBy: any[] = [];
-
 
     console.info({ "type": "DATASOURCE", filters })
 
@@ -38,8 +34,6 @@ export class MasterPlanPrismaDatasource {
 
     if(filters.sort) {
       const prismaSort = PrismaSortUtil.buildOrderBy(filters.sort)
-      // Prisma uses 'asc' and 'desc' for sorting
-      // orderBy.push({ [field]: direction });
       orderBy.push(...prismaSort);
       console.log({ "prismaSort": prismaSort,orderBy });
     }
