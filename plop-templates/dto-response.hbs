@@ -2,12 +2,16 @@
 
 import { Expose, Type, Transform } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { IsOptional } from 'class-validator';
 
 export class {{pascalCase name}}ResponseDto {
-  {{#each (split entityFields ",")}}
-  @ApiProperty({ description: 'TODO: Add description for {{this}}', example: 'TODO: Add example' })
+  {{#each (parseEntityFields entityFieldsWithType)}}
+  {{#if this.isOptional}}@ApiPropertyOptional({ description: 'TODO: Add description for {{this.name}}', example: 'TODO: Add example' })
+  {{else}}@ApiProperty({ description: 'TODO: Add description for {{this.name}}', example: 'TODO: Add example' }){{/if}}
   @Expose()
-  {{this}}: string;
+  {{#if this.isOptional}}@IsOptional(){{/if}}
+  {{#if this.isNullable}}@IsOptional(){{/if}}
+  {{this.name}}{{this.optionalChar}}: {{this.type}}{{this.nullableChar}};
 
   {{/each}}
   // TODO: Add more fields based on your entity requirements

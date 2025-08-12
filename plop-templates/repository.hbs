@@ -2,7 +2,7 @@
 
 import { Inject,Injectable } from '@nestjs/common';
 import { I{{pascalCase name}}Repository } from '@/features/{{kebabCase name}}/domain/repository/I{{pascalCase name}}Repository';
-import { {{pascalCase name}}Entity } from '@/features/{{kebabCase name}}/domain/entity/{{pascalCase name}}Entity';
+import { {{pascalCase name}}Entity as Entity} from '@/features/{{kebabCase name}}/domain/entity/{{pascalCase name}}Entity';
 import { {{pascalCase name}}PrismaDatasource } from '@/features/{{kebabCase name}}/data/datasource/{{pascalCase name}}PrismaDatasource';
 import { PagingRequestDto } from '@/core/domain/DataTransferObject';
 
@@ -12,26 +12,21 @@ export class {{pascalCase name}}Repository implements I{{pascalCase name}}Reposi
     @Inject({{pascalCase name}}PrismaDatasource)
     private readonly datasource: {{pascalCase name}}PrismaDatasource,
   ) {}
-
-  findAll(
+findAll(
     filters: PagingRequestDto
   ) {
     console.info({"type":"REPOSITORY",filters})
     return this.datasource.findAll(filters);
   }
-
-  findById(id: string): Promise<{{pascalCase name}}Entity | null> {
+  findById(id: string): Promise<Entity | null> {
     return this.datasource.findById(id);
   }
-  
-  create(entity: {{pascalCase name}}Entity): Promise<{{pascalCase name}}Entity> {
+  create(entity: (Entity): Promise<Entity> {
     return this.datasource.create(entity);
   }
-  
-  update(entity: {{pascalCase name}}Entity): Promise<{{pascalCase name}}Entity> {
+  update(entity:Entity): Promise<Entity> {
     return this.datasource.update(entity);
   }
-  
   delete(id: string): Promise<void> {
     return this.datasource.delete(id);
   }

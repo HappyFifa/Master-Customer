@@ -35,6 +35,46 @@ module.exports = function (plop) {
     return text.trim().replace(/^item\./, '');
   });
 
+  plop.setHelper('parseEntityFields', function (fieldString) {
+    if (!fieldString) return [];
+    return fieldString.split(',').map(field => {
+      const [name, typePart] = field.trim().split(':');
+      let type = typePart ? typePart.trim() : 'String';
+      let isNullable = false;
+      let nullableChar = '';
+      let isOptional = false;
+      let optionalChar = '';
+
+      // Check for nullable type (e.g., String|null)
+      if (type.endsWith('|null')) {
+        isNullable = true;
+        nullableChar = ' | null';
+        type = type.replace('|null', '');
+      }
+
+      // Check for optional type (e.g., String?)
+      if (type.endsWith('?')) {
+        isOptional = true;
+        optionalChar = '?';
+        type = type.replace('?', '');
+      }
+
+      let isDecimal = type.toLowerCase() === 'decimal';
+      if (type.toLowerCase() === 'int' || type.toLowerCase() === 'decimal') {
+        type = 'number';
+      }
+      return { name: name.trim(), type: type, isNullable, nullableChar, isOptional, optionalChar, isDecimal };
+    });
+  });
+
+  plop.setHelper('formatFieldForEntity', function (field) {
+    if (field.isDecimal) {
+      return `item.${field.name}.toNumber()`;
+    } else {
+      return `item.${field.name}`;
+    }
+  });
+
   // Generator untuk membuat feature lengkap (Clean Architecture)
   plop.setGenerator('feature', {
     description: 'Generate a complete NestJS feature with Clean Architecture pattern',
@@ -53,10 +93,10 @@ module.exports = function (plop) {
       {
         type: 'input',
         name: 'tableName',
-        message: 'What is the database table name? (PascalCase, e.g., UserProfile)',
+        message: 'What is the database table name? (camelCase, e.g., userProfile)',
         validate: function (value) {
-          if (!/^([A-Z][a-z0-9]+)+$/.test(value)) {
-            return 'Table name must be in PascalCase (e.g., UserProfile)';
+          if (!/^[a-z]+(?:[A-Z][a-z0-9]*)*$/.test(value)) {
+            return 'Table name must be in camelCase (e.g., userProfile)';
           }
           return true;
         }
@@ -87,9 +127,15 @@ module.exports = function (plop) {
       },
       {
         type: 'input',
-        name: 'entityFields',
-        message: 'Enter entity fields for constructor mapping, comma-separated (e.g., NAME,CODE):',
-        default: 'NAME,CODE'
+        name: 'entityFieldsWithType',
+        message: 'Enter entity fields for constructor mapping with types (e.g., NAME:String, DESCRIPTION:String|null, OPTIONAL_FIELD:String?):',
+        default: 'NAME:String',
+        validate: function (value) {
+          if ((/.+/).test(value)) {
+            return true;
+          }
+          return 'Entity fields with types are required';
+        }
       },
       {
         type: 'input',
@@ -358,10 +404,10 @@ module.exports = function (plop) {
       {
         type: 'input',
         name: 'tableName',
-        message: 'What is the database table name? (PascalCase, e.g., UserProfile)',
+        message: 'What is the database table name? (camelCase, e.g., userProfile)',
         validate: function (value) {
-          if (!/^([A-Z][a-z0-9]+)+$/.test(value)) {
-            return 'Table name must be in PascalCase (e.g., UserProfile)';
+          if (!/^[a-z]+(?:[A-Z][a-z0-9]*)*$/.test(value)) {
+            return 'Table name must be in camelCase (e.g., userProfile)';
           }
           return true;
         }
@@ -389,8 +435,18 @@ module.exports = function (plop) {
       },
       {
         type: 'input',
+        name: 'entityFieldsWithType',
+        message: 'Enter entity fields for constructor mapping with types (e.g., NAME:String, DESCRIPTION:String|null, OPTIONAL_FIELD:String?):',
+        default: 'NAME:String',
+        validate: function (value) {
+          if ((/.+/).test(value)) {
+            return true;
+          }
+          return 'Entity fields with types are required';
+        },
+        type: 'input',
         name: 'entityFields',
-        message: 'Enter entity fields for constructor mapping, comma-separated (e.g., NAME,CODE):',
+        message: 'Enter entity fields for constructor mapping, comma-separated (e.g., NAME,CODE): (This will be deprecated soon and replaced by entityFieldsWithType)',
         default: 'NAME,CODE'
       },
       {
