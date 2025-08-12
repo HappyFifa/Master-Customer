@@ -35,6 +35,14 @@ module.exports = function (plop) {
     return text.trim().replace(/^item\./, '');
   });
 
+  plop.setHelper('parseEntityFields', function (fieldString) {
+    if (!fieldString) return [];
+    return fieldString.split(',').map(field => {
+      const [name, type] = field.trim().split(':');
+      return { name: name.trim(), type: type ? type.trim() : 'String' };
+    });
+  });
+
   // Generator untuk membuat feature lengkap (Clean Architecture)
   plop.setGenerator('feature', {
     description: 'Generate a complete NestJS feature with Clean Architecture pattern',
@@ -87,8 +95,20 @@ module.exports = function (plop) {
       },
       {
         type: 'input',
+        name: 'entityFieldsWithType',
+        message: 'Enter entity fields for constructor mapping with types (e.g., NAME:String,CODE:Int):',
+        default: 'NAME:String',
+        validate: function (value) {
+          if ((/.+/).test(value)) {
+            return true;
+          }
+          return 'Entity fields with types are required';
+        }
+      },
+      {
+        type: 'input',
         name: 'entityFields',
-        message: 'Enter entity fields for constructor mapping, comma-separated (e.g., NAME,CODE):',
+        message: 'Enter entity fields for constructor mapping, comma-separated (e.g., NAME,CODE): (This will be deprecated soon)',
         default: 'NAME,CODE'
       },
       {
@@ -389,8 +409,20 @@ module.exports = function (plop) {
       },
       {
         type: 'input',
+        name: 'entityFieldsWithType',
+        message: 'Enter entity fields for constructor mapping with types (e.g., NAME:String,CODE:Int):',
+        default: 'NAME:String',
+        validate: function (value) {
+          if ((/.+/).test(value)) {
+            return true;
+          }
+          return 'Entity fields with types are required';
+        }
+      },
+      {
+        type: 'input',
         name: 'entityFields',
-        message: 'Enter entity fields for constructor mapping, comma-separated (e.g., NAME,CODE):',
+        message: 'Enter entity fields for constructor mapping, comma-separated (e.g., NAME,CODE): (This will be deprecated soon)',
         default: 'NAME,CODE'
       },
       {

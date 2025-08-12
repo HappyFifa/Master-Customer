@@ -4,11 +4,19 @@ import { {{pascalCase name}}Entity } from '@/features/{{kebabCase name}}/domain/
 import { PagingDataResponse, PagingRequestDto } from '@/core/domain/DataTransferObject';
 
 export interface I{{pascalCase name}}Repository {
+{{#if (includes usecases "paging")}}
   findAll(
-    filters: PagingRequestDto
+  filters: PagingRequestDto
   ): Promise<PagingDataResponse<{{pascalCase name}}Entity>>;
+{{/if}}
   findById(id: string): Promise<{{pascalCase name}}Entity | null>;
+{{#if (includes usecases "create")}}
   create(entity: {{pascalCase name}}Entity): Promise<{{pascalCase name}}Entity>;
+{{/if}}
+{{#if (includes usecases "update")}}
   update(entity: {{pascalCase name}}Entity): Promise<{{pascalCase name}}Entity>;
+{{/if}}
+{{#if (includes usecases "delete")}}
   delete(id: string): Promise<void>;
+{{/if}}
 }

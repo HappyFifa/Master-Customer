@@ -4,10 +4,10 @@ import { Expose, Type, Transform } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class {{pascalCase name}}ResponseDto {
-  {{#each (split entityFields ",")}}
+  {{#each (parseEntityFields entityFieldsWithType)}}
   @ApiProperty({ description: 'TODO: Add description for {{this}}', example: 'TODO: Add example' })
   @Expose()
-  {{this}}: string;
+  {{this.name}}: {{this.type}};
 
   {{/each}}
   // TODO: Add more fields based on your entity requirements

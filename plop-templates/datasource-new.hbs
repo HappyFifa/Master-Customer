@@ -12,6 +12,7 @@ import { PrismaSortUtil } from '@/core/utils/prisma-sort.util';
 export class {{pascalCase name}}PrismaDatasource {
   constructor(private readonly prisma: PrismaService) {}
 
+{{#if (includes usecases "paging")}}
   async findAll(
     filters: PagingRequestDto,
   ): Promise<PagingDataResponse<{{pascalCase name}}Entity>> {
@@ -22,7 +23,7 @@ export class {{pascalCase name}}PrismaDatasource {
     if (filters.quickSearch) {
       where.OR = [
         {{#each (split quickSearchField ",")}}
-        { {{lowerCase this}}: { contains: search, mode: 'insensitive' } },
+        { {{lowerCase this}}: { contains: filters.quickSearch, mode: 'insensitive' } },
         {{/each}}
       ];
     }
@@ -39,9 +40,9 @@ export class {{pascalCase name}}PrismaDatasource {
     }
 
     // Build select object
-    const select = selectedFields ? 
+    {{!-- const select = selectedFields ? 
       Object.fromEntries(selectedFields.map(field => [field, true])) : 
-      undefined;
+      undefined; --}}
 
     const page = filters.page
     const limit = filters.limit
@@ -49,8 +50,8 @@ export class {{pascalCase name}}PrismaDatasource {
     const [data, totalItems] = await Promise.all([
       this.prisma.{{tableName}}.findMany({
         where,
-        select,
-        skip: ((page ?? 1) - 1) * (limit ?? 10),,
+        {{!-- select, --}}
+        skip: ((page ?? 1) - 1) * (limit ?? 10),
         take: limit,
         orderBy: sortBy ? { [sortBy]: sortOrder } : undefined,
       }),
@@ -59,15 +60,9 @@ export class {{pascalCase name}}PrismaDatasource {
 
     const totalPages = Math.ceil(totalItems / (limit ?? 10));
     const mappedData = data.map(item => new {{pascalCase name}}Entity(
-      item.{{lowerCase primaryKey}},
-      item.{{uniqueKey}},
-      {{#each (split entityFields ",")}}
-      {{this}},
+      {{#each (parseEntityFields entityFieldsWithType)}}
+      item.{{this.name}},
       {{/each}}
-      item.description,
-      item.isActive,
-      item.createdDt,
-      item.createdBy
     ));
 
     return {
@@ -84,47 +79,49 @@ export class {{pascalCase name}}PrismaDatasource {
     if (!item) return null;
 
     return new {{pascalCase name}}Entity(
-      item.{{uniqueKey}},
-      {{#each (split entityFields ",")}}
-      {{this}},
+      {{#each (parseEntityFields entityFieldsWithType)}}
+      item.{{this.name}},
       {{/each}}
     );
   }
+{{/if}}
 
+{{#if (includes usecases "create")}}
   async create(entity: {{pascalCase name}}Entity): Promise<{{pascalCase name}}Entity> {
     const created = await this.prisma.{{tableName}}.create({
       data: {
         // TODO: Map entity properties to database fields
-        {{#each (split entityFields ",")}}
-        {{this}}: entity.{{this}},
+        {{#each (parseEntityFields entityFieldsWithType)}}
+        {{this.name}}: entity.{{this.name}},
         {{/each}}
       },
     });
 
     return new {{pascalCase name}}Entity(
       created.{{uniqueKey}},
-      {{#each (split entityFields ",")}}
-      created.{{this}},
+      {{#each (parseEntityFields entityFieldsWithType)}}
+      created.{{this.name}},
       {{/each}}
     );
   }
-
+{{/if}}
+{{#if (includes usecases "update")}}
   async update(entity: {{pascalCase name}}Entity): Promise<{{pascalCase name}}Entity> {
     try{
     const updated = await this.prisma.{{tableName}}.update({
       where: { {{uniqueKey}}: entity.{{uniqueKey}} },
       data: {
         // TODO: Map entity properties to database fields
-        {{#each (split entityFields ",")}}
-        {{this}}: entity.{{this}},
+        {{#each (parseEntityFields entityFieldsWithType)}}
+        {{this.name}}: entity.{{this.name}},
         {{/each}}
       },
     });
 
     return new {{pascalCase name}}Entity(
       updated.{{uniqueKey}},
-      {{#each (split entityFields ",")}}
-      updated.{{this}},
+      {{#each (parseEntityFields entityFieldsWithType)}}
+      updated.{{this.name}},
       {{/each}}
     );
     } catch (err: any) {
@@ -135,7 +132,8 @@ export class {{pascalCase name}}PrismaDatasource {
       throw err;
     }
   }
-
+{{/if}}
+{{#if (includes usecases "delete")}}
   async delete(id: string): Promise<void> {
     try {
     await this.prisma.{{tableName}}.delete({
@@ -149,4 +147,5 @@ export class {{pascalCase name}}PrismaDatasource {
       throw err;
     }
   }
+{{/if}}
 }

@@ -54,14 +54,31 @@ export class {{pascalCase name}}Service {
   }
 
 {{#if (includes usecases "create")}}
-  async create(dto: {{pascalCase name}}Entity): Promise<{pascalCase name}}Entity>  {
-    return this.createUsecase.execute(dto);
+  async create(dto: {{pascalCase name}}RequestDto): Promise<{{pascalCase name}}Entity>  {
+    const entity = new {{pascalCase name}}Entity(
+      {{#each (parseEntityFields entityFieldsWithType)}}
+      dto.{{this.name}},
+      {{/each}}
+    );
+    return this.createUsecase.execute(entity);
+
   }
 {{/if}}
 
 {{#if (includes usecases "update")}}
-  async updatecreate(dto: {{pascalCase name}}Entity): Promise<{pascalCase name}}Entity>  {
-    return this.updateUsecase.execute(dto);
+  async update(id: string, dto: {{pascalCase name}}RequestDto): Promise<{{pascalCase name}}Entity>  {
+    const existingEntity = await this.getByIdUsecase.execute(id);
+    if (!existingEntity) {
+      throw new Error('Entity not found'); // Or throw a more specific NotFoundException
+    }
+
+    const entity = new {{pascalCase name}}Entity(
+      {{#each (parseEntityFields entityFieldsWithType)}}
+      dto.{{this.name}} !== undefined ? dto.{{this.name}} : existingEntity.{{this.name}},
+      {{/each}}
+    );
+    return this.updateUsecase.execute(entity);
+
   }
 {{/if}}
 

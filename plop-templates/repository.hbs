@@ -12,27 +12,31 @@ export class {{pascalCase name}}Repository implements I{{pascalCase name}}Reposi
     @Inject({{pascalCase name}}PrismaDatasource)
     private readonly datasource: {{pascalCase name}}PrismaDatasource,
   ) {}
-
+{{#if (includes usecases "paging")}}
   findAll(
     filters: PagingRequestDto
   ) {
     console.info({"type":"REPOSITORY",filters})
     return this.datasource.findAll(filters);
   }
+{{/if}}
 
   findById(id: string): Promise<{{pascalCase name}}Entity | null> {
     return this.datasource.findById(id);
   }
-  
+{{#if (includes usecases "create")}}
   create(entity: {{pascalCase name}}Entity): Promise<{{pascalCase name}}Entity> {
     return this.datasource.create(entity);
   }
-  
+{{/if}}
+{{#if (includes usecases "update")}}
   update(entity: {{pascalCase name}}Entity): Promise<{{pascalCase name}}Entity> {
     return this.datasource.update(entity);
   }
-  
+{{/if}}
+{{#if (includes usecases "delete")}}
   delete(id: string): Promise<void> {
     return this.datasource.delete(id);
   }
+{{/if}}
 }

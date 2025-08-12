@@ -3,8 +3,8 @@
 
 export class {{pascalCase name}}Entity {
   constructor(
-    {{#each (split entityFields ",")}}
-    public readonly {{cleanFieldName this}}: string,
+    {{#each (parseEntityFields entityFieldsWithType)}}
+    public readonly {{cleanFieldName this.name}}: {{this.type}},
     {{/each}}
   ) {}
 
