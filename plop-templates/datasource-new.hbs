@@ -53,7 +53,7 @@ export class {{pascalCase name}}PrismaDatasource {
         {{!-- select, --}}
         skip: ((page ?? 1) - 1) * (limit ?? 10),
         take: limit,
-        orderBy: sortBy ? { [sortBy]: sortOrder } : undefined,
+        orderBy: orderBy.length > 0 ? orderBy : undefined,
       }),
       this.prisma.{{tableName}}.count({ where }),
     ]);

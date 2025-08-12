@@ -1,13 +1,15 @@
 // src/features/{{kebabCase name}}/presentation/dto/{{pascalCase name}}RequestDto.ts
 
 import { Expose} from 'class-transformer';
-import { IsString, IsInt, IsNumber, IsBoolean, IsDate, IsObject } from 'class-validator';
+import { IsString, IsInt, IsNumber, IsBoolean, IsDate, IsObject, IsOptional} from 'class-validator';
 import { ApiProperty} from '@nestjs/swagger';
 
 export class {{pascalCase name}}RequestDto {
   {{#each (parseEntityFields entityFieldsWithType)}}
-  @ApiProperty({ description: 'TODO: Add description for {{this}}', example: 'TODO: Add example' })
+  @ApiProperty({ description: 'TODO: Add description for {{this.name}}', example: 'TODO: Add example' })
   @Expose()
+  {{#if this.isOptional}}@IsOptional(){{/if}}
+  {{#if this.isNullable}}@IsOptional(){{/if}}
   {{#if (eq this.type 'String')}}@IsString(){{/if}}
   {{#if (eq this.type 'Int')}}@IsInt(){{/if}}
   {{#if (eq this.type 'Float')}}@IsNumber(){{/if}}
@@ -18,7 +20,7 @@ export class {{pascalCase name}}RequestDto {
   {{#if (eq this.type 'Bytes')}}@IsString(){{/if}}
   {{#if (eq this.type 'BigInt')}}@IsNumber(){{/if}}
   {{#if (eq this.type 'Unsupported')}}// TODO: Add validation for Unsupported type{{/if}}
-  {{this.name}}: {{this.type}};
+  {{this.name}}{{this.optionalChar}}: {{this.type}}{{this.nullableChar}};
 
   {{/each}}
 }

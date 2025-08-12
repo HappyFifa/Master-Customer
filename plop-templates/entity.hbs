@@ -4,7 +4,7 @@
 export class {{pascalCase name}}Entity {
   constructor(
     {{#each (parseEntityFields entityFieldsWithType)}}
-    public readonly {{cleanFieldName this.name}}: {{this.type}},
+    public readonly {{cleanFieldName this.name}}{{this.optionalChar}}: {{this.type}}{{this.nullableChar}},
     {{/each}}
   ) {}
 
