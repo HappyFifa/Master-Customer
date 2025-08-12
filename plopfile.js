@@ -92,6 +92,12 @@ module.exports = function (plop) {
         default: 'NAME,CODE'
       },
       {
+        type: 'input',
+        name: 'requiredFields',
+        message: 'Enter required fields for validation, comma-separated (e.g., NAME,CODE):',
+        default: 'NAME,CODE'
+      },
+      {
         type: 'confirm',
         name: 'includeAuth',
         message: 'Include authentication guards?',
