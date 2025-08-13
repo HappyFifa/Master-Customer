@@ -3,13 +3,11 @@
 import { Controller, Get, Param, Post, Put, Delete, Body, Query, Inject, UsePipes, ValidationPipe, BadRequestException, Req } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiBody, ApiBearerAuth } from '@nestjs/swagger';
 import { {{pascalCase name}}Service } from '@/features/{{kebabCase name}}/{{kebabCase name}}.service';
-import { {{pascalCase name}}RequestDto } from './dto/{{pascalCase name}}RequestDto';
-{{#if (includes usecases "paging")}}
+import { {{pascalCase name}}ResponseDto as ResponseDto } from './dto/{{pascalCase name}}ResponseDto';
+import { {{pascalCase name}}RequestDto as RequestDto } from './dto/{{pascalCase name}}RequestDto';
+
 import { PagingRequestDto } from '@/core/domain/DataTransferObject';
-{{/if}}
-{{#if includeAuth}}
 import { Auth } from '@/core/guard/composite-auth.guard';
-{{/if}}
 
 {{#if includeSwagger}}
 @ApiTags('{{kebabCase name}}')
@@ -25,8 +23,7 @@ export class {{pascalCase name}}Controller {
     private readonly service: {{pascalCase name}}Service,
   ) {}
 
-{{#if (includes usecases "paging")}}
-  @Get()
+@Get()
   @ApiOperation({ summary: 'Get all {{lowerCase name}}s with pagination, search, sorting, and filtering' })
   @ApiResponse({ status: 200, description: 'List of {{lowerCase name}}s' })
   @UsePipes(new ValidationPipe({ transform: true, forbidNonWhitelisted: true }))
@@ -48,7 +45,6 @@ export class {{pascalCase name}}Controller {
     }
     return this.service.paging(filters);
   }
-{{/if}}
 
   @Get(':{{uniqueKey}}')
   @ApiOperation({ summary: 'Get {{lowerCase name}} by {{uniqueKey}}' })
@@ -64,16 +60,14 @@ export class {{pascalCase name}}Controller {
     }
     return result;
   }
-
-{{#if (includes usecases "create")}}
-  @Post()
+@Post()
   @ApiOperation({ summary: 'Create new {{lowerCase name}}' })
-  @ApiBody({ type: {{pascalCase name}}RequestDto })
-  @ApiResponse({ status: 201, description: 'Successfully created {{lowerCase name}}', type: {{pascalCase name}}ResponseDto })
+  @ApiBody({ type: RequestDto })
+  @ApiResponse({ status: 201, description: 'Successfully created {{lowerCase name}}', type: ResponseDto })
   @ApiResponse({ status: 400, description: 'Bad request' })
   @UsePipes(new ValidationPipe({ transform: true, forbidNonWhitelisted: true }))
   async create(
-    @Body() createDto: {{pascalCase name}}RequestDto,
+    @Body() createDto: RequestDto,
   ) {
     // Validasi manual field wajib
     const requiredFields = [{{#each (split requiredFields ',')}}'{{trim this}}',{{/each}}];
@@ -82,20 +76,17 @@ export class {{pascalCase name}}Controller {
       throw new BadRequestException('Invalid');
     }
     // Mapping DTO ke Entity
-    const entity = new {{pascalCase name}}Entity(
+    const entity = new Entity(
       {{#each (parseEntityFields entityFieldsWithType)}}createDto.{{this.name}},
       {{/each}}
     );
     return this.service.create(entity);
   }
-{{/if}}
-
-{{#if (includes usecases "update")}}
-  @Put(':{{uniqueKey}}')
+@Put(':{{uniqueKey}}')
   @ApiOperation({ summary: 'Update {{lowerCase name}} by {{uniqueKey}}' })
   @ApiParam({ name: '{{uniqueKey}}', description: 'Unique identifier', example: 'uuid-string' })
-  @ApiBody({ type: {{pascalCase name}}RequestDto })
-  @ApiResponse({ status: 200, description: 'Successfully updated {{lowerCase name}}', type: {{pascalCase name}}ResponseDto })
+  @ApiBody({ type: RequestDto })
+  @ApiResponse({ status: 200, description: 'Successfully updated {{lowerCase name}}', type: ResponseDto})
   @ApiResponse({ status: 404, description: '{{pascalCase name}} not found' })
   @UsePipes(new ValidationPipe({ transform: true, forbidNonWhitelisted: true }))
   async update(
@@ -109,10 +100,8 @@ export class {{pascalCase name}}Controller {
     );
     return this.service.update(entity);
   }
-{{/if}}
 
-{{#if (includes usecases "delete")}}
-  @Delete(':{{uniqueKey}}')
+@Delete(':{{uniqueKey}}')
   @ApiOperation({ summary: 'Delete {{lowerCase name}} by {{uniqueKey}}' })
   @ApiParam({ name: '{{uniqueKey}}', description: 'Unique identifier', example: 'uuid-string' })
   @ApiResponse({ status: 200, description: 'Successfully deleted {{lowerCase name}}' })
@@ -122,5 +111,4 @@ export class {{pascalCase name}}Controller {
   ) {
     return this.service.delete({{uniqueKey}});
   }
-{{/if}}
 }
