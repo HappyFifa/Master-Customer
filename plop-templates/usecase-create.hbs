@@ -10,7 +10,7 @@ export class {{pascalCase name}}CreateUsecase {
     private readonly repository: I{{pascalCase name}}Repository,
   ) {}
 
-  async execute(data: {{pascalCase name}}Entity): Promise<Entity> {
+  async execute(data: Entity): Promise<Entity> {
     return this.repository.create(data);
   }
 }
