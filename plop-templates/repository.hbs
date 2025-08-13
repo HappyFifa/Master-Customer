@@ -21,7 +21,7 @@ findAll(
   findById(id: string): Promise<Entity | null> {
     return this.datasource.findById(id);
   }
-  create(entity: (Entity): Promise<Entity> {
+  create(entity:Entity): Promise<Entity> {
     return this.datasource.create(entity);
   }
   update(entity:Entity): Promise<Entity> {
