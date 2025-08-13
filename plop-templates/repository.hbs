@@ -28,8 +28,7 @@ export class {{pascalCase name}}Repository implements I{{pascalCase name}}Reposi
   findById(id: string): Promise<{{pascalCase name}}Entity | null> {
     return this.datasource.findById(id);
   }
-  
-  create(entity: {{pascalCase name}}Entity): Promise<{{pascalCase name}}Entity> {
+  create(entity:Entity): Promise<Entity> {
     return this.datasource.create(entity);
   }
   
