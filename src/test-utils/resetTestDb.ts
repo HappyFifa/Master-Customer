@@ -1,5 +1,5 @@
 // Utility to reset test database before e2e tests
-import { PrismaClient } from '../../generated/prisma';
+import { PrismaClient } from 'prisma/prisma-client';
 
 export async function resetTestDb() {
   const prisma = new PrismaClient();
