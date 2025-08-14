@@ -53,17 +53,7 @@ export class {{pascalCase name}}Service {
     return this.getByIdUsecase.execute({{uniqueKey}});
   }
 
-{{#if (includes usecases "create")}}
-  async create(dto: {{pascalCase name}}RequestDto): Promise<{{pascalCase name}}Entity>  {
-    const entity = new {{pascalCase name}}Entity(
-      {{#each (parseEntityFields entityFieldsWithType)}}
-      dto.{{this.name}},
-      {{/each}}
-    );
-    return this.createUsecase.execute(entity);
-
-  }
-{{/if}}
+// PLOP_CREATE_SERVICE_METHOD
 
 {{#if (includes usecases "update")}}
   async update(id: string, dto: {{pascalCase name}}RequestDto): Promise<{{pascalCase name}}Entity>  {

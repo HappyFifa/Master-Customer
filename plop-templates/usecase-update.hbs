@@ -1,6 +1,6 @@
 // domain/usecase/{{pascalCase name}}UpdateUsecase.ts
 import { Injectable, Inject } from '@nestjs/common';
-import { {{pascalCase name}}Entity } from '@/features/{{kebabCase name}}/entity/entity/{{pascalCase name}}Entity';
+import { {{pascalCase name}}Entity as Entity} from '@/features/{{kebabCase name}}/domain/entity/{{pascalCase name}}Entity';
 import { I{{pascalCase name}}Repository } from '@/features/{{kebabCase name}}/domain/repository/I{{pascalCase name}}Repository';
 
 @Injectable()
@@ -10,7 +10,7 @@ export class {{pascalCase name}}UpdateUsecase {
     private readonly repository: I{{pascalCase name}}Repository,
   ) {}
 
-  async execute(data: {{pascalCase name}}Entity): Promise<{{pascalCase name}}Entity> {
+  async execute(data: Entity): Promise<Entity> {
     return this.repository.update(data);
   }
 }

@@ -198,6 +198,22 @@ module.exports = function (plop) {
         templateFile: 'plop-templates/module.hbs'
       });
 
+      if (data.usecases.includes('create')) {
+        actions.push({
+          type: 'modify',
+          path: `${featurePath}/{{kebabCase name}}.service.ts`,
+          pattern: /\/\/\s*PLOP_CREATE_SERVICE_METHOD/g,
+          templateFile: 'plop-templates/parts/service.create.hbs'
+        });
+
+        actions.push({
+          type: 'modify',
+          path: `${featurePath}/presentation/{{kebabCase name}}.controller.ts`,
+          pattern: /\/\/\s*PLOP_CREATE_CONTROLLER_METHOD/g,
+          templateFile: 'plop-templates/parts/controller.create.hbs'
+        });
+      }
+
       // Domain layer
       actions.push({
         type: 'add',
@@ -236,21 +252,24 @@ module.exports = function (plop) {
         actions.push({
           type: 'add',
           path: `${featurePath}/domain/usecase/{{pascalCase name}}CreateUsecase.ts`,
-          templateFile: 'plop-templates/usecase-create.hbs'
+          templateFile: 'plop-templates/usecase-create.hbs',
+          skipIfExists: true
         });
       }
       if (data.usecases.includes('update')) {
         actions.push({
           type: 'add',
           path: `${featurePath}/domain/usecase/{{pascalCase name}}UpdateUsecase.ts`,
-          templateFile: 'plop-templates/usecase-update.hbs'
+          templateFile: 'plop-templates/usecase-update.hbs',
+          skipIfExists: true
         });
       }
       if (data.usecases.includes('delete')) {
         actions.push({
           type: 'add',
           path: `${featurePath}/domain/usecase/{{pascalCase name}}DeleteUsecase.ts`,
-          templateFile: 'plop-templates/usecase-delete.hbs'
+          templateFile: 'plop-templates/usecase-delete.hbs',
+          skipIfExists: true
         });
       }
 
