@@ -71,6 +71,7 @@ export class AuthService {
         username: user.username,
         email: user.email,
         role: user.role,
+        company_id: company_id,
         iat: Math.floor(Date.now() / 1000)
       };
       const accessToken = this.jwtService.sign(payload);
@@ -130,9 +131,18 @@ export class AuthService {
         secret: refreshSecret,
         expiresIn: refreshExpires,
       });
+
+      const userResponse = {
+        user_id: newPayload.sub,
+        username: newPayload.username,
+        company_id: newPayload.company_id,
+        role: newPayload.role,
+        email: newPayload.email,
+      };
       return {
         access_token: newAccessToken,
-        refresh_token: newRefreshToken
+        refresh_token: newRefreshToken,
+        userResponse
       };
     } catch (err) {
       throw new UnauthorizedException('Refresh token invalid or expired');
