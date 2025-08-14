@@ -125,8 +125,9 @@ BEGIN
     v_trial_end_dt := CURRENT_TIMESTAMP + (p_trial_days || ' days')::interval;
     
     -- Insert role
+    INSERT INTO core.tb_m_role(role_id,company_id,role_nm,role_desc,created_dt,created_by)
+    VALUES('admin',v_company_id,'Admin','Admin Role',CURRENT_TIMESTAMP,'registration');
     
-
     -- Insert company
     INSERT INTO company.tb_m_company (
         company_id, company_nm, company_email, company_phone, domain_url,
