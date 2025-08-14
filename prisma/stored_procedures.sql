@@ -69,7 +69,7 @@ BEGIN
     WHERE (u.email = p_identifier OR u.username = p_identifier)
        AND u.is_deleted = false;
 END;
-$function$
+$$
 ;
 
 -- Function to register a new company with admin user
@@ -124,6 +124,9 @@ BEGIN
     v_trial_start_dt := CURRENT_TIMESTAMP;
     v_trial_end_dt := CURRENT_TIMESTAMP + (p_trial_days || ' days')::interval;
     
+    -- Insert role
+    
+
     -- Insert company
     INSERT INTO company.tb_m_company (
         company_id, company_nm, company_email, company_phone, domain_url,

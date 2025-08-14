@@ -237,31 +237,36 @@ model FunctionFeature {
   @@map("tb_m_function_feature")
   @@schema("core")
 }
+// ... existing code ...
 
 model Role {
-  roleId    String     @id @default(uuid()) @map("role_id")
-  companyId String?    @map("company_id")
-  roleNm    String     @map("role_nm")
-  isActive  Boolean    @default(true) @map("is_active")
-  createdDt DateTime   @default(now()) @map("created_dt")
-  createdBy String     @map("created_by")
-  changedDt DateTime?  @map("changed_dt")
-  changedBy String?    @map("changed_by")
-  RoleAuth  RoleAuth[]
+  roleId    String   @map("role_id")
+  companyId String   @map("company_id")
+  roleNm    String   @map("role_nm")
+  roleDesc  String?  @map("role_desc")
+  createdDt DateTime @default(now()) @map("created_dt")
+  createdBy String   @map("created_by")
 
+  RoleAuth  RoleAuth[] // Add this line for the inverse relation
+
+  @@id([roleId, companyId])
   @@map("tb_m_role")
   @@schema("core")
 }
 
 model RoleAuth {
-  roleId            String   @id @map("role_id")
+  roleId            String   @map("role_id")
+  companyId         String   @map("company_id") // Tambahkan field companyId
   functionFeatureId String   @map("function_feature_id")
   createdDt         DateTime @default(now()) @map("created_dt")
   createdBy         String   @map("created_by")
 
-  role            Role            @relation(fields: [roleId], references: [roleId])
+  // Perbarui relasi untuk mereferensikan kedua field PK komposit
+  role            Role            @relation(fields: [roleId, companyId], references: [roleId, companyId])
   functionFeature FunctionFeature @relation(fields: [functionFeatureId], references: [functionFeatureId])
 
+  // Perbarui primary key komposit untuk RoleAuth
+  @@id([roleId, companyId, functionFeatureId])
   @@map("tb_m_role_auth")
   @@schema("core")
 }
