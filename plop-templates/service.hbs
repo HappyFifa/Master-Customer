@@ -1,62 +1,60 @@
 // src/features/{{kebabCase name}}/{{kebabCase name}}.service.ts
 
 import { Injectable, Inject } from '@nestjs/common';
-{{#if (includes usecases "paging")}}
+
 import { {{pascalCase name}}PagingUsecase } from './domain/usecase/{{pascalCase name}}PagingUsecase';
-{{/if}}
-{{#if (includes usecases "create")}}
+
 import { {{pascalCase name}}CreateUsecase } from './domain/usecase/{{pascalCase name}}CreateUsecase';
-{{/if}}
-{{#if (includes usecases "update")}}
+
 import { {{pascalCase name}}UpdateUsecase } from './domain/usecase/{{pascalCase name}}UpdateUsecase';
-{{/if}}
-{{#if (includes usecases "delete")}}
+
 import { {{pascalCase name}}DeleteUsecase } from './domain/usecase/{{pascalCase name}}DeleteUsecase';
-{{/if}}
+
 import { Get{{pascalCase name}}ByIdUsecase } from './domain/usecase/Get{{pascalCase name}}ByIdUsecase';
 import { {{pascalCase name}}RequestDto } from './presentation/dto/{{pascalCase name}}RequestDto';
-{{#if (includes usecases "paging")}}
+
 import { PagingDataResponse, PagingRequestDto } from 'src/core/domain/DataTransferObject';
-{{/if}}
+
 import { {{pascalCase name}}Entity } from './domain/entity/{{pascalCase name}}Entity';
 
 @Injectable()
 export class {{pascalCase name}}Service {
   constructor(
-    {{#if (includes usecases "paging")}}
+
     @Inject({{pascalCase name}}PagingUsecase)
     private readonly pagingUsecase: {{pascalCase name}}PagingUsecase,
-    {{/if}}
-    {{#if (includes usecases "create")}}
+
     @Inject({{pascalCase name}}CreateUsecase)
     private readonly createUsecase: {{pascalCase name}}CreateUsecase,
-    {{/if}}
-    {{#if (includes usecases "update")}}
+
     @Inject({{pascalCase name}}UpdateUsecase)
     private readonly updateUsecase: {{pascalCase name}}UpdateUsecase,
-    {{/if}}
-    {{#if (includes usecases "delete")}}
     @Inject({{pascalCase name}}DeleteUsecase)
     private readonly deleteUsecase: {{pascalCase name}}DeleteUsecase,
-    {{/if}}
     @Inject(Get{{pascalCase name}}ByIdUsecase)
     private readonly getByIdUsecase: Get{{pascalCase name}}ByIdUsecase,
   ) {}
 
-{{#if (includes usecases "paging")}}
-  async paging(filters: PagingRequestDto): Promise<PagingDataResponse<{{pascalCase name}}Entity>> {
+ async paging(filters: PagingRequestDto): Promise<PagingDataResponse<{{pascalCase name}}Entity>> {
     return this.pagingUsecase.execute(filters)
   }
-{{/if}}
 
   async findBy{{pascalCase uniqueKey}}({{uniqueKey}}: string) {
     return this.getByIdUsecase.execute({{uniqueKey}});
   }
 
 // PLOP_CREATE_SERVICE_METHOD
+async create(dto: {{pascalCase name}}RequestDto): Promise<{{pascalCase name}}Entity>  {
+    const entity = new {{pascalCase name}}Entity(
+      {{#each (parseEntityFields entityFieldsWithType)}}
+      dto.{{this.name}},
+      {{/each}}
+    );
+    return this.createUsecase.execute(entity);
 
-{{#if (includes usecases "update")}}
-  async update(id: string, dto: {{pascalCase name}}RequestDto): Promise<{{pascalCase name}}Entity>  {
+  }
+
+async update(id: string, dto: {{pascalCase name}}RequestDto): Promise<{{pascalCase name}}Entity>  {
     const existingEntity = await this.getByIdUsecase.execute(id);
     if (!existingEntity) {
       throw new Error('Entity not found'); // Or throw a more specific NotFoundException
@@ -70,11 +68,8 @@ export class {{pascalCase name}}Service {
     return this.updateUsecase.execute(entity);
 
   }
-{{/if}}
 
-{{#if (includes usecases "delete")}}
-  async delete({{uniqueKey}}: string) {
+async delete({{uniqueKey}}: string) {
     return this.deleteUsecase.execute({{uniqueKey}});
   }
-{{/if}}
 }
