@@ -20,7 +20,7 @@ export class PrismaWhereUtil {
    * ]);
    * ```
    */
-  static buildWhere(filters: SearchDto): any {
+  static buildWhere(filters: SearchDto | SearchDto[] | string): any {
     let myFilters: SearchDto[] = [];
     // Normalisasi filter menjadi array SearchDto
     if (typeof filters === 'string') {

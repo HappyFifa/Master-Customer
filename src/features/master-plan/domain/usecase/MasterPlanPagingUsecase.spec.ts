@@ -8,15 +8,18 @@ describe('MasterPlanPagingUsecase', () => {
   });
   it('should return paginated data (positive case)', async () => {
     repository.findAll.mockResolvedValue({ data: [], total: 0 });
-    expect(await usecase.execute(1, 10)).toEqual({ data: [], total: 0 });
+    const filters = { page: 1, limit: 10 };
+    expect(await usecase.execute(filters)).toEqual({ data: [], total: 0 });
   });
   it('should pass all params to repository (parameter combination)', async () => {
     repository.findAll.mockResolvedValue({});
-    await usecase.execute(2, 5, 'search', 'planCd', 'desc', ['planCd'], { planCd: 'A' });
-    expect(repository.findAll).toHaveBeenCalledWith(2, 5, 'search', 'planCd', 'desc', ['planCd'], { planCd: 'A' });
+    const filters = { page: 2, limit: 5, search: [{ field: 'description', type: 'string', operator: 'contains', value: 'search' }], sort: [{ field: 'planCd', direction: 'desc' as 'desc' }] };
+    await usecase.execute(filters);
+    expect(repository.findAll).toHaveBeenCalledWith(filters);
   });
   it('should throw error if repository fails (negative case)', async () => {
     repository.findAll.mockRejectedValue(new Error('DB error'));
-    await expect(usecase.execute(1, 10)).rejects.toThrow('DB error');
+    const filters = { page: 1, limit: 10 };
+    await expect(usecase.execute(filters)).rejects.toThrow('DB error');
   });
 });

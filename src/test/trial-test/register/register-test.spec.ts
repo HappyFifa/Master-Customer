@@ -2,7 +2,7 @@ import { generateRegisterData } from './generate-register-data';
 import * as request from 'supertest';
 import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
-import { AppModule } from '../../app.module';
+import { AppModule } from '../../../app.module';
 
 describe('Auth Register', () => {
   let app: INestApplication;

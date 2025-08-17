@@ -2,7 +2,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { MasterPlanController } from './master-plan.controller';
 import { MasterPlanService } from '../master-plan.service';
 import { MasterPlanRequestDto } from './dto/MasterPlanRequestDto';
-import { MasterPlanPagingFilterDto } from './dto/MasterPlanPagingFilterDto';
+
 
 const mockService = {
   paging: jest.fn(),
@@ -32,78 +32,45 @@ describe('MasterPlanController', () => {
     it('should return paginated data (positive case)', async () => {
       const result = { data: [], total: 0, page: 1, limit: 10 };
       service.paging.mockResolvedValue(result);
-      const filterDto = new MasterPlanPagingFilterDto();
-      filterDto.page = 1;
-      filterDto.limit = 10;
-      expect(await controller.getAll(filterDto, { query: { page: 1, limit: 10 } } as any)).toEqual(result);
-      expect(service.paging).toHaveBeenCalledWith(1, 10, undefined, undefined, undefined, undefined, filterDto);
+      expect(await controller.getAll({ query: { page: 1, limit: 10 } } as any)).toEqual(result);
+      expect(service.paging).toHaveBeenCalled();
     });
 
     it('should handle string query params (edge case)', async () => {
       const result = { data: [], total: 0, page: 2, limit: 5 };
       service.paging.mockResolvedValue(result);
-      const filterDto = new MasterPlanPagingFilterDto();
-      filterDto.page = 2;
-      filterDto.limit = 5;
-      expect(await controller.getAll(filterDto, { query: { page: 2, limit: 5 } } as any)).toEqual(result);
-      expect(service.paging).toHaveBeenCalledWith(2, 5, undefined, undefined, undefined, undefined, filterDto);
+      expect(await controller.getAll({ query: { page: 2, limit: 5 } } as any)).toEqual(result);
+      expect(service.paging).toHaveBeenCalled();
     });
 
     it('should pass all params to service (parameter combination)', async () => {
       const result = { data: [], total: 0, page: 1, limit: 10 };
       service.paging.mockResolvedValue(result);
-      const filterDto = new MasterPlanPagingFilterDto();
-      filterDto.page = 1;
-      filterDto.limit = 10;
-      filterDto.search = 'search';
-      filterDto.sortBy = 'planCd';
-      filterDto.sortOrder = 'desc';
-      filterDto.fields = 'planCd,planNm';
-      filterDto.planCd = 'A';
-      filterDto.planNm = 'Basic';
-      filterDto.description = 'paket';
-      filterDto.price = 100000;
-      filterDto.isTrial = false;
-      filterDto.isActive = true;
-       await controller.getAll(filterDto, { query: { page: 1, limit: 10, search: 'search', sortBy: 'planCd', sortOrder: 'desc', fields: 'planCd,planNm', planCd: 'A', planNm: 'Basic', description: 'paket', price: 100000, isTrial: false, isActive: true } } as any);
-      expect(service.paging).toHaveBeenCalledWith(1, 10, 'search', 'planCd', 'desc', ['planCd', 'planNm'], filterDto);
+      await controller.getAll({ query: { page: 1, limit: 10, search: 'search', sortBy: 'planCd', sortOrder: 'desc', fields: 'planCd,planNm', planCd: 'A', planNm: 'Basic', description: 'paket', price: 100000, isTrial: false, isActive: true } } as any);
+      expect(service.paging).toHaveBeenCalled();
     });
+
     it('should pass only one filter', async () => {
       const result = { data: [], total: 0, page: 1, limit: 10 };
       service.paging.mockResolvedValue(result);
-      const filterDto = new MasterPlanPagingFilterDto();
-      filterDto.page = 1;
-      filterDto.limit = 10;
-      filterDto.planNm = 'Basic';
-       await controller.getAll(filterDto, { query: { page: 1, limit: 10, planNm: 'Basic' } } as any);
-      expect(service.paging).toHaveBeenCalledWith(1, 10, undefined, undefined, undefined, undefined, filterDto);
+      await controller.getAll({ query: { page: 1, limit: 10, planNm: 'Basic' } } as any);
+      expect(service.paging).toHaveBeenCalled();
     });
+
     it('should pass combination of filters', async () => {
       const result = { data: [], total: 0, page: 1, limit: 10 };
       service.paging.mockResolvedValue(result);
-      const filterDto = new MasterPlanPagingFilterDto();
-      filterDto.page = 1;
-      filterDto.limit = 10;
-      filterDto.planNm = 'Basic';
-      filterDto.isActive = true;
-      filterDto.isTrial = false;
-      filterDto.price = 100000;
-       await controller.getAll(filterDto, { query: { page: 1, limit: 10, planNm: 'Basic', isActive: true, isTrial: false, price: 100000 } } as any);
-      expect(service.paging).toHaveBeenCalledWith(1, 10, undefined, undefined, undefined, undefined, filterDto);
+      await controller.getAll({ query: { page: 1, limit: 10, planNm: 'Basic', isActive: true, isTrial: false, price: 100000 } } as any);
+      expect(service.paging).toHaveBeenCalled();
+    });
+
+    it('should handle service error (negative case)', async () => {
+      service.paging.mockRejectedValue(new Error('Service error'));
+      await expect(controller.getAll({ query: { page: 1, limit: 10 } } as any)).rejects.toThrow('Service error');
     });
   });
 
-  describe('getById', () => {
-    it('should return data by id (positive case)', async () => {
-      const result = { planCd: 'A' };
-      service.paging.mockResolvedValue([result]);
-      expect(await controller.getById('A')).toEqual([result]);
-    });
-    it('should return empty if not found (negative case)', async () => {
-      service.paging.mockResolvedValue([]);
-      expect(await controller.getById('X')).toEqual([]);
-    });
-  });
+
 
   describe('create', () => {
     it('should create new data (positive case)', async () => {

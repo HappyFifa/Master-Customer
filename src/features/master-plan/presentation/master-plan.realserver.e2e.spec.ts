@@ -42,7 +42,7 @@ describe('MasterPlanController (realserver e2e)', () => {
 
   it('GET /master-plan with all params (positive case)', async () => {
     const res = await request(app.getHttpServer())
-      .get('/master-plan?limit=2&page=1&search=trial&sortBy=planCd&sortOrder=asc&fields=planCd,planNm')
+      .get('/master-plan?limit=2&page=1&search=[{"field":"description","type":"string","operator":"contains","value":"trial"}]&sortBy=planCd&sortOrder=asc&fields=planCd,planNm')
       .set('Authorization', 'Bearer test-token')
       .expect(200);
     expect(res.body).toHaveProperty('data');

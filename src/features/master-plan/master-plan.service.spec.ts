@@ -24,17 +24,20 @@ describe('MasterPlanService', () => {
     it('should return paginated data (positive case)', async () => {
       const result = { data: [], total: 0, page: 1, limit: 10 };
       pagingUsecase.execute.mockResolvedValue(result);
-      expect(await service.paging(1, 10)).toEqual(result);
+      const filters = { page: 1, limit: 10 };
+      expect(await service.paging(filters)).toEqual(result);
     });
     it('should pass all params to usecase (parameter combination)', async () => {
       const result = { data: [], total: 0 };
       pagingUsecase.execute.mockResolvedValue(result);
-      await service.paging(2, 5, 'search', 'planCd', 'desc', ['planCd'], { planCd: 'A' });
-      expect(pagingUsecase.execute).toHaveBeenCalledWith(2, 5, 'search', 'planCd', 'desc', ['planCd'], { planCd: 'A' });
+      const filters = { page: 2, limit: 5, search: [{ field: 'description', type: 'string', operator: 'contains', value: 'search' }], sort: [{ field: 'planCd', direction: 'desc' as 'desc' }] };
+      await service.paging(filters);
+      expect(pagingUsecase.execute).toHaveBeenCalledWith(filters);
     });
     it('should handle edge case: limit 0', async () => {
       pagingUsecase.execute.mockResolvedValue({ data: [], total: 0, page: 1, limit: 0 });
-      expect(await service.paging(1, 0)).toEqual({ data: [], total: 0, page: 1, limit: 0 });
+      const filters = { page: 1, limit: 0 };
+      expect(await service.paging(filters)).toEqual({ data: [], total: 0, page: 1, limit: 0 });
     });
   });
 

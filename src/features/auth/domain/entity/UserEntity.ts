@@ -4,7 +4,7 @@
 // The class can be used to create user objects that can be stored in a database or used
 // in application logic.
 
-import { ApiResponse } from "@nestjs/swagger";
+import { ApiProperty, ApiResponse } from "@nestjs/swagger";
 import { IsEnum, IsString, IsNotEmpty } from "class-validator";
 
 export class CompanyEntity {
@@ -51,10 +51,18 @@ export class CreateUserDto {
 }
 
 export class LoginDto {
+  @ApiProperty({
+    description: 'Admin email address',
+    example: 'admin@techcorp.com',
+  })
   @IsString()
   @IsNotEmpty()
   username: string;
 
+  @ApiProperty({
+    description: 'Admin password',
+    example: 'satu2tiga',
+  })
   @IsString()
   @IsNotEmpty()
   password: string;

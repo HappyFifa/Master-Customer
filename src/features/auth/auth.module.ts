@@ -3,11 +3,15 @@
 import { Module } from '@nestjs/common';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
+import { FunctionTreeService } from './function-tree.service';
 import { LoginUseCase } from './domain/usecase/AuthLoginUsecase';
 import { RegisterUseCase } from './domain/usecase/AuthRegisterUsecase';
+import { GetFunctionTreeUsecase } from './domain/usecase/GetFunctionTreeUsecase';
 import { JwtModule, JwtService } from '@nestjs/jwt';
 import { UserRepository } from './domain/repository/UserRepository';
+import { FunctionTreeRepository } from './domain/repository/FunctionTreeRepository';
 import { UserDatasource } from './data/datasource/UserDatasource';
+import { FunctionTreeDatasource } from './data/datasource/FunctionTreeDatasource';
 import { PrismaService } from '../../core/services/prisma.service';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { JwtStrategy } from '../../core/strategy/jwt.strategy';
@@ -41,13 +45,20 @@ import { PassportModule } from '@nestjs/passport';
   providers: [
     PrismaService,
     UserDatasource,
+    FunctionTreeDatasource,
     {
       provide: 'IUserRepository',
       useClass: UserRepository,
     },
+    {
+      provide: 'IFunctionTreeRepository',
+      useClass: FunctionTreeRepository,
+    },
     RegisterUseCase,
     LoginUseCase,
+    GetFunctionTreeUsecase,
     AuthService,
+    FunctionTreeService,
     JwtStrategy,
   ],
   exports: [JwtStrategy, PassportModule],

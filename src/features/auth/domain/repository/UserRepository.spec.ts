@@ -30,7 +30,7 @@ describe('UserRepository', () => {
         jest.clearAllMocks();
     });
 
-    describe('findByUsername', () => {
+    describe('findByEmail', () => {
         const validEmail = 'test@example.com';
         const mockUser = new UserEntity(
             'user123',
@@ -40,7 +40,7 @@ describe('UserRepository', () => {
             validEmail,
         );
 
-        describe('Positive Test Cases', () => {
+        describe('Kasus Test Positif', () => {
             it('harus berhasil menemukan user berdasarkan username', async () => {
                 // Arrange
                 datasource.findByUsername.mockResolvedValue(mockUser);
@@ -78,7 +78,7 @@ describe('UserRepository', () => {
             });
         });
 
-        describe('Negative Test Cases', () => {
+        describe('Kasus Test Negatif', () => {
             it('harus propagate error dari datasource', async () => {
                 // Arrange
                 const datasourceError = new Error('Database connection failed');
@@ -103,7 +103,7 @@ describe('UserRepository', () => {
             });
         });
 
-        describe('Edge Test Cases', () => {
+        describe('Kasus Test Edge', () => {
             it('harus handle username kosong', async () => {
                 // Arrange
                 datasource.findByUsername.mockResolvedValue(null);
@@ -170,7 +170,7 @@ describe('UserRepository', () => {
             30,
         );
 
-        describe('Positive Test Cases', () => {
+        describe('Kasus Test Positif', () => {
             it('harus berhasil menemukan company berdasarkan email', async () => {
                 // Arrange
                 datasource.findByCompanyEmail.mockResolvedValue(mockCompany);
@@ -208,7 +208,7 @@ describe('UserRepository', () => {
             });
         });
 
-        describe('Negative Test Cases', () => {
+        describe('Kasus Test Negatif', () => {
             it('harus propagate error dari datasource', async () => {
                 // Arrange
                 const datasourceError = new Error('Database connection failed');
@@ -233,7 +233,7 @@ describe('UserRepository', () => {
             });
         });
 
-        describe('Edge Test Cases', () => {
+        describe('Kasus Test Edge', () => {
             it('harus handle company email kosong', async () => {
                 // Arrange
                 datasource.findByCompanyEmail.mockResolvedValue(null);

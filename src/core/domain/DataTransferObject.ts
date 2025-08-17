@@ -84,26 +84,30 @@ export class PagingRequestDto {
 
   @ApiPropertyOptional({
     description: 'Search keyword',
-    type: SearchDto, // ubah dari [SearchDto] menjadi SearchDto
+    type: [SearchDto],
     example: `[
 {"field":"planCd","type":"string","operator":"contains","value":"3"},
 {"field":"planNm","type":"string","operator":"contains","value":"P"},
 {"field":"createdDt","type":"date","operator":"between","value":["2025-08-06T17:00:00.000Z","2025-08-10T17:00:00.000Z"]}
-]`// ubah dari array ke object
+]`
   })
   @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
   @Type(() => SearchDto)
-  search?: SearchDto;
+  search?: SearchDto[];
 
   @ApiPropertyOptional({
     description: 'Sort by field',
-    type: SortDto, // ubah dari [SortDto] menjadi SortDto
+    type: [SortDto],
     example: `[
 {"field":"planCd","direction":"asc"},
 {"field":"createdDt","direction":"des"}
-]`// ubah dari array ke object
+]`
   })
   @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
   @Type(() => SortDto)
-  sort?: SortDto;
+  sort?: SortDto[];
 }
