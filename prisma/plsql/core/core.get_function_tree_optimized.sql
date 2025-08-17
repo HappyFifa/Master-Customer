@@ -9,6 +9,7 @@ WITH RECURSIVE function_tree AS (
     f.function_parent_id,
     f.function_nm,
     f.function_slug,
+    f.function_order,
     1 as level
   FROM core.tb_m_function f
   LEFT JOIN core.tb_m_function p ON f.function_parent_id = p.function_id
@@ -24,6 +25,7 @@ WITH RECURSIVE function_tree AS (
     f.function_parent_id,
     f.function_nm,
     f.function_slug,
+    f.function_order,
     ft.level + 1
   FROM core.tb_m_function f
   JOIN function_tree ft ON ft.function_id = f.function_parent_id
@@ -37,9 +39,10 @@ children_agg AS (
       jsonb_build_object(
         'function_id', function_id,
         'function_nm', function_nm,
+        'function_order', function_order,
         'function_slug', function_slug
       )
-      ORDER BY function_nm -- Urutkan anak-anak berdasarkan nama fungsi
+      ORDER BY function_order -- Urutkan anak-anak berdasarkan function_order
     ) AS children
   FROM function_tree
   WHERE function_parent_id IS NOT NULL
@@ -49,10 +52,11 @@ SELECT jsonb_agg(
   jsonb_build_object(
     'function_id', ft.function_id,
     'function_nm', ft.function_nm,
+    'function_order', ft.function_order,
     'function_slug', ft.function_slug,
     'children', COALESCE(ca.children, '[]'::jsonb)
   )
-  ORDER BY ft.function_nm -- Urutkan root berdasarkan nama fungsi
+  ORDER BY ft.function_order -- Urutkan root berdasarkan function_order
 )
 FROM function_tree ft
 LEFT JOIN children_agg ca ON ft.function_id = ca.function_parent_id
