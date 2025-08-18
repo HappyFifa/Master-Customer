@@ -8,7 +8,7 @@ export class FunctionTreeDatasource {
 
   async getFunctionTreeOptimized(): Promise<MenuEntity[]> {
     try {
-      const result = await this.prisma.$queryRaw`SELECT * FROM core.get_function_tree_optimized()` as any[];
+      const result = await this.prisma.$queryRaw`SELECT * FROM core.rbac_menu()` as any[];
       
       // Extract the actual menu data from the stored procedure result
       // The stored procedure returns data wrapped in 'get_function_tree_optimized' column

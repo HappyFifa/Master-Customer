@@ -212,8 +212,12 @@ model Function {
   changedDt        DateTime @default(now()) @map("changed_dt")
   changedBy        String   @map("changed_by")
 
-  functionFeatures FunctionFeature[] // 1:N ke FunctionFeature
+  functionFeatures FunctionFeature[]
 
+  // Index untuk filtering active functions
+  @@index([functionActive], name: "idx_function_active")
+  @@index([functionParentId], name: "idx_function_parent")
+  
   @@map("tb_m_function")
   @@schema("core")
 }
@@ -231,9 +235,14 @@ model FunctionFeature {
   createdBy            String     @map("created_by")
   changedDt            DateTime   @default(now()) @map("changed_dt")
   changedBy            String     @map("changed_by")
+  
   function             Function   @relation(fields: [functionId], references: [functionId])
   RoleAuth             RoleAuth[]
 
+  // Index untuk JOIN optimization
+  @@index([functionId], name: "idx_function_feature_function")
+  @@index([functionFeatureId, functionId], name: "idx_function_feature_lookup")
+  
   @@map("tb_m_function_feature")
   @@schema("core")
 }
@@ -261,12 +270,15 @@ model RoleAuth {
   createdDt         DateTime @default(now()) @map("created_dt")
   createdBy         String   @map("created_by")
 
-  // Perbarui relasi untuk mereferensikan kedua field PK komposit
   role            Role            @relation(fields: [roleId, companyId], references: [roleId, companyId])
   functionFeature FunctionFeature @relation(fields: [functionFeatureId], references: [functionFeatureId])
 
-  // Perbarui primary key komposit untuk RoleAuth
   @@id([roleId, companyId, functionFeatureId])
+  
+  // Composite index untuk query RBAC yang optimal
+  @@index([roleId, companyId, functionFeatureId], name: "idx_rbac_composite")
+  @@index([companyId, roleId], name: "idx_company_role")
+  
   @@map("tb_m_role_auth")
   @@schema("core")
 }
