@@ -57,7 +57,7 @@ describe('FunctionTreeDatasource', () => {
         const result = await datasource.getFunctionTreeOptimized();
         expect(result).toEqual(mockResult);
         expect(prismaService.$queryRaw).toHaveBeenCalledWith(
-          [`SELECT * FROM core.get_function_tree_optimized()`]
+          [`SELECT * FROM core.rbac_menu()`]
         );
       });
     });
@@ -71,7 +71,7 @@ describe('FunctionTreeDatasource', () => {
           'Database connection failed'
         );
         expect(prismaService.$queryRaw).toHaveBeenCalledWith(
-          [`SELECT * FROM core.get_function_tree_optimized()`]
+          [`SELECT * FROM core.rbac_menu()`]
         );
       });
     });
@@ -84,7 +84,7 @@ describe('FunctionTreeDatasource', () => {
         const result = await datasource.getFunctionTreeOptimized();
         expect(result).toEqual([]);
         expect(prismaService.$queryRaw).toHaveBeenCalledWith(
-          [`SELECT * FROM core.get_function_tree_optimized()`]
+          [`SELECT * FROM core.rbac_menu()`]
         );
       });
      });
@@ -213,7 +213,7 @@ describe('FunctionTreeDatasource', () => {
 
       await expect(datasource.getFunctionTreeOptimized()).rejects.toThrow('Connection timeout');
       expect(prismaService.$queryRaw).toHaveBeenCalledWith(
-        [`SELECT * FROM core.get_function_tree_optimized()`]
+        [`SELECT * FROM core.rbac_menu()`]
       );
     });
 
@@ -225,7 +225,7 @@ describe('FunctionTreeDatasource', () => {
 
       await expect(datasource.getFunctionTreeOptimized()).rejects.toThrow('Syntax error in SQL statement');
       expect(prismaService.$queryRaw).toHaveBeenCalledWith(
-        [`SELECT * FROM core.get_function_tree_optimized()`]
+        [`SELECT * FROM core.rbac_menu()`]
       );
     });
 
@@ -237,7 +237,7 @@ describe('FunctionTreeDatasource', () => {
 
       await expect(datasource.getFunctionTreeOptimized()).rejects.toThrow('Permission denied');
       expect(prismaService.$queryRaw).toHaveBeenCalledWith(
-        [`SELECT * FROM core.get_function_tree_optimized()`]
+        [`SELECT * FROM core.rbac_menu()`]
       );
     });
 
@@ -309,7 +309,7 @@ describe('FunctionTreeDatasource', () => {
       const result = await datasource.getFunctionTreeOptimized();
       expect(result).toBeUndefined();
       expect(prismaService.$queryRaw).toHaveBeenCalledWith(
-        [`SELECT * FROM core.get_function_tree_optimized()`]
+        [`SELECT * FROM core.rbac_menu()`]
       );
     });
 
