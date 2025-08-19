@@ -1,20 +1,12 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
-
 generator client {
   provider = "prisma-client-js"
-  // output   = "../generated/prisma"
-  // previewFeatures = ["multiSchema"]
 }
 
 datasource db {
   provider          = "postgresql"
   url               = env("DATABASE_URL")
   shadowDatabaseUrl = env("SHADOW_DATABASE_URL")
-  schemas           = ["public", "company", "core"]
+  schemas           = ["company", "core", "public"]
 }
 
 enum RoleCd {
@@ -213,39 +205,38 @@ model Function {
   changedBy        String   @map("changed_by")
 
   functionFeatures FunctionFeature[]
+  roleAuths        RoleAuth[]        @relation(name: "RoleAuthFunction") // Tambahkan ini
 
   // Index untuk filtering active functions
   @@index([functionActive], name: "idx_function_active")
   @@index([functionParentId], name: "idx_function_parent")
-  
   @@map("tb_m_function")
   @@schema("core")
 }
 
 model FunctionFeature {
-  functionFeatureId    String     @id @default(uuid()) @map("function_feature_id")
-  functionId           String     @map("function_id")
-  featureNm            String     @map("feature_nm")
-  featuerElementId     String     @map("feature_element_id")
-  featureElementNm     String     @map("feature_element_nm")
-  featureElementType   String     @map("feature_element_type")
-  featureElementIcon   String     @map("feature_element_icon")
-  featureElementAction String     @map("feature_element_action")
-  createdDt            DateTime   @default(now()) @map("created_dt")
-  createdBy            String     @map("created_by")
-  changedDt            DateTime   @default(now()) @map("changed_dt")
-  changedBy            String     @map("changed_by")
-  
-  function             Function   @relation(fields: [functionId], references: [functionId])
-  RoleAuth             RoleAuth[]
+  functionFeatureId    String   @id @default(uuid()) @map("function_feature_id")
+  functionId           String   @map("function_id")
+  featureNm            String   @map("feature_nm")
+  featuerElementId     String   @map("feature_element_id")
+  featureElementNm     String   @map("feature_element_nm")
+  featureElementType   String   @map("feature_element_type")
+  featureElementIcon   String   @map("feature_element_icon")
+  featureElementAction String   @map("feature_element_action")
+  createdDt            DateTime @default(now()) @map("created_dt")
+  createdBy            String   @map("created_by")
+  changedDt            DateTime @default(now()) @map("changed_dt")
+  changedBy            String   @map("changed_by")
+
+  function Function @relation(fields: [functionId], references: [functionId])
 
   // Index untuk JOIN optimization
   @@index([functionId], name: "idx_function_feature_function")
   @@index([functionFeatureId, functionId], name: "idx_function_feature_lookup")
-  
   @@map("tb_m_function_feature")
   @@schema("core")
 }
+
 // ... existing code ...
 
 model Role {
@@ -256,7 +247,7 @@ model Role {
   createdDt DateTime @default(now()) @map("created_dt")
   createdBy String   @map("created_by")
 
-  RoleAuth  RoleAuth[] // Add this line for the inverse relation
+  RoleAuth RoleAuth[] // Add this line for the inverse relation
 
   @@id([roleId, companyId])
   @@map("tb_m_role")
@@ -264,23 +255,20 @@ model Role {
 }
 
 model RoleAuth {
-  roleId            String   @map("role_id")
-  companyId         String   @map("company_id") // Tambahkan field companyId
-  functionFeatureId String   @map("function_feature_id")
-  createdDt         DateTime @default(now()) @map("created_dt")
-  createdBy         String   @map("created_by")
+  roleId     String   @map("role_id")
+  companyId  String   @map("company_id") // Tambahkan field companyId
+  functionId String   @map("function_id")
+  features Json? @map("features")
+  createdDt  DateTime @default(now()) @map("created_dt")
+  createdBy  String   @map("created_by")
 
-  role            Role            @relation(fields: [roleId, companyId], references: [roleId, companyId])
-  functionFeature FunctionFeature @relation(fields: [functionFeatureId], references: [functionFeatureId])
+  role     Role     @relation(fields: [roleId, companyId], references: [roleId, companyId])
+  function Function @relation(fields: [functionId], references: [functionId], name: "RoleAuthFunction")
 
-  @@id([roleId, companyId, functionFeatureId])
-  
+  @@id([roleId, companyId, functionId])
   // Composite index untuk query RBAC yang optimal
-  @@index([roleId, companyId, functionFeatureId], name: "idx_rbac_composite")
+  @@index([roleId, companyId, functionId], name: "idx_rbac_composite")
   @@index([companyId, roleId], name: "idx_company_role")
-  
   @@map("tb_m_role_auth")
   @@schema("core")
 }
-
-// Core schema End

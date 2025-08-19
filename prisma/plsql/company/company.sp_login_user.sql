@@ -12,7 +12,7 @@ RETURNS TABLE (
     company_id text
 ) 
 LANGUAGE plpgsql
-AS $$
+AS $function$
 BEGIN
     RETURN QUERY
     SELECT 

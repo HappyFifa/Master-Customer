@@ -1,0 +1,49 @@
+[
+    {
+        "children": [
+            {
+                "function_id": "master-plan",
+                "function_nm": "Master Plan",
+                "function_slug": "master-plan",
+                "function_order": 1
+            },
+            {
+                "function_id": "master-plan",
+                "function_nm": "Master Plan",
+                "function_slug": "master-plan",
+                "function_order": 1
+            }
+        ],
+        "function_id": "master",
+        "function_nm": "Master",
+        "function_slug": "master",
+        "function_order": 0
+    },
+    {
+        "children": [
+            {
+                "function_id": "presence",
+                "function_nm": "Presence",
+                "function_slug": "presence",
+                "function_order": 3
+            },
+            {
+                "function_id": "presence",
+                "function_nm": "Presence",
+                "function_slug": "presence",
+                "function_order": 3
+            }
+        ],
+        "function_id": "self-service",
+        "function_nm": "Self Service",
+        "function_slug": "self-service",
+        "function_order": 2
+    },
+    {
+        "children": [],
+        "function_id": "report",
+        "function_nm": "Report",
+        "function_slug": "report",
+        "function_order": 4
+    }
+]
