@@ -4,7 +4,7 @@
 
 import { Injectable, InternalServerErrorException, Logger, BadRequestException } from '@nestjs/common';
 import { PrismaService } from '@/core/services/prisma.service';
-import { RbacEntity, RbacCheckParams, RbacCheckResult } from '../../domain/entity/RbacEntity';
+import { RbacEntity, RbacCheckParams, RbacCheckResult, RbacFeatureEntity, RbacFeatureAction, RbacFeatureResult } from '../../domain/entity/RbacEntity';
 import { IRbacDatasource } from './IRbacDatasource';
 
 /**
@@ -230,6 +230,67 @@ export class RbacDatasource implements IRbacDatasource {
 
       // Throw exception dengan pesan yang user-friendly
       throw new InternalServerErrorException('Failed to check role access');
+    }
+  }
+
+  /**
+   * Mendapatkan daftar feature/action yang dapat diakses oleh role untuk function tertentu
+   * 
+   * @param params - Parameter yang berisi company_id, role_id, dan function_id
+   * @returns Promise<RbacFeatureEntity> - Entity yang berisi daftar feature yang dapat diakses
+   * 
+   * Menggunakan PostgreSQL function: core.rbac_feature(p_company_id, p_role_id, p_function_id)
+   * Function ini akan mengembalikan JSONB array berisi action dan feature_id
+   */
+  async getRoleFeatures(params: RbacCheckParams): Promise<RbacFeatureEntity> {
+    // Validasi input parameter sebelum melakukan pengecekan
+    this.validateRbacParams(params);
+
+    const { company_id, role_id, function_id } = params;
+
+    try {
+      // Log untuk debugging - mencatat proses pengecekan RBAC feature
+      this.logger.debug('Getting RBAC features', {
+        company_id,
+        role_id,
+        function_id
+      });
+
+      // Memanggil PostgreSQL function core.rbac_feature untuk mendapatkan daftar feature
+      // Function ini akan mengembalikan JSONB array berisi action dan feature_id
+      const result = await this.prisma.$queryRawUnsafe(
+        `SELECT core.rbac_feature($1, $2, $3) as features`,
+        company_id,
+        role_id,
+        function_id
+      ) as RbacFeatureResult[];
+
+      // Mengambil hasil dari query, default empty array jika tidak ada hasil
+      const features: RbacFeatureAction[] = result?.[0]?.features || [];
+
+      // Log hasil pengecekan untuk debugging
+      this.logger.debug('RBAC features result', {
+        company_id,
+        role_id,
+        function_id,
+        features_count: features.length,
+        features
+      });
+
+      // Membuat dan mengembalikan RbacFeatureEntity dengan hasil pengecekan
+      return RbacFeatureEntity.create(company_id, role_id, function_id, features);
+    } catch (error) {
+      // Log error jika terjadi kesalahan database
+      this.logger.error('Database error in getRoleFeatures', {
+        company_id,
+        role_id,
+        function_id,
+        error: error.message,
+        stack: error.stack
+      });
+
+      // Throw exception dengan pesan yang user-friendly
+      throw new InternalServerErrorException('Failed to get RBAC features');
     }
   }
 

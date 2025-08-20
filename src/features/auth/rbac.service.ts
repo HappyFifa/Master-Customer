@@ -1,12 +1,20 @@
 // File: src/features/auth/rbac.service.ts
+// Service untuk mengelola Role-Based Access Control (RBAC)
+// Menyediakan logika bisnis untuk otorisasi dan pemeriksaan izin akses
 
 import { Injectable, Logger, BadRequestException, ForbiddenException, InternalServerErrorException, Inject } from '@nestjs/common';
 import { IRbacRepository } from './domain/repository/IRbacRepository';
-import { RbacEntity, RbacCheckParams } from './domain/entity/RbacEntity';
+import { RbacEntity, RbacCheckParams, RbacFeatureEntity } from './domain/entity/RbacEntity';
 
 /**
- * Service for Role-Based Access Control (RBAC) operations
- * Provides business logic for authorization and permission checking
+ * Service untuk operasi Role-Based Access Control (RBAC)
+ * Menyediakan logika bisnis untuk otorisasi dan pemeriksaan izin akses
+ * 
+ * Service ini bertanggung jawab untuk:
+ * - Memeriksa akses role terhadap fungsi tertentu
+ * - Memverifikasi izin pengguna
+ * - Mengotorisasi akses pengguna
+ * - Mendapatkan daftar fungsi yang dapat diakses pengguna
  */
 @Injectable()
 export class RbacService {
@@ -18,9 +26,9 @@ export class RbacService {
   ) {}
 
   /**
-   * Check if a role has access to a specific function within a company
-   * @param params - RBAC check parameters
-   * @returns Promise<RbacEntity> - Authorization result
+   * Memeriksa apakah sebuah role memiliki akses ke fungsi tertentu dalam perusahaan
+   * @param params - Parameter pemeriksaan RBAC
+   * @returns Promise<RbacEntity> - Hasil otorisasi
    */
   async checkRoleAccess(params: RbacCheckParams): Promise<RbacEntity> {
     try {
@@ -36,11 +44,11 @@ export class RbacService {
   }
 
   /**
-   * Verify if user has permission for specific function
-   * @param company_id - Company identifier
-   * @param user_id - User identifier
-   * @param function_id - Function identifier
-   * @returns Promise<boolean> - True if user has access
+   * Memverifikasi apakah pengguna memiliki izin untuk fungsi tertentu
+   * @param company_id - Identifikasi perusahaan
+   * @param user_id - Identifikasi pengguna
+   * @param function_id - Identifikasi fungsi
+   * @returns Promise<boolean> - True jika pengguna memiliki akses
    */
   async verifyUserPermission(
     company_id: string,
@@ -71,11 +79,11 @@ export class RbacService {
   }
 
   /**
-   * Authorize user access to a function, throwing exception if denied
-   * @param company_id - Company identifier
-   * @param user_id - User identifier
-   * @param function_id - Function identifier
-   * @throws ForbiddenException - When user doesn't have access
+   * Mengotorisasi akses pengguna ke sebuah fungsi, melempar exception jika ditolak
+   * @param company_id - Identifikasi perusahaan
+   * @param user_id - Identifikasi pengguna
+   * @param function_id - Identifikasi fungsi
+   * @throws ForbiddenException - Ketika pengguna tidak memiliki akses
    */
   async authorizeUserAccess(
     company_id: string,
@@ -103,7 +111,7 @@ export class RbacService {
         });
         
         throw new ForbiddenException(
-          `Access denied. User does not have permission to access function: ${function_id}`
+          `Akses ditolak. Pengguna tidak memiliki izin untuk mengakses fungsi: ${function_id}`
         );
       }
 
@@ -128,11 +136,11 @@ export class RbacService {
   }
 
   /**
-   * Get all accessible functions for a user
-   * @param company_id - Company identifier
-   * @param user_id - User identifier
-   * @param function_ids - Array of function identifiers to check
-   * @returns Promise<string[]> - Array of accessible function IDs
+   * Mendapatkan semua fungsi yang dapat diakses oleh pengguna
+   * @param company_id - Identifikasi perusahaan
+   * @param user_id - Identifikasi pengguna
+   * @param function_ids - Array identifikasi fungsi yang akan diperiksa
+   * @returns Promise<string[]> - Array ID fungsi yang dapat diakses
    */
   async getUserAccessibleFunctions(
     company_id: string,
@@ -146,7 +154,7 @@ export class RbacService {
         function_count: function_ids.length
       });
 
-      // Use the repository method that was added
+      // Menggunakan method repository yang telah ditambahkan
       const accessibleFunctions = await (this.rbacRepository as any).getUserAccessibleFunctions(
         company_id,
         user_id,
@@ -173,11 +181,11 @@ export class RbacService {
   }
 
   /**
-   * Batch check multiple role-function combinations
-   * @param company_id - Company identifier
-   * @param role_id - Role identifier
-   * @param function_ids - Array of function identifiers
-   * @returns Promise<RbacEntity[]> - Array of authorization results
+   * Pemeriksaan batch untuk multiple kombinasi role-fungsi
+   * @param company_id - Identifikasi perusahaan
+   * @param role_id - Identifikasi role
+   * @param function_ids - Array identifikasi fungsi
+   * @returns Promise<RbacEntity[]> - Array hasil otorisasi
    */
   async checkMultipleFunctions(
     company_id: string,
@@ -208,10 +216,10 @@ export class RbacService {
   }
 
   /**
-   * Check if a role has any access within a company
-   * @param company_id - Company identifier
-   * @param role_id - Role identifier
-   * @returns Promise<boolean> - True if role has any access
+   * Memeriksa apakah sebuah role memiliki akses apapun dalam perusahaan
+   * @param company_id - Identifikasi perusahaan
+   * @param role_id - Identifikasi role
+   * @returns Promise<boolean> - True jika role memiliki akses
    */
   async hasAnyAccess(company_id: string, role_id: string): Promise<boolean> {
     try {
@@ -232,11 +240,11 @@ export class RbacService {
   }
 
   /**
-   * Validate role permissions during user operations
-   * This is a utility method for validating role assignments
-   * @param company_id - Company identifier
-   * @param role_id - Role identifier to validate
-   * @returns Promise<boolean> - True if role is valid and has permissions
+   * Memvalidasi izin role selama operasi pengguna
+   * Ini adalah method utilitas untuk memvalidasi penugasan role
+   * @param company_id - Identifikasi perusahaan
+   * @param role_id - Identifikasi role yang akan divalidasi
+   * @returns Promise<boolean> - True jika role valid dan memiliki izin
    */
   async validateRolePermissions(company_id: string, role_id: string): Promise<boolean> {
     try {
@@ -245,7 +253,7 @@ export class RbacService {
         role_id
       });
 
-      // Check if role has any access in the company
+      // Memeriksa apakah role memiliki akses apapun dalam perusahaan
       const hasAccess = await this.hasAnyAccess(company_id, role_id);
 
       this.logger.debug('Role validation result', {
@@ -262,8 +270,37 @@ export class RbacService {
         error: error.message
       });
       
-      // For validation purposes, return false on error rather than throwing
+      // Untuk tujuan validasi, return false saat error daripada melempar exception
       return false;
+    }
+  }
+
+  /**
+   * Mendapatkan daftar fitur/aksi yang dapat diakses oleh role untuk function tertentu
+   * @param params - Parameter pengecekan RBAC berisi company_id, role_id, dan function_id
+   * @returns Promise<RbacFeatureEntity> - Entity berisi daftar fitur/aksi yang tersedia
+   * @throws BadRequestException - Ketika parameter input tidak valid
+   * @throws InternalServerErrorException - Ketika operasi database gagal
+   */
+  async getRoleFeatures(params: RbacCheckParams): Promise<RbacFeatureEntity> {
+    try {
+      this.logger.log(`Mengambil fitur role untuk company_id: ${params.company_id}, role_id: ${params.role_id}, function_id: ${params.function_id}`);
+      
+      const result = await this.rbacRepository.getRoleFeatures(params);
+      
+      this.logger.log(`Berhasil mengambil ${result.features.length} fitur untuk role`);
+      return result;
+    } catch (error) {
+      this.logger.error(`Error saat mengambil fitur role: ${error.message}`, {
+        params,
+        error: error.message
+      });
+      
+      if (error instanceof BadRequestException) {
+        throw error;
+      }
+      
+      throw new InternalServerErrorException('Gagal mengambil fitur role');
     }
   }
 }

@@ -1,7 +1,7 @@
 // File: src/features/auth/domain/repository/IRbacRepository.ts
 // Interface for RBAC repository operations
 
-import { RbacEntity, RbacCheckParams } from '../entity/RbacEntity';
+import { RbacEntity, RbacCheckParams, RbacFeatureEntity } from '../entity/RbacEntity';
 
 /**
  * Abstract class defining the contract for RBAC repository operations
@@ -49,4 +49,11 @@ export abstract class IRbacRepository {
     user_id: string,
     function_id: string
   ): Promise<boolean>;
+
+  /**
+   * Get available features/actions for a role on a specific function within a company
+   * @param params - RBAC check parameters containing company_id, role_id, and function_id
+   * @returns Promise<RbacFeatureEntity> - Entity containing available features/actions
+   */
+  abstract getRoleFeatures(params: RbacCheckParams): Promise<RbacFeatureEntity>;
 }

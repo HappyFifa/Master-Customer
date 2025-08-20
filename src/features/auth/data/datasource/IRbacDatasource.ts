@@ -1,7 +1,7 @@
 // File: src/features/auth/data/datasource/IRbacDatasource.ts
 // Interface for RBAC datasource operations
 
-import { RbacEntity, RbacCheckParams } from '../../domain/entity/RbacEntity';
+import { RbacEntity, RbacCheckParams, RbacFeatureEntity } from '../../domain/entity/RbacEntity';
 
 /**
  * Interface for RBAC datasource operations
@@ -41,4 +41,13 @@ export interface IRbacDatasource {
    * @throws InternalServerErrorException - When database operation fails
    */
   hasAnyAccess(company_id: string, role_id: string): Promise<boolean>;
+
+  /**
+   * Get available features/actions for a role on a specific function within a company
+   * @param params - RBAC check parameters containing company_id, role_id, and function_id
+   * @returns Promise<RbacFeatureEntity> - Entity containing available features/actions
+   * @throws BadRequestException - When input parameters are invalid
+   * @throws InternalServerErrorException - When database operation fails
+   */
+  getRoleFeatures(params: RbacCheckParams): Promise<RbacFeatureEntity>;
 }

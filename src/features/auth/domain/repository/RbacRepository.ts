@@ -4,7 +4,7 @@ import { Injectable, Logger, BadRequestException, InternalServerErrorException }
 import { IRbacRepository } from './IRbacRepository';
 import { RbacDatasource } from '../../data/datasource/RbacDatasource';
 import { UserDatasource } from '../../data/datasource/UserDatasource';
-import { RbacEntity, RbacCheckParams } from '../entity/RbacEntity';
+import { RbacEntity, RbacCheckParams, RbacFeatureEntity } from '../entity/RbacEntity';
 
 @Injectable()
 export class RbacRepository implements IRbacRepository {
@@ -219,5 +219,13 @@ export class RbacRepository implements IRbacRepository {
 
       throw new InternalServerErrorException('Failed to get user accessible functions');
     }
+  }
+
+  /**
+   * Get available features/actions for a role on a specific function within a company
+   */
+  async getRoleFeatures(params: RbacCheckParams): Promise<RbacFeatureEntity> {
+    this.logger.debug('Repository: Getting role features', params);
+    return await this.rbacDatasource.getRoleFeatures(params);
   }
 }
