@@ -2,7 +2,7 @@
 // This file defines the Data Transfer Objects (DTOs) used in the application.
 
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
-import { Type } from "class-transformer";
+import { Type, Transform, Expose } from "class-transformer";
 import { IsArray, IsNumber, IsOptional, IsString, ValidateNested } from "class-validator";
 
 export interface DataResponse<T> {
@@ -23,6 +23,7 @@ export class SortDto {
     description: 'Field to sort',
     example: 'planCd'
   })
+  @Expose()
   @IsString()
   field: string;
 
@@ -30,6 +31,7 @@ export class SortDto {
     description: 'Sort direction',
     example: 'asc'
   })
+  @Expose()
   @IsString()
   direction: 'asc' | 'desc' | 'des';
 };
@@ -39,6 +41,7 @@ export class SearchDto {
     description: 'Field to search',
     example: 'planCd'
   })
+  @Expose()
   @IsString()
   field: string;
 
@@ -46,6 +49,7 @@ export class SearchDto {
     description: 'Data type to search',
     example: 'string'
   })
+  @Expose()
   @IsString()
   type: string;
 
@@ -53,6 +57,7 @@ export class SearchDto {
     description: 'Operator to search',
     example: 'contains'
   })
+  @Expose()
   @IsString()
   operator: string;
 
@@ -60,6 +65,7 @@ export class SearchDto {
     description: 'Value to search',
     example: ''
   })
+  @Expose()
   @IsOptional()
   value?: any; // Changed from string to any to support various data types
 }
@@ -95,6 +101,16 @@ export class PagingRequestDto {
   @IsArray()
   @ValidateNested({ each: true })
   @Type(() => SearchDto)
+  @Transform(({ value }) => {
+    if (typeof value === 'string') {
+      try {
+        return JSON.parse(value);
+      } catch {
+        return [];
+      }
+    }
+    return value;
+  })
   search?: SearchDto[];
 
   @ApiPropertyOptional({
@@ -109,5 +125,15 @@ export class PagingRequestDto {
   @IsArray()
   @ValidateNested({ each: true })
   @Type(() => SortDto)
+  @Transform(({ value }) => {
+    if (typeof value === 'string') {
+      try {
+        return JSON.parse(value);
+      } catch {
+        return [];
+      }
+    }
+    return value;
+  })
   sort?: SortDto[];
 }

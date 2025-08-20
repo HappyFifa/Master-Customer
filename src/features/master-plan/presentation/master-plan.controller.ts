@@ -21,7 +21,6 @@ export class MasterPlanController {
   @Get()
   @ApiOperation({ summary: 'Get all master plans with pagination, search, sorting, and filtering' })
   @ApiResponse({ status: 200, description: 'List of master plans' })
-  @UsePipes(new ValidationPipe({ transform: true, forbidNonWhitelisted: true }))
   async getAll(
     @Query() filters: PagingRequestDto,
   ) {
