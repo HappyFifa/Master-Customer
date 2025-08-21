@@ -89,13 +89,11 @@ constructor(
 async create(createDto: {{pascalCase featureName}}RequestDto) {
   // TODO: Map DTO to Entity
   const entity = new {{pascalCase featureName}}Entity(
-    '', // Primary key will be generated
-    '', // Unique key will be generated
-    // ... map other fields
-    createDto.description || null,
-    createDto.isActive || true,
-    new Date(),
-    'system' // TODO: Get from auth context
+    // TODO: Map DTO to Entity based on entityFieldsWithType
+    // Example:
+    // createDto.fieldName1,
+    // createDto.fieldName2,
+    // ...
   );
   
   return this.createUsecase.execute(entity);
@@ -105,13 +103,11 @@ async create(createDto: {{pascalCase featureName}}RequestDto) {
 async update({{uniqueKey}}: string, updateDto: {{pascalCase featureName}}RequestDto) {
   // TODO: Get existing entity and update it
   const entity = new {{pascalCase featureName}}Entity(
-    '', // Primary key from existing
-    {{uniqueKey}},
-    // ... map fields
-    updateDto.description || null,
-    updateDto.isActive || true,
-    new Date(), // Created date from existing
-    'system' // Created by from existing
+    // TODO: Map DTO to Entity based on entityFieldsWithType
+    // Example:
+    // existingEntity.fieldName1,
+    // updateDto.fieldName2,
+    // ...
   );
   
   return this.updateUsecase.execute(entity);

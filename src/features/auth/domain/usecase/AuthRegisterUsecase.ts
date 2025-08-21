@@ -43,7 +43,7 @@ export class RegisterUseCase {
         req.admin_email,
         hash,
         req.admin_phone,
-        30,
+        req.trial_days || 30,
       );
 
       this.logger.log(`Attempting to create new user with company_email: ${newUser.company_email}, admin_email: ${newUser.admin_email}`);

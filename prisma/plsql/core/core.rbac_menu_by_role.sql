@@ -1,0 +1,66 @@
+CREATE OR REPLACE FUNCTION core.rbac_menu_by_role(p_role_id varchar,p_company_id varchar)
+RETURNS JSONB AS $$
+WITH RECURSIVE function_tree AS (
+  -- Anggota jangkar: Pilih semua node yang merupakan root sejati (parent adalah NULL),
+  -- atau yang parent_id-nya tidak ada di tabel core.tb_m_function (node yatim piatu),
+  -- atau yang mereferensi dirinya sendiri (function_id = function_parent_id)
+  select 
+  f.function_id,
+  f.function_parent_id,
+  f.function_nm,
+  f.function_slug,
+  f.function_order,
+  a.features,
+  1 as level 
+  from core.tb_m_role_auth a
+  inner join core.tb_m_function f on f.function_id = a.function_id
+  where a.role_id = p_role_id and a.company_id = p_company_id
+
+  UNION ALL
+  select 
+  f.function_id,
+  f.function_parent_id,
+  f.function_nm,
+  f.function_slug,
+  f.function_order,
+  ft.features,
+  ft.level + 1
+  from core.tb_m_role_auth a
+  inner join core.tb_m_function f on f.function_id = a.function_id
+  JOIN function_tree ft ON ft.function_id = f.function_parent_id
+  where a.role_id = p_role_id and a.company_id = p_company_id
+),
+-- Pra-agregasi anak-anak ke dalam array JSON per parent
+children_agg AS (
+  SELECT
+    function_parent_id,
+    jsonb_agg(
+      jsonb_build_object(
+        'function_id', function_id,
+        'function_nm', function_nm,
+        'function_order', function_order,
+        'features', features,
+        'function_slug', function_slug
+      )
+      ORDER BY function_order -- Urutkan anak-anak berdasarkan function_order
+    ) AS children
+  FROM function_tree
+  WHERE function_parent_id IS NOT NULL
+  GROUP BY function_parent_id
+)
+SELECT jsonb_agg(
+  jsonb_build_object(
+    'function_id', ft.function_id,
+    'function_nm', ft.function_nm,
+    'function_order', ft.function_order,
+    'function_slug', ft.function_slug,
+    'features', ft.features,
+    'children', COALESCE(ca.children, '[]'::jsonb)
+  )
+  ORDER BY ft.function_order -- Urutkan root berdasarkan function_order
+)
+FROM function_tree ft
+LEFT JOIN children_agg ca ON ft.function_id = ca.function_parent_id
+WHERE ft.function_parent_id IS NULL -- Root sejati
+   OR NOT EXISTS (SELECT 1 FROM function_tree parent_ft WHERE parent_ft.function_id = ft.function_parent_id); -- Atau node yatim piatu (parent tidak ditemukan dalam pohon yang dibangun)
+$$ LANGUAGE sql STABLE;

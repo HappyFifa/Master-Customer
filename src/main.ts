@@ -22,7 +22,7 @@ async function bootstrap() {
   app.useGlobalPipes(new ValidationPipe({
     transform: true,
     whitelist: true,
-    forbidNonWhitelisted: true,
+    forbidNonWhitelisted: false,
   }));
   const { HttpErrorMessageFilter } = await import('./core/filters/http-error-message.filter');
   app.useGlobalFilters(new HttpErrorMessageFilter());

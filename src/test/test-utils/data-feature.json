@@ -1,0 +1,26 @@
+[
+    {
+        "role_id": "admin",
+        "company_id": "comp_1755171239_231",
+        "function_feature": {
+            "feature_nm": "Add",
+            "feature_element_nm": "Add",
+            "feature_element_icon": "add",
+            "feature_element_type": "action-btn",
+            "feature_element_action": "-"
+        },
+        "function_feature_id": "master-plan-add"
+    },
+    {
+        "role_id": "admin",
+        "company_id": "comp_1755171239_231",
+        "function_feature": {
+            "feature_nm": "Edit",
+            "feature_element_nm": "Edit",
+            "feature_element_icon": "edit",
+            "feature_element_type": "action-btn",
+            "feature_element_action": "-"
+        },
+        "function_feature_id": "master-plan-edit"
+    }
+]

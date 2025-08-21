@@ -47,38 +47,25 @@ export class {{pascalCase name}}PagingFilterDto {
   @IsString({ message: 'Fields must be a string' })
   fields?: string;
 
-  // TODO: Add specific filter fields based on your entity
-  // Example patterns:
-  
-  {{#each (split searchableFields ",")}}
-  @ApiPropertyOptional({ description: 'Filter by {{this}} (contains, case-insensitive)', example: 'filter value' })
+  {{#each (parseEntityFields entityFieldsWithType)}}
+  @ApiPropertyOptional({ description: 'Filter by {{this.name}}', example: 'TODO: Add example for {{this.name}}' })
   @IsOptional()
-  @IsString({ message: '{{this}} filter must be a string' })
-  {{lowerCase this}}?: string;
-
-  {{/each}}
-
-  @ApiPropertyOptional({ description: 'Filter by active status', example: true })
-  @IsOptional()
+  {{#if (eq this.type "number")}}
+  @Type(() => Number)
+  @IsNumber({}, { message: '{{pascalCase this.name}} must be a number' })
+  {{else if (eq this.type "boolean")}}
   @Transform(({ value }) => {
     if (value === 'true') return true;
     if (value === 'false') return false;
     return value;
   })
-  @IsBoolean({ message: 'isActive must be a boolean' })
-  isActive?: boolean;
+  @IsBoolean({ message: '{{pascalCase this.name}} must be a boolean' })
+  {{else if (eq this.type "Date")}}
+  @Transform(({ value }) => value ? new Date(value) : undefined)
+  {{else if (eq this.type "string")}}
+  @IsString({ message: '{{pascalCase this.name}} must be a string' })
+  {{/if}}
+  {{this.name}}?: {{this.type}};
 
-  // TODO: Add more filter fields as needed
-  // For number filters:
-  // @ApiPropertyOptional({ description: 'Filter by number field', example: 100 })
-  // @IsOptional()
-  // @Type(() => Number)
-  // @IsNumber({}, { message: 'Field must be a number' })
-  // fieldName?: number;
-  //
-  // For date filters:
-  // @ApiPropertyOptional({ description: 'Filter by date from', example: '2024-01-01' })
-  // @IsOptional()
-  // @Transform(({ value }) => value ? new Date(value) : undefined)
-  // dateFrom?: Date;
+  {{/each}}
 }

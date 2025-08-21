@@ -3,11 +3,18 @@
 import { Module } from '@nestjs/common';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
+import { FunctionTreeService } from './function-tree.service';
+import { RbacService } from './rbac.service';
 import { LoginUseCase } from './domain/usecase/AuthLoginUsecase';
 import { RegisterUseCase } from './domain/usecase/AuthRegisterUsecase';
+import { GetFunctionTreeUsecase } from './domain/usecase/GetFunctionTreeUsecase';
 import { JwtModule, JwtService } from '@nestjs/jwt';
 import { UserRepository } from './domain/repository/UserRepository';
+import { FunctionTreeRepository } from './domain/repository/FunctionTreeRepository';
+import { RbacRepository } from './domain/repository/RbacRepository';
 import { UserDatasource } from './data/datasource/UserDatasource';
+import { FunctionTreeDatasource } from './data/datasource/FunctionTreeDatasource';
+import { RbacDatasource } from './data/datasource/RbacDatasource';
 import { PrismaService } from '../../core/services/prisma.service';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { JwtStrategy } from '../../core/strategy/jwt.strategy';
@@ -41,15 +48,28 @@ import { PassportModule } from '@nestjs/passport';
   providers: [
     PrismaService,
     UserDatasource,
+    FunctionTreeDatasource,
+    RbacDatasource,
     {
       provide: 'IUserRepository',
       useClass: UserRepository,
     },
+    {
+      provide: 'IFunctionTreeRepository',
+      useClass: FunctionTreeRepository,
+    },
+    {
+      provide: 'IRbacRepository',
+      useClass: RbacRepository,
+    },
     RegisterUseCase,
     LoginUseCase,
+    GetFunctionTreeUsecase,
     AuthService,
+    FunctionTreeService,
+    RbacService,
     JwtStrategy,
   ],
-  exports: [JwtStrategy, PassportModule],
+  exports: [JwtStrategy, PassportModule, RbacService],
 })
 export class AuthModule { }

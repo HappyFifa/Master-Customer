@@ -1,11 +1,13 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
+import { FunctionTreeService } from './function-tree.service';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
-import { UnauthorizedException, BadRequestException } from '@nestjs/common';
+import { UnauthorizedException, BadRequestException, InternalServerErrorException } from '@nestjs/common';
 import { RegistrationDto } from './presentation/dto/RegistrationDto';
 import { LoginDto, CompanyEntity } from './domain/entity/UserEntity';
+import { MenuEntity } from './domain/entity/MenuEntity';
 
 // Test Data Factory
 class TestDataFactory {
@@ -71,11 +73,40 @@ class TestDataFactory {
             role: 'admin',
         };
     }
+
+    static createFunctionTreeData(): MenuEntity[] {
+        return [
+            {
+                function_id: '1',
+                function_nm: 'Dashboard',
+                function_slug: '/dashboard',
+                children: [
+                    {
+                        function_id: '2',
+                        function_nm: 'Analytics',
+                        function_slug: '/dashboard/analytics',
+                    },
+                    {
+                        function_id: '3',
+                        function_nm: 'Reports',
+                        function_slug: '/dashboard/reports',
+                    },
+                ],
+            },
+            {
+                function_id: '4',
+                function_nm: 'Settings',
+                function_slug: '/settings',
+                children: [],
+            },
+        ];
+    }
 }
 
 describe('AuthController', () => {
     let controller: AuthController;
     let authService: jest.Mocked<AuthService>;
+    let functionTreeService: jest.Mocked<FunctionTreeService>;
     let jwtService: jest.Mocked<JwtService>;
     let configService: jest.Mocked<ConfigService>;
 
@@ -83,6 +114,10 @@ describe('AuthController', () => {
         register: jest.fn(),
         login: jest.fn(),
         refreshToken: jest.fn(),
+    };
+
+    const mockFunctionTreeService = {
+        getFunctionTree: jest.fn(),
     };
 
     const mockJwtService = {
@@ -99,6 +134,7 @@ describe('AuthController', () => {
             controllers: [AuthController],
             providers: [
                 { provide: AuthService, useValue: mockAuthService },
+                { provide: FunctionTreeService, useValue: mockFunctionTreeService },
                 { provide: JwtService, useValue: mockJwtService },
                 { provide: ConfigService, useValue: mockConfigService },
             ],
@@ -106,6 +142,7 @@ describe('AuthController', () => {
 
         controller = module.get<AuthController>(AuthController);
         authService = module.get(AuthService);
+        functionTreeService = module.get(FunctionTreeService);
         jwtService = module.get(JwtService);
         configService = module.get(ConfigService);
     });
@@ -117,7 +154,7 @@ describe('AuthController', () => {
     describe('register', () => {
         const validRegistrationDto = TestDataFactory.createValidRegistrationDto();
 
-        describe('Positive Test Cases', () => {
+        describe('Kasus Test Positif', () => {
             it('harus berhasil registrasi company dengan data valid', async () => {
                 // Arrange
                 const expectedResult = TestDataFactory.createCompanyEntity(validRegistrationDto);
@@ -150,7 +187,7 @@ describe('AuthController', () => {
             });
         });
 
-        describe('Negative Test Cases', () => {
+        describe('Kasus Test Negatif', () => {
             it('harus throw error ketika AuthService.register gagal', async () => {
                 // Arrange
                 const error = new BadRequestException('Email already exists');
@@ -171,7 +208,7 @@ describe('AuthController', () => {
             });
         });
 
-        describe('Edge Test Cases', () => {
+        describe('Kasus Test Edge', () => {
             it('harus handle registrasi dengan string kosong di field required', async () => {
                 // Arrange
                 const invalidDto = { ...validRegistrationDto, company_nm: '' };
@@ -197,7 +234,7 @@ describe('AuthController', () => {
     describe('login', () => {
         const validLoginDto = TestDataFactory.createValidLoginDto();
 
-        describe('Positive Test Cases', () => {
+        describe('Kasus Test Positif', () => {
             it('harus berhasil login dengan credentials valid', async () => {
                 // Arrange
                 const expectedServiceResponse = TestDataFactory.createLoginServiceResponse();
@@ -260,7 +297,7 @@ describe('AuthController', () => {
             });
         });
 
-        describe('Negative Test Cases', () => {
+        describe('Kasus Test Negatif', () => {
             it('harus throw UnauthorizedException ketika credentials invalid', async () => {
                 // Arrange
                 const error = new UnauthorizedException('Invalid credentials');
@@ -305,7 +342,7 @@ describe('AuthController', () => {
             });
         });
 
-        describe('Edge Test Cases', () => {
+        describe('Kasus Test Edge', () => {
             it('harus handle username null atau undefined', async () => {
                 // Arrange
                 const invalidDto = { ...validLoginDto, username: null as any };
@@ -468,6 +505,49 @@ describe('AuthController', () => {
 
                 // Assert
                 expect(mockAuthService.refreshToken).toHaveBeenCalledWith(validRefreshToken);
+            });
+        });
+    });
+
+    describe('getFunctionTree', () => {
+        describe('Positive Test Cases', () => {
+            it('harus berhasil mengambil function tree', async () => {
+                // Arrange
+                const mockFunctionTree = TestDataFactory.createFunctionTreeData();
+                functionTreeService.getFunctionTree.mockResolvedValue(mockFunctionTree);
+
+                // Act
+                const result = await controller.getFunctionTree();
+
+                // Assert
+                expect(functionTreeService.getFunctionTree).toHaveBeenCalledTimes(1);
+                expect(result).toEqual(mockFunctionTree);
+            });
+
+            it('harus berhasil mengambil function tree kosong', async () => {
+                // Arrange
+                functionTreeService.getFunctionTree.mockResolvedValue([]);
+
+                // Act
+                const result = await controller.getFunctionTree();
+
+                // Assert
+                expect(functionTreeService.getFunctionTree).toHaveBeenCalledTimes(1);
+                expect(result).toEqual([]);
+            });
+        });
+
+        describe('Negative Test Cases', () => {
+            it('harus throw InternalServerErrorException ketika service error', async () => {
+                // Arrange
+                const error = new Error('Service error');
+                functionTreeService.getFunctionTree.mockRejectedValue(error);
+
+                // Act & Assert
+                await expect(controller.getFunctionTree()).rejects.toThrow(
+                    InternalServerErrorException,
+                );
+                expect(functionTreeService.getFunctionTree).toHaveBeenCalledTimes(1);
             });
         });
     });

@@ -9,7 +9,7 @@ import * as bcrypt from 'bcrypt';
 jest.mock('bcrypt');
 const mockedBcrypt = bcrypt as jest.Mocked<typeof bcrypt>;
 
-describe('RegisterUseCase', () => {
+describe('AuthRegisterUsecase', () => {
     let useCase: RegisterUseCase;
     let userRepository: jest.Mocked<IUserRepository>;
 
@@ -52,7 +52,7 @@ describe('RegisterUseCase', () => {
 
         const hashedPassword = 'hashedpassword123';
 
-        describe('Positive Test Cases', () => {
+        describe('Kasus Test Positif', () => {
             it('harus berhasil registrasi company dengan data valid', async () => {
                 // Arrange
                 userRepository.findByUserEmail.mockResolvedValue(false);
@@ -207,7 +207,7 @@ describe('RegisterUseCase', () => {
             });
         });
 
-        describe('Negative Test Cases', () => {
+        describe('Kasus Test Negatif', () => {
             it('harus throw ConflictException ketika admin email sudah ada', async () => {
                 // Arrange
                 userRepository.findByUserEmail.mockResolvedValue(true); // email sudah ada
@@ -300,7 +300,7 @@ describe('RegisterUseCase', () => {
             });
         });
 
-        describe('Edge Test Cases', () => {
+        describe('Kasus Test Edge', () => {
             it('harus handle company entity dengan email kosong', async () => {
                 // Arrange
                 const companyWithEmptyEmail = new CompanyEntity(

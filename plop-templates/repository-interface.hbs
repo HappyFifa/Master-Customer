@@ -1,20 +1,11 @@
 // src/features/{{kebabCase name}}/domain/repository/I{{pascalCase name}}Repository.ts
-
-import { {{pascalCase name}}Entity } from '@/features/{{kebabCase name}}/domain/entity/{{pascalCase name}}Entity';
-import { PagingDataResponse } from '@/core/domain/DataTransferObject';
+import { {{pascalCase name}}Entity as Entity} from '@/features/{{kebabCase name}}/domain/entity/{{pascalCase name}}Entity';
+import { PagingDataResponse, PagingRequestDto } from '@/core/domain/DataTransferObject';
 
 export interface I{{pascalCase name}}Repository {
-  findAll(
-    page: number,
-    limit: number,
-    search?: string,
-    sortBy?: string,
-    sortOrder?: 'asc' | 'desc',
-    selectedFields?: string[],
-    filters?: any,
-  ): Promise<PagingDataResponse<{{pascalCase name}}Entity>>;
-  findById(id: string): Promise<{{pascalCase name}}Entity | null>;
-  create(entity: {{pascalCase name}}Entity): Promise<{{pascalCase name}}Entity>;
-  update(entity: {{pascalCase name}}Entity): Promise<{{pascalCase name}}Entity>;
+  findAll(filters: PagingRequestDto): Promise<PagingDataResponse<Entity>>;
+  findById(id: string): Promise<Entity | null>;
+  create(entity: Entity): Promise<Entity>;
+  update(entity:Entity): Promise<Entity>;
   delete(id: string): Promise<void>;
 }

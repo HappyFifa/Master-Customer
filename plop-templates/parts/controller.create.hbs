@@ -1,0 +1,24 @@
+{{#if (includes usecases "create")}}
+  @Post()
+  @ApiOperation({ summary: 'Create new {{lowerCase name}}' })
+  @ApiBody({ type: RequestDto })
+  @ApiResponse({ status: 201, description: 'Successfully created {{lowerCase name}}', type: ResponseDto })
+  @ApiResponse({ status: 400, description: 'Bad request' })
+  @UsePipes(new ValidationPipe({ transform: true, forbidNonWhitelisted: true }))
+  async create(
+    @Body() createDto: RequestDto,
+  ) {
+    // Validasi manual field wajib
+    const requiredFields = [{{#each (split requiredFields ',')}}'{{trim this}}',{{/each}}];
+    const missing = requiredFields.filter(f => createDto[f] === undefined || createDto[f] === null || createDto[f] === '' || (typeof createDto[f] === 'number' && isNaN(createDto[f])));
+    if (missing.length > 0) {
+      throw new BadRequestException('Invalid');
+    }
+    // Mapping DTO ke Entity
+    const entity = new Entity(
+      {{#each (parseEntityFields entityFieldsWithType)}}createDto.{{this.name}},
+      {{/each}}
+    );
+    return this.service.create(entity);
+  }
+{{/if}}

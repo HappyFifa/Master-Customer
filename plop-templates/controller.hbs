@@ -1,17 +1,14 @@
 // src/features/{{kebabCase name}}/presentation/{{kebabCase name}}.controller.ts
 
 import { Controller, Get, Param, Post, Put, Delete, Body, Query, Inject, UsePipes, ValidationPipe, BadRequestException, Req } from '@nestjs/common';
-import { Request } from 'express';
-import { ApiTags, ApiOperation, ApiResponse, ApiQuery, ApiParam, ApiBody, ApiBearerAuth } from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiBody, ApiBearerAuth } from '@nestjs/swagger';
+import { {{pascalCase name}}Entity as Entity } from '@/features/{{kebabCase name}}/domain/entity/{{pascalCase name}}Entity';
 import { {{pascalCase name}}Service } from '@/features/{{kebabCase name}}/{{kebabCase name}}.service';
-import { {{pascalCase name}}RequestDto } from './dto/{{pascalCase name}}RequestDto';
-import { {{pascalCase name}}ResponseDto } from './dto/{{pascalCase name}}ResponseDto';
-{{#if (includes usecases "paging")}}
-import { {{pascalCase name}}PagingFilterDto } from './dto/{{pascalCase name}}PagingFilterDto';
-{{/if}}
-{{#if includeAuth}}
+import { {{pascalCase name}}ResponseDto as ResponseDto } from './dto/{{pascalCase name}}ResponseDto';
+import { {{pascalCase name}}RequestDto as RequestDto } from './dto/{{pascalCase name}}RequestDto';
+
+import { PagingRequestDto } from '@/core/domain/DataTransferObject';
 import { Auth } from '@/core/guard/composite-auth.guard';
-{{/if}}
 
 {{#if includeSwagger}}
 @ApiTags('{{kebabCase name}}')
@@ -27,83 +24,85 @@ export class {{pascalCase name}}Controller {
     private readonly service: {{pascalCase name}}Service,
   ) {}
 
-{{#if (includes usecases "paging")}}
-  @Get()
+@Get()
   @ApiOperation({ summary: 'Get all {{lowerCase name}}s with pagination, search, sorting, and filtering' })
-  @ApiQuery({ name: 'page', required: false, type: Number, description: 'Page number', example: 1 })
-  @ApiQuery({ name: 'limit', required: false, type: Number, description: 'Items per page', example: 10 })
-  @ApiQuery({ name: 'search', required: false, type: String, description: 'Search keyword' })
-  @ApiQuery({ name: 'sortBy', required: false, type: String, description: 'Sort by field' })
-  @ApiQuery({ name: 'sortOrder', required: false, enum: ['asc', 'desc'], description: 'Sort order' })
-  @ApiQuery({ name: 'fields', required: false, type: String, description: 'Comma separated fields to select' })
-  {{#each (split searchableFields ",")}}
-  @ApiQuery({ name: '{{lowerCase this}}', required: false, type: String, description: 'Filter by {{this}} (contains, case-insensitive)' })
-  {{/each}}
-  @ApiQuery({ name: 'isActive', required: false, type: Boolean, description: 'Filter by isActive (true/false)' })
   @ApiResponse({ status: 200, description: 'List of {{lowerCase name}}s' })
   @UsePipes(new ValidationPipe({ transform: true, forbidNonWhitelisted: true }))
   async getAll(
-    @Query() filters: {{pascalCase name}}PagingFilterDto,
-    @Req() req: Request,
+    @Query() filters: PagingRequestDto,
   ) {
-    const allowedQueryParams = Object.keys(new {{pascalCase name}}PagingFilterDto());
-    const receivedQueryParams = Object.keys(req.query || {});
-
-    const unknownQueryParams = receivedQueryParams.filter(
-      (param) => !allowedQueryParams.includes(param)
-    );
-
-    if (unknownQueryParams.length > 0) {
-      throw new BadRequestException(`Unknown query parameter(s): ${unknownQueryParams.join(', ')}`);
+    let pageNum = 1;
+    let limitNum = 10;
+    if (filters.page !== undefined && filters.page !== null) {
+      pageNum = filters.page;
     }
-
-    return this.service.findAll(filters);
+    if (filters.limit !== undefined && filters.limit !== null) {
+      limitNum = filters.limit;
+    }
+    if (isNaN(pageNum) || isNaN(limitNum) || pageNum < 1 || limitNum < 0) {
+      throw new BadRequestException([
+        'Parameter "page" harus berupa angka valid dan lebih dari 0, dan "limit" minimal 0',
+      ]);
+    }
+    return this.service.paging(filters);
   }
-{{/if}}
 
   @Get(':{{uniqueKey}}')
   @ApiOperation({ summary: 'Get {{lowerCase name}} by {{uniqueKey}}' })
   @ApiParam({ name: '{{uniqueKey}}', description: 'Unique identifier', example: 'uuid-string' })
-  @ApiResponse({ status: 200, description: 'Successfully retrieved {{lowerCase name}}', type: {{pascalCase name}}ResponseDto })
+  @ApiResponse({ status: 200, description: 'Successfully retrieved {{lowerCase name}}'})
   @ApiResponse({ status: 404, description: '{{pascalCase name}} not found' })
   async getBy{{pascalCase uniqueKey}}(
     @Param('{{uniqueKey}}') {{uniqueKey}}: string,
   ) {
-    return this.service.findBy{{pascalCase uniqueKey}}({{uniqueKey}});
+    const result = await this.service.findBy{{pascalCase uniqueKey}}({{uniqueKey}});
+    if (!result) {
+      throw new BadRequestException('{{pascalCase name}} not found');
+    }
+    return result;
   }
-
-{{#if (includes usecases "create")}}
-  @Post()
+@Post()
   @ApiOperation({ summary: 'Create new {{lowerCase name}}' })
-  @ApiBody({ type: {{pascalCase name}}RequestDto })
-  @ApiResponse({ status: 201, description: 'Successfully created {{lowerCase name}}', type: {{pascalCase name}}ResponseDto })
+  @ApiBody({ type: RequestDto })
+  @ApiResponse({ status: 201, description: 'Successfully created {{lowerCase name}}', type: ResponseDto })
   @ApiResponse({ status: 400, description: 'Bad request' })
   @UsePipes(new ValidationPipe({ transform: true, forbidNonWhitelisted: true }))
   async create(
-    @Body() createDto: {{pascalCase name}}RequestDto,
+    @Body() createDto: RequestDto,
   ) {
-    return this.service.create(createDto);
+    // Validasi manual field wajib
+    const requiredFields = [{{#each (split requiredFields ',')}}'{{trim this}}',{{/each}}];
+    const missing = requiredFields.filter(f => createDto[f] === undefined || createDto[f] === null || createDto[f] === '' || (typeof createDto[f] === 'number' && isNaN(createDto[f])));
+    if (missing.length > 0) {
+      throw new BadRequestException('Invalid');
+    }
+    // Mapping DTO ke Entity
+    const entity = new Entity(
+      {{#each (parseEntityFields entityFieldsWithType)}}createDto.{{this.name}},
+      {{/each}}
+    );
+    return this.service.create(entity);
   }
-{{/if}}
-
-{{#if (includes usecases "update")}}
-  @Put(':{{uniqueKey}}')
+@Put(':{{uniqueKey}}')
   @ApiOperation({ summary: 'Update {{lowerCase name}} by {{uniqueKey}}' })
   @ApiParam({ name: '{{uniqueKey}}', description: 'Unique identifier', example: 'uuid-string' })
-  @ApiBody({ type: {{pascalCase name}}RequestDto })
-  @ApiResponse({ status: 200, description: 'Successfully updated {{lowerCase name}}', type: {{pascalCase name}}ResponseDto })
+  @ApiBody({ type: RequestDto })
+  @ApiResponse({ status: 200, description: 'Successfully updated {{lowerCase name}}', type: ResponseDto})
   @ApiResponse({ status: 404, description: '{{pascalCase name}} not found' })
   @UsePipes(new ValidationPipe({ transform: true, forbidNonWhitelisted: true }))
   async update(
     @Param('{{uniqueKey}}') {{uniqueKey}}: string,
-    @Body() updateDto: {{pascalCase name}}RequestDto,
+    @Body() updateDto: RequestDto,
   ) {
-    return this.service.update({{uniqueKey}}, updateDto);
+    // Mapping DTO ke Entity
+    const entity = new Entity(
+      {{#each (parseEntityFields entityFieldsWithType)}}updateDto.{{this.name}},
+      {{/each}}
+    );
+    return this.service.update({{uniqueKey}}, entity);
   }
-{{/if}}
 
-{{#if (includes usecases "delete")}}
-  @Delete(':{{uniqueKey}}')
+@Delete(':{{uniqueKey}}')
   @ApiOperation({ summary: 'Delete {{lowerCase name}} by {{uniqueKey}}' })
   @ApiParam({ name: '{{uniqueKey}}', description: 'Unique identifier', example: 'uuid-string' })
   @ApiResponse({ status: 200, description: 'Successfully deleted {{lowerCase name}}' })
@@ -113,5 +112,4 @@ export class {{pascalCase name}}Controller {
   ) {
     return this.service.delete({{uniqueKey}});
   }
-{{/if}}
 }

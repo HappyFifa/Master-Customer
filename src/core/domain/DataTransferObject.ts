@@ -2,7 +2,7 @@
 // This file defines the Data Transfer Objects (DTOs) used in the application.
 
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
-import { Type } from "class-transformer";
+import { Type, Transform, Expose } from "class-transformer";
 import { IsArray, IsNumber, IsOptional, IsString, ValidateNested } from "class-validator";
 
 export interface DataResponse<T> {
@@ -18,46 +18,66 @@ export interface PagingDataResponse<T> {
   totalItems: number;
   totalPages: number;
 }
+export class SortDto {
+  @ApiProperty({
+    description: 'Field to sort',
+    example: 'planCd'
+  })
+  @Expose()
+  @IsString()
+  field: string;
 
+  @ApiProperty({
+    description: 'Sort direction',
+    example: 'asc'
+  })
+  @Expose()
+  @IsString()
+  direction: 'asc' | 'desc' | 'des';
+};
 
 export class SearchDto {
   @ApiProperty({
     description: 'Field to search',
     example: 'planCd'
   })
+  @Expose()
   @IsString()
   field: string;
-  
+
   @ApiProperty({
     description: 'Data type to search',
     example: 'string'
   })
+  @Expose()
   @IsString()
   type: string;
-  
+
   @ApiProperty({
     description: 'Operator to search',
     example: 'contains'
   })
+  @Expose()
   @IsString()
   operator: string;
-  
+
   @ApiProperty({
     description: 'Value to search',
     example: ''
   })
+  @Expose()
   @IsOptional()
   value?: any; // Changed from string to any to support various data types
 }
 
 export class PagingRequestDto {
-  @ApiPropertyOptional({ description: 'Page number', example: 1 })
+  @ApiProperty({ description: 'Page number', example: 1 })
   @IsOptional()
   @Type(() => Number)
   @IsNumber({ allowNaN: false })
   page?: number;
 
-  @ApiPropertyOptional({ description: 'Items per page', example: 10 })
+  @ApiProperty({ description: 'Items per page', example: 10 })
   @IsOptional()
   @Type(() => Number)
   @IsNumber({ allowNaN: false })
@@ -71,23 +91,49 @@ export class PagingRequestDto {
   @ApiPropertyOptional({
     description: 'Search keyword',
     type: [SearchDto],
-    example: [
-      { "field": "planCd", "type": "string", "operator": "contains", "value": "" }
-    ]
+    example: `[
+{"field":"planCd","type":"string","operator":"contains","value":"3"},
+{"field":"planNm","type":"string","operator":"contains","value":"P"},
+{"field":"createdDt","type":"date","operator":"between","value":["2025-08-06T17:00:00.000Z","2025-08-10T17:00:00.000Z"]}
+]`
   })
   @IsOptional()
   @IsArray()
   @ValidateNested({ each: true })
   @Type(() => SearchDto)
+  @Transform(({ value }) => {
+    if (typeof value === 'string') {
+      try {
+        return JSON.parse(value);
+      } catch {
+        return [];
+      }
+    }
+    return value;
+  })
   search?: SearchDto[];
 
-  @ApiPropertyOptional({ description: 'Sort by field' })
+  @ApiPropertyOptional({
+    description: 'Sort by field',
+    type: [SortDto],
+    example: `[
+{"field":"planCd","direction":"asc"},
+{"field":"createdDt","direction":"des"}
+]`
+  })
   @IsOptional()
-  @IsString()
-  sortBy?: string;
-
-  @ApiPropertyOptional({ description: 'Sort order', enum: ['asc', 'desc'] })
-  @IsOptional()
-  @IsString()
-  sortOrder?: 'asc' | 'desc';
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => SortDto)
+  @Transform(({ value }) => {
+    if (typeof value === 'string') {
+      try {
+        return JSON.parse(value);
+      } catch {
+        return [];
+      }
+    }
+    return value;
+  })
+  sort?: SortDto[];
 }

@@ -57,7 +57,7 @@ describe('UserDatasource', () => {
     describe('findByUsername', () => {
         const validUsername = 'test@example.com';
 
-        describe('Positive Test Cases', () => {
+        describe('Kasus Test Positif', () => {
             it('harus berhasil menemukan user berdasarkan username', async () => {
                 // Arrange
                 prismaService.$queryRawUnsafe.mockResolvedValue([mockDatabaseUser]);
@@ -170,7 +170,7 @@ describe('UserDatasource', () => {
             });
         });
 
-        describe('Negative Test Cases', () => {
+        describe('Kasus Test Negatif', () => {
             it('harus throw BadRequestException ketika username null', async () => {
                 // Act & Assert
                 await expect(datasource.findByUsername(null as any)).rejects.toThrow(
@@ -261,7 +261,7 @@ describe('UserDatasource', () => {
             });
         });
 
-        describe('Edge Test Cases', () => {
+        describe('Kasus Test Edge', () => {
             it('harus handle username dengan karakter khusus', async () => {
                 // Arrange
                 const specialUsername = 'user+test@example.com';
@@ -374,7 +374,7 @@ describe('UserDatasource', () => {
     describe('findByCompanyEmail', () => {
         const validCompanyEmail = 'company@test.com';
 
-        describe('Positive Test Cases', () => {
+        describe('Kasus Test Positif', () => {
             it('harus berhasil menemukan company berdasarkan email', async () => {
                 // Arrange
                 prismaService.$queryRawUnsafe.mockResolvedValue([mockDatabaseCompany]);
@@ -420,7 +420,7 @@ describe('UserDatasource', () => {
             });
         });
 
-        describe('Negative Test Cases', () => {
+        describe('Kasus Test Negatif', () => {
             it('harus throw BadRequestException ketika company email null', async () => {
                 // Act & Assert
                 await expect(datasource.findByCompanyEmail(null as any)).rejects.toThrow(
@@ -460,7 +460,7 @@ describe('UserDatasource', () => {
             });
         });
 
-        describe('Edge Test Cases', () => {
+        describe('Kasus Test Edge', () => {
             it('harus handle email dengan format khusus', async () => {
                 // Arrange
                 const specialEmail = 'company+test@example.com';
@@ -493,7 +493,7 @@ describe('UserDatasource', () => {
     describe('findByUserEmail', () => {
         const validUserEmail = 'user@test.com';
 
-        describe('Positive Test Cases', () => {
+        describe('Kasus Test Positif', () => {
             it('harus return true ketika user email ditemukan', async () => {
                 // Arrange
                 prismaService.$queryRawUnsafe.mockResolvedValue([{ count: 1 }]);
@@ -548,7 +548,7 @@ describe('UserDatasource', () => {
             });
         });
 
-        describe('Negative Test Cases', () => {
+        describe('Kasus Test Negatif', () => {
             it('harus handle database error gracefully', async () => {
                 // Arrange
                 const databaseError = new Error('Connection failed');
@@ -598,7 +598,7 @@ describe('UserDatasource', () => {
             });
         });
 
-        describe('Edge Test Cases', () => {
+        describe('Kasus Test Edge', () => {
             it('harus handle user email null', async () => {
                 // Act & Assert
                 await expect(datasource.findByUserEmail(null as any)).rejects.toThrow(

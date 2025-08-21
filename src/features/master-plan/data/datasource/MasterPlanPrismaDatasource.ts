@@ -1,43 +1,52 @@
 // src/features/master-plan/data/datasource/MasterPlanPrismaDatasource.ts
 
-import { PrismaService } from '../../../../core/services/prisma.service';
-import { MasterPlanEntity } from '../../domain/entity/MasterPlanEntity';
-
-import { PagingDataResponse, PagingRequestDto } from 'src/core/domain/DataTransferObject';
-
 import { Injectable } from '@nestjs/common';
-// import { MasterPlanPagingFilterDto } from '../../presentation/dto/MasterPlanPagingFilterDto';
+import { PrismaService } from '@/core/services/prisma.service';
+import { MasterPlanEntity } from '../../domain/entity/MasterPlanEntity';
+import { PagingDataResponse, PagingRequestDto} from '@/core/domain/DataTransferObject';
+
+import { PrismaWhereUtil } from '@/core/utils/prisma-where.util';
+import { PrismaSortUtil } from '@/core/utils/prisma-sort.util';
 
 @Injectable()
 export class MasterPlanPrismaDatasource {
-  constructor(private readonly prisma: PrismaService) {}
-
+  constructor(private readonly prisma: PrismaService) { }
 
   async findAll(
     filters: PagingRequestDto
   ): Promise<PagingDataResponse<MasterPlanEntity>> {
     const where: any = {};
+    const orderBy: any[] = [];
 
-    console.info({"type":"DATASOURCE",filters})
+    console.info({ "type": "DATASOURCE", filters })
 
-    if(filters.quickSearch) {
+    if (filters.quickSearch) {
       where.OR = [
         { description: { contains: filters.quickSearch, mode: 'insensitive' } }
       ];
     }
 
-    if(filters.search) {
-      where.AND = filters.search
+    if (filters.search) {
+      const prismaWhere = PrismaWhereUtil.buildWhere(filters.search);
+      console.log({ "prismaWhere": prismaWhere });
+      where.AND = prismaWhere;
+    }
+
+    if(filters.sort) {
+      const prismaSort = PrismaSortUtil.buildOrderBy(filters.sort)
+      orderBy.push(...prismaSort);
+      console.log({ "prismaSort": prismaSort,orderBy });
     }
 
     const page = filters.page
     const limit = filters.limit
-    
+
     const [rows, totalItems] = await Promise.all([
       this.prisma.plan.findMany({
         where,
         skip: ((page ?? 1) - 1) * (limit ?? 10),
         take: limit ?? 10,
+        orderBy: orderBy.length > 0 ? orderBy : undefined,
         // orderBy,
         // select,
       }),

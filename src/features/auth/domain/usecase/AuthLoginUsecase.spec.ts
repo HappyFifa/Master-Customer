@@ -9,7 +9,7 @@ import * as bcrypt from 'bcrypt';
 jest.mock('bcrypt');
 const mockedBcrypt = bcrypt as jest.Mocked<typeof bcrypt>;
 
-describe('LoginUseCase', () => {
+describe('AuthLoginUsecase', () => {
     let useCase: LoginUseCase;
     let userRepository: jest.Mocked<IUserRepository>;
 
@@ -49,7 +49,7 @@ describe('LoginUseCase', () => {
             validEmail,
         );
 
-        describe('Positive Test Cases', () => {
+        describe('Kasus Test Positif', () => {
             it('harus berhasil login dengan credentials yang valid', async () => {
                 // Arrange
                 const consoleSpy = jest.spyOn(console, 'info').mockImplementation();
@@ -152,7 +152,7 @@ describe('LoginUseCase', () => {
             });
         });
 
-        describe('Negative Test Cases', () => {
+        describe('Kasus Test Negatif', () => {
             it('harus throw UnauthorizedException ketika user tidak ditemukan', async () => {
                 // Arrange
                 userRepository.findByUsername.mockResolvedValue(null);
@@ -241,7 +241,7 @@ describe('LoginUseCase', () => {
             });
         });
 
-        describe('Edge Test Cases', () => {
+        describe('Kasus Test Edge', () => {
             it('harus handle email kosong', async () => {
                 // Arrange
                 userRepository.findByUsername.mockResolvedValue(null);

@@ -1,8 +1,7 @@
-import { Injectable, Inject, Logger } from '@nestjs/common';
-import { IMasterPlanRepository } from '../repository/IMasterPlanRepository';
-import { PagingDataResponse, PagingRequestDto, SearchDto } from 'src/core/domain/DataTransferObject';
-import { MasterPlanEntity } from '../entity/MasterPlanEntity';
-import { PrismaWhereUtil } from 'src/core/utils/prisma-where.util';
+import { Injectable, Inject } from '@nestjs/common';
+import { IMasterPlanRepository } from '@/features/master-plan/domain/repository/IMasterPlanRepository';
+import { PagingDataResponse, PagingRequestDto} from '@/core/domain/DataTransferObject';
+import { MasterPlanEntity } from '@/features/master-plan/domain/entity/MasterPlanEntity';
 
 @Injectable()
 export class MasterPlanPagingUsecase {
@@ -14,11 +13,7 @@ export class MasterPlanPagingUsecase {
   async execute(
     filters: PagingRequestDto
   ): Promise<PagingDataResponse<MasterPlanEntity>> {
-    const myFilters = Array.isArray(filters.search) ? filters.search : [];
-    const prismaWhere = PrismaWhereUtil.buildWhere(myFilters);
-    console.log({"prismaWhere": prismaWhere});
-    filters.search = prismaWhere;
-
+    console.info({ "type": "MasterPlanPagingUsecase", filters })
     return this.repository.findAll(filters);
   }
 
