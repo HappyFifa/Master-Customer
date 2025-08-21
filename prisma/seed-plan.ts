@@ -1,4 +1,4 @@
-import { PrismaClient, Prisma } from '../generated/prisma';
+import { PrismaClient, Prisma } from '@prisma/client';
 
 const prisma = new PrismaClient();
 
@@ -26,6 +26,83 @@ async function main() {
   });
 
   console.log('100 master plan berhasil dibuat!');
+
+  await prisma.function.createMany({
+    data: [
+      {
+        functionId: 'master',
+        functionNm: 'Master',
+        functionParentId:null,
+        functionSlug:'master',
+        functionActive: true,
+        functionOrder:0,
+        functionIcon:'master',
+        functionVisible:true,
+        createdDt: new Date(),
+        createdBy: 'seed-script',
+        changedBy: 'seed-script',
+        changedDt: new Date(),
+      },
+      {
+        functionId: 'master-plan',
+        functionNm: 'Master Plan',
+        functionParentId:'master',
+        functionSlug:'master-plan',
+        functionActive: true,
+        functionOrder:1,
+        functionIcon:'master-plan',
+        functionVisible:true,
+        createdDt: new Date(),
+        createdBy: 'seed-script',
+        changedBy: 'seed-script',
+        changedDt: new Date(),
+      },
+      {
+        functionId: 'self-service',
+        functionNm: 'Self Service',
+        functionParentId:null,
+        functionSlug:'self-service',
+        functionActive: true,
+        functionOrder:2,
+        functionIcon:'self-service',
+        functionVisible:true,
+        createdDt: new Date(),
+        createdBy: 'seed-script',
+        changedBy: 'seed-script',
+        changedDt: new Date(),
+      },
+      {
+        functionId: 'presence',
+        functionNm: 'Presence',
+        functionParentId:'self-service',
+        functionSlug:'presence',
+        functionActive: true,
+        functionOrder:3,
+        functionIcon:'presence',
+        functionVisible:true,
+        createdDt: new Date(),
+        createdBy: 'seed-script',
+        changedBy: 'seed-script',
+        changedDt: new Date(),
+      },
+      {
+        functionId: 'report',
+        functionNm: 'Report',
+        functionParentId:null,
+        functionSlug:'report',
+        functionActive: true,
+        functionOrder:4,
+        functionIcon:'master',
+        functionVisible:true,
+        createdDt: new Date(),
+        createdBy: 'seed-script',
+        changedBy: 'seed-script',
+        changedDt: new Date(),
+      },
+    ],
+    skipDuplicates: true,
+  });
+  console.log('master function berhasil dibuat!');
 }
 
 main()

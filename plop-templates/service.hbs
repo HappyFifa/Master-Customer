@@ -1,107 +1,75 @@
 // src/features/{{kebabCase name}}/{{kebabCase name}}.service.ts
 
 import { Injectable, Inject } from '@nestjs/common';
-{{#if (includes usecases "paging")}}
+
 import { {{pascalCase name}}PagingUsecase } from './domain/usecase/{{pascalCase name}}PagingUsecase';
-{{/if}}
-{{#if (includes usecases "create")}}
+
 import { {{pascalCase name}}CreateUsecase } from './domain/usecase/{{pascalCase name}}CreateUsecase';
-{{/if}}
-{{#if (includes usecases "update")}}
+
 import { {{pascalCase name}}UpdateUsecase } from './domain/usecase/{{pascalCase name}}UpdateUsecase';
-{{/if}}
-{{#if (includes usecases "delete")}}
+
 import { {{pascalCase name}}DeleteUsecase } from './domain/usecase/{{pascalCase name}}DeleteUsecase';
-{{/if}}
+
 import { Get{{pascalCase name}}ByIdUsecase } from './domain/usecase/Get{{pascalCase name}}ByIdUsecase';
 import { {{pascalCase name}}RequestDto } from './presentation/dto/{{pascalCase name}}RequestDto';
-{{#if (includes usecases "paging")}}
-import { {{pascalCase name}}PagingFilterDto } from './presentation/dto/{{pascalCase name}}PagingFilterDto';
-{{/if}}
+
+import { PagingDataResponse, PagingRequestDto } from 'src/core/domain/DataTransferObject';
+
 import { {{pascalCase name}}Entity } from './domain/entity/{{pascalCase name}}Entity';
 
 @Injectable()
 export class {{pascalCase name}}Service {
   constructor(
-    {{#if (includes usecases "paging")}}
+
     @Inject({{pascalCase name}}PagingUsecase)
     private readonly pagingUsecase: {{pascalCase name}}PagingUsecase,
-    {{/if}}
-    {{#if (includes usecases "create")}}
+
     @Inject({{pascalCase name}}CreateUsecase)
     private readonly createUsecase: {{pascalCase name}}CreateUsecase,
-    {{/if}}
-    {{#if (includes usecases "update")}}
+
     @Inject({{pascalCase name}}UpdateUsecase)
     private readonly updateUsecase: {{pascalCase name}}UpdateUsecase,
-    {{/if}}
-    {{#if (includes usecases "delete")}}
     @Inject({{pascalCase name}}DeleteUsecase)
     private readonly deleteUsecase: {{pascalCase name}}DeleteUsecase,
-    {{/if}}
     @Inject(Get{{pascalCase name}}ByIdUsecase)
     private readonly getByIdUsecase: Get{{pascalCase name}}ByIdUsecase,
   ) {}
 
-{{#if (includes usecases "paging")}}
-  async findAll(filters: {{pascalCase name}}PagingFilterDto) {
-    return this.pagingUsecase.execute(
-      filters.page || 1,
-      filters.limit || 10,
-      filters.search,
-      filters.sortBy,
-      filters.sortOrder,
-      filters.fields?.split(','),
-      filters
-    );
+ async paging(filters: PagingRequestDto): Promise<PagingDataResponse<{{pascalCase name}}Entity>> {
+    return this.pagingUsecase.execute(filters)
   }
-{{/if}}
 
   async findBy{{pascalCase uniqueKey}}({{uniqueKey}}: string) {
     return this.getByIdUsecase.execute({{uniqueKey}});
   }
 
-{{#if (includes usecases "create")}}
-  async create(createDto: {{pascalCase name}}RequestDto) {
-    // TODO: Map DTO to Entity
+// PLOP_CREATE_SERVICE_METHOD
+async create(dto: {{pascalCase name}}RequestDto): Promise<{{pascalCase name}}Entity>  {
     const entity = new {{pascalCase name}}Entity(
-      '', // Primary key will be generated
-      '', // Unique key will be generated
-      {{#each (split entityFields ",")}}
-      createDto.{{this}},
+      {{#each (parseEntityFields entityFieldsWithType)}}
+      dto.{{this.name}},
       {{/each}}
-      createDto.description || null,
-      createDto.isActive || true,
-      new Date(),
-      'system' // TODO: Get from auth context
     );
-    
     return this.createUsecase.execute(entity);
-  }
-{{/if}}
 
-{{#if (includes usecases "update")}}
-  async update({{uniqueKey}}: string, updateDto: {{pascalCase name}}RequestDto) {
-    // TODO: Get existing entity and update it
+  }
+
+async update(id: string, dto: {{pascalCase name}}RequestDto): Promise<{{pascalCase name}}Entity>  {
+    const existingEntity = await this.getByIdUsecase.execute(id);
+    if (!existingEntity) {
+      throw new Error('Entity not found'); // Or throw a more specific NotFoundException
+    }
+
     const entity = new {{pascalCase name}}Entity(
-      '', // Primary key from existing
-      {{uniqueKey}},
-      {{#each (split entityFields ",")}}
-      updateDto.{{this}},
+      {{#each (parseEntityFields entityFieldsWithType)}}
+      dto.{{this.name}} !== undefined ? dto.{{this.name}} : existingEntity.{{this.name}},
       {{/each}}
-      updateDto.description || null,
-      updateDto.isActive || true,
-      new Date(), // Created date from existing
-      'system' // Created by from existing
     );
-    
     return this.updateUsecase.execute(entity);
-  }
-{{/if}}
 
-{{#if (includes usecases "delete")}}
-  async delete({{uniqueKey}}: string) {
+  }
+
+async delete({{uniqueKey}}: string) {
     return this.deleteUsecase.execute({{uniqueKey}});
   }
-{{/if}}
 }

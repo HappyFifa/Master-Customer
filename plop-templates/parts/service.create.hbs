@@ -1,0 +1,11 @@
+{{#if (includes usecases "create")}}
+  async create(dto: {{pascalCase name}}RequestDto): Promise<{{pascalCase name}}Entity>  {
+    const entity = new {{pascalCase name}}Entity(
+      {{#each (parseEntityFields entityFieldsWithType)}}
+      dto.{{this.name}},
+      {{/each}}
+    );
+    return this.createUsecase.execute(entity);
+
+  }
+{{/if}}

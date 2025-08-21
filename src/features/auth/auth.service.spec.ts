@@ -79,7 +79,7 @@ describe('AuthService', () => {
             trial_days: 30,
         };
 
-        describe('Positive Test Cases', () => {
+        describe('Kasus Test Positif', () => {
             it('harus berhasil registrasi company dengan data valid', async () => {
                 // Arrange
                 const expectedCompanyEntity = new CompanyEntity(
@@ -198,7 +198,7 @@ describe('AuthService', () => {
             });
         });
 
-        describe('Negative Test Cases', () => {
+        describe('Kasus Test Negatif', () => {
             it('harus throw ConflictException ketika company email sudah ada', async () => {
                 // Arrange
                 const error = new ConflictException('Company email already exists');
@@ -245,7 +245,7 @@ describe('AuthService', () => {
             });
         });
 
-        describe('Edge Test Cases', () => {
+        describe('Kasus Test Edge', () => {
             it('harus handle DTO dengan nilai null', async () => {
                 // Arrange
                 const dtoWithNull = {
@@ -324,7 +324,7 @@ describe('AuthService', () => {
             validEmail,
         );
 
-        describe('Positive Test Cases', () => {
+        describe('Kasus Test Positif', () => {
             it('harus berhasil login dengan credentials valid', async () => {
                 // Arrange
                 const accessToken = 'access-token-123';
@@ -369,6 +369,7 @@ describe('AuthService', () => {
                     username: mockUser.username,
                     email: mockUser.email,
                     role: mockUser.role,
+                    company_id: mockUser.company_id,
                     iat: expect.any(Number),
                 };
                 expect(jwtService.sign).toHaveBeenCalledWith(expectedPayload);
@@ -454,7 +455,7 @@ describe('AuthService', () => {
             });
         });
 
-        describe('Negative Test Cases', () => {
+        describe('Kasus Test Negatif', () => {
             it('harus throw UnauthorizedException ketika user tidak ditemukan', async () => {
                 // Arrange
                 const error = new UnauthorizedException('Invalid credentials');
@@ -501,7 +502,7 @@ describe('AuthService', () => {
             });
         });
 
-        describe('Edge Test Cases', () => {
+        describe('Kasus Test Edge', () => {
             it('harus handle email kosong', async () => {
                 // Arrange
                 const error = new UnauthorizedException('Invalid credentials');
@@ -544,6 +545,7 @@ describe('AuthService', () => {
                     username: userWithoutEmail.username,
                     email: undefined,
                     role: userWithoutEmail.role,
+                    company_id: null,
                     iat: expect.any(Number),
                 });
                 expect(result).toEqual({
@@ -602,6 +604,7 @@ describe('AuthService', () => {
                     username: staffUser.username,
                     email: staffUser.email,
                     role: 'staff',
+                    company_id: staffUser.company_id,
                     iat: expect.any(Number),
                 });
             });

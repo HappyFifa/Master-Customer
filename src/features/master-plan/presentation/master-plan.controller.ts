@@ -20,14 +20,15 @@ export class MasterPlanController {
 
   @Get()
   @ApiOperation({ summary: 'Get all master plans with pagination, search, sorting, and filtering' })
-
   @ApiResponse({ status: 200, description: 'List of master plans' })
-  @UsePipes(new ValidationPipe({ transform: true, forbidNonWhitelisted: true }))
   async getAll(
     @Query() filters: PagingRequestDto,
   ) {
-    
-    // const allowedQueryParams = Object.keys(new MasterPlanPagingFilterDto());
+    console.info({
+      "type":"CONTROLLER",
+      "filters.search":filters,
+      "type of":`${typeof filters.search}`,
+    })   
 
     let pageNum = 1;
     let limitNum = 10;
@@ -43,33 +44,31 @@ export class MasterPlanController {
       ]);
     }
     // const selectedFields = filters.fields ? filters.fields.split(',') : undefined;
-    
-    console.info({"type":"CONTROLLER",filters})
-    
+
     return this.service.paging(filters);
   }
 
-  @Get(':id')
-  @ApiOperation({ summary: 'Get master plan by ID' })
-  @ApiParam({ name: 'id', type: String, description: 'Master plan ID' })
-  @ApiResponse({ status: 200, description: 'Master plan detail' })
-  @ApiResponse({ status: 404, description: 'Master plan not found' })
-  async getById(@Param('id') id: string) {
-    // TODO: mapping ke response DTO jika perlu
-    // return this.service.paging(1, 1, undefined, undefined, undefined, undefined, undefined, { planCd: id });
-    return this.service.paging({
-      page: 1,
-      limit: 1,
-      search: [{ field: 'planCd', operator: 'equals', value: id, type: 'string' }],
-    } as PagingRequestDto).then(data => {
-      if (data.data.length === 0) {
-        throw new BadRequestException('Master plan not found');
-      }
-      return data.data[0];
-    }).catch(err => {
-      throw new BadRequestException(err.message);
-    })
-  }
+  // @Get(':id')
+  // @ApiOperation({ summary: 'Get master plan by ID' })
+  // @ApiParam({ name: 'id', type: String, description: 'Master plan ID' })
+  // @ApiResponse({ status: 200, description: 'Master plan detail' })
+  // @ApiResponse({ status: 404, description: 'Master plan not found' })
+  // async getById(@Param('id') id: string) {
+  //   // TODO: mapping ke response DTO jika perlu
+  //   // return this.service.paging(1, 1, undefined, undefined, undefined, undefined, undefined, { planCd: id });
+  //   return this.service.paging({
+  //     page: 1,
+  //     limit: 1,
+  //     search: [{ field: 'planCd', operator: 'equals', value: id, type: 'string' }],
+  //   } as PagingRequestDto).then(data => {
+  //     if (data.data.length === 0) {
+  //       throw new BadRequestException('Master plan not found');
+  //     }
+  //     return data.data[0];
+  //   }).catch(err => {
+  //     throw new BadRequestException(err.message);
+  //   })
+  // }
 
   @Post()
   @ApiOperation({ summary: 'Create a new master plan' })

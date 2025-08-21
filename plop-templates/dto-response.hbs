@@ -2,40 +2,18 @@
 
 import { Expose, Type, Transform } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { IsOptional } from 'class-validator';
 
 export class {{pascalCase name}}ResponseDto {
-  @ApiProperty({ description: 'Primary key', example: '{{primaryKey}}_001' })
+  {{#each (parseEntityFields entityFieldsWithType)}}
+  {{#if this.isOptional}}@ApiPropertyOptional({ description: 'TODO: Add description for {{this.name}}', example: 'TODO: Add example' })
+  {{else}}@ApiProperty({ description: 'TODO: Add description for {{this.name}}', example: 'TODO: Add example' }){{/if}}
   @Expose()
-  {{lowerCase primaryKey}}: string;
-
-  @ApiProperty({ description: 'Unique identifier', example: 'uuid-string' })
-  @Expose()
-  {{uniqueKey}}: string;
-
-  {{#each (split entityFields ",")}}
-  @ApiProperty({ description: 'TODO: Add description for {{this}}', example: 'TODO: Add example' })
-  @Expose()
-  {{this}}: string;
+  {{#if this.isOptional}}@IsOptional(){{/if}}
+  {{#if this.isNullable}}@IsOptional(){{/if}}
+  {{this.name}}{{this.optionalChar}}: {{this.type}}{{this.nullableChar}};
 
   {{/each}}
-
-  @ApiPropertyOptional({ description: 'Description field', example: 'Some description' })
-  @Expose()
-  description?: string | null;
-
-  @ApiProperty({ description: 'Active status', example: true })
-  @Expose()
-  isActive: boolean;
-
-  @ApiProperty({ description: 'Creation date', example: '2024-01-01T00:00:00.000Z' })
-  @Expose()
-  @Transform(({ value }) => value?.toISOString())
-  createdDt: Date;
-
-  @ApiProperty({ description: 'Created by user', example: 'user123' })
-  @Expose()
-  createdBy: string;
-
   // TODO: Add more fields based on your entity requirements
   // Follow the same pattern as above for additional fields
 }

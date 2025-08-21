@@ -1,8 +1,8 @@
 // File: src/features/auth/data/datasource/UserDatasource.ts
 
 import { Injectable, InternalServerErrorException, Logger, BadRequestException, ConflictException } from '@nestjs/common';
-import { CompanyEntity, UserEntity } from '../../domain/entity/UserEntity';
-import { PrismaService } from '../../../../core/services/prisma.service';
+import { CompanyEntity, UserEntity } from '@/features/auth/domain/entity/UserEntity';
+import { PrismaService } from '@/core/services/prisma.service';
 
 // Database response interface for type safety
 interface DatabaseUser {

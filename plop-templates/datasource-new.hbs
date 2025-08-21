@@ -2,161 +2,137 @@
 
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '@/core/services/prisma.service';
-import { {{pascalCase name}}Entity } from '@/features/{{kebabCase name}}/domain/entity/{{pascalCase name}}Entity';
-import { PagingDataResponse } from '@/core/domain/DataTransferObject';
+import { {{pascalCase name}}Entity as Entity} from '@/features/{{kebabCase name}}/domain/entity/{{pascalCase name}}Entity';
+import { PagingDataResponse, PagingRequestDto } from '@/core/domain/DataTransferObject';
+
+import { PrismaWhereUtil } from '@/core/utils/prisma-where.util';
+import { PrismaSortUtil } from '@/core/utils/prisma-sort.util';
 
 @Injectable()
 export class {{pascalCase name}}PrismaDatasource {
   constructor(private readonly prisma: PrismaService) {}
 
-  async findAll(
-    page: number,
-    limit: number,
-    search?: string,
-    sortBy?: string,
-    sortOrder?: 'asc' | 'desc',
-    selectedFields?: string[],
-    filters?: any,
-  ): Promise<PagingDataResponse<{{pascalCase name}}Entity>> {
-    const skip = (page - 1) * limit;
+async findAll(
+    filters: PagingRequestDto,
+  ): Promise<PagingDataResponse<Entity>> {
     const where: any = {};
+    const orderBy: any[] = [];
 
     // Apply search
-    if (search) {
+    if (filters.quickSearch) {
       where.OR = [
-        {{#each (split searchableFields ",")}}
-        { {{lowerCase this}}: { contains: search, mode: 'insensitive' } },
+        {{#each (split quickSearchField ",")}}
+        { {{lowerCase this}}: { contains: filters.quickSearch, mode: 'insensitive' } },
         {{/each}}
       ];
     }
 
     // Apply filters
-    if (filters) {
-      {{#each (split searchableFields ",")}}
-      if (filters.{{lowerCase this}}) {
-        where.{{lowerCase this}} = { contains: filters.{{lowerCase this}}, mode: 'insensitive' };
-      }
-      {{/each}}
+    if (filters.search) {
+      const prismaWhere = PrismaWhereUtil.buildWhere(filters.search);
+      where.AND = prismaWhere;
+    }
 
-      if (filters.isActive !== undefined) {
-        where.isActive = filters.isActive;
-      }
+    if(filters.sort) {
+      const prismaSort = PrismaSortUtil.buildOrderBy(filters.sort)
+      orderBy.push(...prismaSort);
     }
 
     // Build select object
-    const select = selectedFields ? 
+    {{!-- const select = selectedFields ? 
       Object.fromEntries(selectedFields.map(field => [field, true])) : 
-      undefined;
+      undefined; --}}
 
-    const [data, total] = await Promise.all([
+    const page = filters.page
+    const limit = filters.limit
+
+    const [data, totalItems] = await Promise.all([
       this.prisma.{{tableName}}.findMany({
         where,
-        select,
-        skip,
+        {{!-- select, --}}
+        skip: ((page ?? 1) - 1) * (limit ?? 10),
         take: limit,
-        orderBy: sortBy ? { [sortBy]: sortOrder } : undefined,
+        orderBy: orderBy.length > 0 ? orderBy : undefined,
       }),
       this.prisma.{{tableName}}.count({ where }),
     ]);
 
-    const mappedData = data.map(item => new {{pascalCase name}}Entity(
-      item.{{lowerCase primaryKey}},
-      item.{{uniqueKey}},
-      {{#each (split entityFields ",")}}
-      {{this}},
+    const totalPages = Math.ceil(totalItems / (limit ?? 10));
+    const mappedData = data.map(item => new Entity(
+      {{#each (parseEntityFields entityFieldsWithType)}}
+      {{formatFieldForEntity this}},
       {{/each}}
-      item.description,
-      item.isActive,
-      item.createdDt,
-      item.createdBy
     ));
 
     return {
       data: mappedData,
-      meta: {
-        total,
-        page,
-        limit,
-        totalPages: Math.ceil(total / limit),
-      },
+      totalItems, currentPage: filters.page ?? 1, totalPages
     };
   }
 
-  async findById(id: string): Promise<{{pascalCase name}}Entity | null> {
+  async findById(id: string): Promise<Entity | null> {
     const item = await this.prisma.{{tableName}}.findUnique({
       where: { {{uniqueKey}}: id },
     });
 
     if (!item) return null;
 
-    return new {{pascalCase name}}Entity(
-      item.{{lowerCase primaryKey}},
-      item.{{uniqueKey}},
-      {{#each (split entityFields ",")}}
-      {{this}},
+    return new Entity(
+      {{#each (parseEntityFields entityFieldsWithType)}}
+      {{formatFieldForEntity this}},
       {{/each}}
-      item.description,
-      item.isActive,
-      item.createdDt,
-      item.createdBy
     );
   }
-
-  async create(entity: {{pascalCase name}}Entity): Promise<{{pascalCase name}}Entity> {
-    const created = await this.prisma.{{tableName}}.create({
+async create(entity: Entity): Promise<Entity> {
+    const item = await this.prisma.{{tableName}}.create({
       data: {
         // TODO: Map entity properties to database fields
-        {{#each (split entityFields ",")}}
-        {{this}}: entity.{{this}},
+        {{#each (parseEntityFields entityFieldsWithType)}}
+        {{this.name}}: entity.{{this.name}},
         {{/each}}
-        description: entity.description,
-        isActive: entity.isActive,
-        createdBy: entity.createdBy,
       },
     });
 
-    return new {{pascalCase name}}Entity(
-      created.{{lowerCase primaryKey}},
-      created.{{uniqueKey}},
-      {{#each (split entityFields ",")}}
-      created.{{this}},
+    return new Entity(
+      {{#each (parseEntityFields entityFieldsWithType)}}
+      {{formatFieldForEntity this}},
       {{/each}}
-      created.description,
-      created.isActive,
-      created.createdDt,
-      created.createdBy
-    );
-  }
-
-  async update(entity: {{pascalCase name}}Entity): Promise<{{pascalCase name}}Entity> {
-    const updated = await this.prisma.{{tableName}}.update({
+    );}
+async update(entity: Entity): Promise<Entity> {
+    try{
+    const item = await this.prisma.{{tableName}}.update({
       where: { {{uniqueKey}}: entity.{{uniqueKey}} },
       data: {
         // TODO: Map entity properties to database fields
-        {{#each (split entityFields ",")}}
-        {{this}}: entity.{{this}},
+        {{#each (parseEntityFields entityFieldsWithType)}}
+        {{this.name}}: entity.{{this.name}},
         {{/each}}
-        description: entity.description,
-        isActive: entity.isActive,
       },
     });
 
-    return new {{pascalCase name}}Entity(
-      updated.{{lowerCase primaryKey}},
-      updated.{{uniqueKey}},
-      {{#each (split entityFields ",")}}
-      updated.{{this}},
+    return new Entity(
+      {{#each (parseEntityFields entityFieldsWithType)}}
+      {{formatFieldForEntity this}},
       {{/each}}
-      updated.description,
-      updated.isActive,
-      updated.createdDt,
-      updated.createdBy
-    );
+    );  } catch (err: any) {
+      if (err.code === 'P2025') {
+        const { HttpException, NotFoundException } = require('@nestjs/common');
+        throw new (NotFoundException || HttpException)(`Master plan with id ${entity.planCd} not found`, 404);
+      }
+      throw err;
+    }
   }
-
-  async delete(id: string): Promise<void> {
+async delete(id: string): Promise<void> {
+    try {
     await this.prisma.{{tableName}}.delete({
       where: { {{uniqueKey}}: id },
     });
+    } catch (err: any) {
+      if (err.code === 'P2025') {
+        const { HttpException, NotFoundException } = require('@nestjs/common');
+        throw new (NotFoundException || HttpException)(`Master plan with id ${id} not found`, 404);
+      }
+      throw err;
+    }
   }
 }
