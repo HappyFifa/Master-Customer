@@ -1,5 +1,6 @@
 import { Module } from "@nestjs/common";
 import { TestMinioController } from "./test-minio.controller";
+import { AuthModule } from "../auth/auth.module";
 import { TestMinioService } from "./test-minio.service";
 import { TestMinioUploadObjectUsecase } from "./domain/usecase/TestMinioUploadObjectUsecase";
 import { TestMinioGetObjectUrlUsecase } from "./domain/usecase/TestMinioGetObjectUrlUsecase";
@@ -9,7 +10,7 @@ import { TestMinioDatasource } from "./data/datasource/TestMinioDatasource";
 import { MinIOService } from "../../core/services/minio.service";
 
 @Module({
-    imports: [],
+    imports: [AuthModule],
     controllers: [TestMinioController],
     providers: [
         MinIOService,
