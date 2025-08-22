@@ -17,7 +17,7 @@ import { MasterPlanModule } from './features/master-plan/presentation/master-pla
     AuthModule,
     TestMessageModule,
     TestMinioModule,
-    MasterPlanModule
+    // MasterPlanModule
     // ,TestModule
     ],
   controllers: [AppController],

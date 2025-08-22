@@ -1,5 +1,3 @@
-DROP FUNCTION core.get_function_tree_optimized()
-
 CREATE OR REPLACE FUNCTION core.rbac_menu()
 RETURNS JSONB AS $$
 WITH RECURSIVE function_tree AS (

@@ -6,7 +6,7 @@ datasource db {
   provider          = "postgresql"
   url               = env("DATABASE_URL")
   shadowDatabaseUrl = env("SHADOW_DATABASE_URL")
-  schemas           = ["company", "core", "public"]
+  schemas           = ["company", "core", "public","tms"]
 }
 
 enum RoleCd {
@@ -271,4 +271,18 @@ model RoleAuth {
   @@index([companyId, roleId], name: "idx_company_role")
   @@map("tb_m_role_auth")
   @@schema("core")
+}
+
+model TmsDriver{
+  driverId String @id @map("driver_id")
+  driverNm String @map("driver_nm")
+  driverPhone String @map("driver_phone")
+  driverAttribute Json? @map("driver_attribute")
+  createdBy String @map("created_by")
+  createdDt DateTime @default(now()) @map("created_dt")
+  changedBy String @map("changed_by")
+  changedDt DateTime @default(now()) @map("changed_dt")
+
+  @@map("tb_m_driver")
+  @@schema("tms")
 }
