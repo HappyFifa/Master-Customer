@@ -6,7 +6,7 @@ datasource db {
   provider          = "postgresql"
   url               = env("DATABASE_URL")
   shadowDatabaseUrl = env("SHADOW_DATABASE_URL")
-  schemas           = ["company", "core", "public","tms"]
+  schemas           = ["company", "core", "public", "tms"]
 }
 
 enum RoleCd {
@@ -258,7 +258,7 @@ model RoleAuth {
   roleId     String   @map("role_id")
   companyId  String   @map("company_id") // Tambahkan field companyId
   functionId String   @map("function_id")
-  features Json? @map("features")
+  features   Json?    @map("features")
   createdDt  DateTime @default(now()) @map("created_dt")
   createdBy  String   @map("created_by")
 
@@ -273,16 +273,116 @@ model RoleAuth {
   @@schema("core")
 }
 
-model TmsDriver{
-  driverId String @id @map("driver_id")
-  driverNm String @map("driver_nm")
-  driverPhone String @map("driver_phone")
-  driverAttribute Json? @map("driver_attribute")
-  createdBy String @map("created_by")
-  createdDt DateTime @default(now()) @map("created_dt")
-  changedBy String @map("changed_by")
-  changedDt DateTime @default(now()) @map("changed_dt")
 
+/* === (TMS) === */
+model TmsDriver {
+  driverId        String   @unique @map("driver_id") @db.VarChar(20)
+  driverNm        String   @map("driver_nm") @db.VarChar(50)
+  driverPhone     String   @map("driver_phone") @db.VarChar(36)
+  driverAttribute Json?    @map("driver_attribute")
+  /**
+   * \[
+   * {"field":"join_dt","type":"date","label":"","value":""},
+   * {"field":"resign_dt","type":"date","label":"","value":""},
+   * {"field":"biz","type":"date","label":"","value":""},
+   * {"field":"sim","type":"date","value":"","value":""},
+   * {"field":"sio","type":"date","value":""}
+   * \]
+   */
+  createdBy       String   @map("created_by") @db.VarChar(36)
+  createdDt       DateTime @default(now()) @map("created_dt")
+  changedBy       String   @map("changed_by") @db.VarChar(36)
+  changedDt       DateTime @default(now()) @map("changed_dt")
+
+  @@id([driverId], map: "pk_tms_driver")
   @@map("tb_m_driver")
+  @@schema("tms")
+}
+
+model TmsVehicle {
+  vehicleId        String   @unique @map("vehicle_id") @db.VarChar(20)
+  vehicleRegNo     String   @unique @map("vehicle_regno") @db.VarChar(50)
+  vehicleNm        String   @map("vehicle_nm") @db.VarChar(50)
+  vehicleAttribute Json?    @map("vehicle_attribute")
+  /**
+   * \[
+   * {"field":"stnk","type":"date","value":""},
+   * {"field":"tax","type":"date","value":""},
+   * {"field":"keur","type":"date","value":""},
+   * {"field":"sipa","type":"date","value":""},
+   * {"field":"ibm","type":"date","value":""},
+   * {"field":"fuel","type":"number","value":""},
+   * {"field":"odometer","type":"number","value":""}
+   * \]
+   */
+  createdBy        String   @map("created_by") @db.VarChar(36)
+  createdDt        DateTime @default(now()) @map("created_dt")
+  changedBy        String   @map("changed_by") @db.VarChar(36)
+  changedDt        DateTime @default(now()) @map("changed_dt")
+
+  @@id([vehicleId], map: "pk_tms_vehicle")
+  @@map("tb_m_vehicle")
+  @@schema("tms")
+}
+
+model TmsArea {
+  areaId    String   @unique @map("area_id") @db.VarChar(20)
+  areaNm    String   @map("area_nm") @db.VarChar(50)
+  createdBy String   @map("created_by") @db.VarChar(36)
+  createdDt DateTime @default(now()) @map("created_dt")
+  changedBy String   @map("changed_by") @db.VarChar(36)
+  changedDt DateTime @default(now()) @map("changed_dt")
+  tmsLogisticPoint TmsLogisticPoint[]
+
+  @@id([areaId], map: "pk_tms_area")
+  @@map("tb_m_area")
+  @@schema("tms")
+}
+
+
+model TmsLogisticPoint{
+  logisticPointId String @unique @db.VarChar(20) @map("lp_id")
+  logisticPointNm String @db.VarChar(50) @map("lp_nm")
+  logisticPointAddr String @db.VarChar(100) @map("lp_addr")
+  logisticPointColor String @db.VarChar(20) @map("lp_color") 
+  areaId String @db.VarChar(20) @map("area_id")
+  geofenceId String? @db.VarChar(36) @map("geofence_id")
+  remark String? @db.VarChar(255) @map("remark")
+  createdBy String   @map("created_by") @db.VarChar(36)
+  createdDt DateTime @default(now()) @map("created_dt")
+  changedBy String   @map("changed_by") @db.VarChar(36)
+  changedDt DateTime @default(now()) @map("changed_dt")
+  area TmsArea @relation(fields: [areaId], references: [areaId])
+
+  @@id([logisticPointId], map: "pk_tms_logistic_point")
+  @@map("tb_m_logistic_point")
+  @@schema("tms")
+}
+
+model TmsCustomer{
+  customerId String @unique @db.VarChar(20) @map("customer_id")
+  customerNm String @db.VarChar(50) @map("customer_nm")
+  createdBy String   @map("created_by") @db.VarChar(36)
+  createdDt DateTime @default(now()) @map("created_dt")
+  changedBy String   @map("changed_by") @db.VarChar(36)
+  changedDt DateTime @default(now()) @map("changed_dt")
+  
+
+  @@id([customerId], map: "pk_tms_customer")
+  @@map("tb_m_customer")
+  @@schema("tms")
+}
+
+model TmsPlant{
+  plantId String @unique @db.VarChar(20) @map("plant_id")
+  plantNm String @db.VarChar(50) @map("plant_nm")
+  createdBy String   @map("created_by") @db.VarChar(36)
+  createdDt DateTime @default(now()) @map("created_dt")
+  changedBy String   @map("changed_by") @db.VarChar(36)
+  changedDt DateTime @default(now()) @map("changed_dt")
+  
+
+  @@id([plantId], map: "pk_tms_plant")
+  @@map("tb_m_plant")
   @@schema("tms")
 }
