@@ -15,27 +15,39 @@ export class MasterPlanPrismaDatasource {
   async findAll(
     filters: PagingRequestDto
   ): Promise<PagingDataResponse<MasterPlanEntity>> {
+    try {
     const where: any = {};
     const orderBy: any[] = [];
 
-    console.info({ "type": "DATASOURCE", filters })
-
-    if (filters.quickSearch) {
+    // Handle quickSearch and search combination
+    if (filters.quickSearch && filters.search) {
+      // Combine quickSearch with advanced search using AND
+      const quickSearchClause = {
+        OR: [
+          // { planCd: { contains: filters.quickSearch, mode: 'insensitive' } },
+          // { planNm: { contains: filters.quickSearch, mode: 'insensitive' } },
+          { description: { contains: filters.quickSearch, mode: 'insensitive' } }
+        ]
+      };
+      
+      const searchClause = PrismaWhereUtil.buildWhere(filters.search);
+      where.AND = [quickSearchClause, searchClause];
+      
+    } else if (filters.quickSearch) {
+      // Only quickSearch
       where.OR = [
+        { planCd: { contains: filters.quickSearch, mode: 'insensitive' } },
+        { planNm: { contains: filters.quickSearch, mode: 'insensitive' } },
         { description: { contains: filters.quickSearch, mode: 'insensitive' } }
       ];
-    }
-
-    if (filters.search) {
-      const prismaWhere = PrismaWhereUtil.buildWhere(filters.search);
-      console.log({ "prismaWhere": prismaWhere });
-      where.AND = prismaWhere;
-    }
-
-    if(filters.sort) {
+      
+    } else if (filters.search) {
+      // Only advanced search
+      const searchClause = PrismaWhereUtil.buildWhere(filters.search);
+      Object.assign(where, searchClause);
+    }    if(filters.sort) {
       const prismaSort = PrismaSortUtil.buildOrderBy(filters.sort)
       orderBy.push(...prismaSort);
-      console.log({ "prismaSort": prismaSort,orderBy });
     }
 
     const page = filters.page
@@ -67,6 +79,12 @@ export class MasterPlanPrismaDatasource {
       row.createdBy
     ));
     return { data, totalItems, currentPage: filters.page ?? 1, totalPages };
+    
+    } catch (error) {
+      console.error('💥 Critical error in findAll method:', error);
+      console.error('Stack trace:', error.stack);
+      throw error;
+    }
   }
 
   async findById(id: string): Promise<MasterPlanEntity | null> {
