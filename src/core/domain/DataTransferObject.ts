@@ -98,15 +98,19 @@ export class PagingRequestDto {
 ]`
   })
   @IsOptional()
-  @IsArray()
-  @ValidateNested({ each: true })
-  @Type(() => SearchDto)
   @Transform(({ value }) => {
     if (typeof value === 'string') {
       try {
-        return JSON.parse(value);
+        // Decode URL encoding first, then parse JSON
+        const decodedValue = decodeURIComponent(value);
+        return JSON.parse(decodedValue);
       } catch {
-        return [];
+        // If decoding fails, try direct JSON parsing
+        try {
+          return JSON.parse(value);
+        } catch {
+          return [];
+        }
       }
     }
     return value;
@@ -122,15 +126,19 @@ export class PagingRequestDto {
 ]`
   })
   @IsOptional()
-  @IsArray()
-  @ValidateNested({ each: true })
-  @Type(() => SortDto)
   @Transform(({ value }) => {
     if (typeof value === 'string') {
       try {
-        return JSON.parse(value);
+        // Decode URL encoding first, then parse JSON
+        const decodedValue = decodeURIComponent(value);
+        return JSON.parse(decodedValue);
       } catch {
-        return [];
+        // If decoding fails, try direct JSON parsing
+        try {
+          return JSON.parse(value);
+        } catch {
+          return [];
+        }
       }
     }
     return value;

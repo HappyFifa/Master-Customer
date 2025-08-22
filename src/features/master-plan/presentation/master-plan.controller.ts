@@ -24,12 +24,6 @@ export class MasterPlanController {
   async getAll(
     @Query() filters: PagingRequestDto,
   ) {
-    console.info({
-      "type":"CONTROLLER",
-      "filters.search":filters,
-      "type of":`${typeof filters.search}`,
-    })   
-
     let pageNum = 1;
     let limitNum = 10;
     if (filters.page !== undefined && filters.page !== null) {
