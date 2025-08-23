@@ -35,16 +35,18 @@ enum SubscriptionSts {
 }
 
 model Plan {
-  planCd       String   @id @map("plan_cd")
-  planNm       String   @map("plan_nm")
-  description  String?  @map("description")
-  userLimit    Int      @map("user_limit")
-  storageLimit Int      @map("storage_limit")
-  price        Decimal  @map("price")
+  planCd       String   @id @db.VarChar(25) @map("plan_cd")
+  planNm       String   @db.VarChar(255) @map("plan_nm")
+  description  String?  @db.VarChar(255) @default("") @map("description")
+  userLimit    Int      @default(0) @map("user_limit")
+  storageLimit Int      @default(0) @map("storage_limit")
+  price        Decimal  @default(0) @map("price")
   isTrial      Boolean  @default(false) @map("is_trial")
   isActive     Boolean  @default(true) @map("is_active")
   createdDt    DateTime @default(now()) @map("created_dt")
-  createdBy    String   @map("created_by")
+  createdBy    String   @db.VarChar(50) @map("created_by")
+  changedDt    DateTime? @map("changed_dt")
+  changedBy    String? @db.VarChar(50) @map("changed_by")
 
   companies Company[] // 1:N ke Company
 
@@ -54,22 +56,22 @@ model Plan {
 
 model Company {
   companyId       String          @id @default(uuid()) @map("company_id")
-  companyNm       String          @map("company_nm")
-  companyEmail    String          @map("company_email")
-  companyPhone    String?         @map("company_phone")
-  domainUrl       String          @unique @map("domain_url")
-  logoUrl         String?         @map("logo_url")
-  planCd          String          @map("plan_cd")
+  companyNm       String          @db.VarChar(50) @map("company_nm")
+  companyEmail    String          @db.VarChar(100) @map("company_email")
+  companyPhone    String?         @db.VarChar(20) @map("company_phone")
+  domainUrl       String          @unique @db.VarChar(100) @map("domain_url")
+  logoUrl         String?         @db.VarChar(255) @map("logo_url")
+  planCd          String          @db.VarChar(25) @map("plan_cd")
   trialStartDt    DateTime        @map("trial_start_dt")
   trialEndDt      DateTime        @map("trial_end_dt")
   subscriptionSts SubscriptionSts @map("subscription_sts")
   createdDt       DateTime        @default(now()) @map("created_dt")
   createdBy       String          @map("created_by")
   changedDt       DateTime?       @map("changed_dt")
-  changedBy       String?         @map("changed_by")
+  changedBy       String?         @db.VarChar(50) @map("changed_by")
   isDeleted       Boolean         @default(false) @map("is_deleted")
   deletedDt       DateTime?       @map("deleted_dt")
-  deletedBy       String?         @map("deleted_by")
+  deletedBy       String?         @db.VarChar(50) @map("deleted_by")
 
   plan             Plan               @relation(fields: [planCd], references: [planCd])
   users            User[]             @relation("CompanyUsers")
@@ -85,12 +87,12 @@ model Company {
 
 model User {
   userId       String    @id @default(uuid()) @map("user_id")
-  companyId    String    @map("company_id")
-  email        String    @unique @map("email")
-  username     String?   @map("username")
+  companyId    String    @db.VarChar(50) @map("company_id")
+  email        String    @unique @db.VarChar(100) @map("email")
+  username     String?   @db.VarChar(50) @map("username")
   passwordHash String    @map("password_hash")
-  fullName     String    @map("full_name")
-  phone        String?   @map("phone")
+  fullName     String    @db.VarChar(50) @map("full_name")
+  phone        String?   @db.VarChar(20) @map("phone")
   roleCd       RoleCd    @map("role_cd")
   isVerified   Boolean   @default(false) @map("is_verified")
   lastLoginDt  DateTime? @map("last_login_dt")
@@ -111,11 +113,14 @@ model User {
 
 model EmailVerification {
   tokenId   String   @id @default(uuid()) @map("token_id")
-  userId    String   @map("user_id")
-  token     String   @map("token")
+  userId    String   @db.VarChar(50) @map("user_id")
+  token     String   @db.VarChar(255) @map("token")
   expiredDt DateTime @map("expired_dt")
   used      Boolean  @default(false) @map("used")
   createdDt DateTime @default(now()) @map("created_dt")
+  createdBy String   @db.VarChar(50) @map("created_by")
+  changedDt DateTime? @map("changed_dt")
+  changedBy String?   @db.VarChar(50) @map("changed_by")
 
   user User @relation("UserEmailVerifications", fields: [userId], references: [userId])
 
@@ -125,7 +130,7 @@ model EmailVerification {
 
 model OnboardingStep {
   progressId  String    @id @default(uuid()) @map("progress_id")
-  companyId   String    @map("company_id")
+  companyId   String    @db.VarChar(50) @map("company_id")
   stepCd      StepCd    @map("step_cd")
   isCompleted Boolean   @default(false) @map("is_completed")
   completedDt DateTime? @map("completed_dt")
@@ -138,11 +143,13 @@ model OnboardingStep {
 
 model Branch {
   branchId   String   @id @default(uuid()) @map("branch_id")
-  companyId  String   @map("company_id")
-  branchNm   String   @map("branch_nm")
-  branchAddr String?  @map("branch_addr")
+  companyId  String   @db.VarChar(50) @map("company_id")
+  branchNm   String   @db.VarChar(50) @map("branch_nm")
+  branchAddr String?  @db.VarChar(255) @map("branch_addr")
   createdDt  DateTime @default(now()) @map("created_dt")
-  createdBy  String   @map("created_by")
+  createdBy  String   @db.VarChar(50) @map("created_by")
+  changedDt  DateTime? @map("changed_dt")
+  changedBy  String?   @db.VarChar(50) @map("changed_by")
 
   company Company @relation("CompanyBranches", fields: [companyId], references: [companyId])
 
@@ -152,9 +159,12 @@ model Branch {
 
 model Division {
   divisionId String   @id @default(uuid()) @map("division_id")
-  companyId  String   @map("company_id")
-  divisionNm String   @map("division_nm")
+  companyId  String   @db.VarChar(50) @map("company_id")
+  divisionNm String   @db.VarChar(50) @map("division_nm")
   createdDt  DateTime @default(now()) @map("created_dt")
+  createdBy  String   @db.VarChar(50) @map("created_by")
+  changedDt  DateTime? @map("changed_dt")
+  changedBy  String?   @db.VarChar(50) @map("changed_by")
 
   company Company @relation("CompanyDivisions", fields: [companyId], references: [companyId])
 
@@ -164,10 +174,10 @@ model Division {
 
 model SubscriptionLog {
   logId      String    @id @default(uuid()) @map("log_id")
-  companyId  String    @map("company_id")
-  planCd     String    @map("plan_cd")
-  paymentRef String?   @map("payment_ref")
-  status     String    @map("status") // success, failed, pending
+  companyId  String    @db.VarChar(50) @map("company_id")
+  planCd     String    @db.VarChar(50) @map("plan_cd")
+  paymentRef String?   @db.VarChar(255) @map("payment_ref")
+  status     String    @db.VarChar(50) @map("status") // success, failed, pending
   paidAmount Decimal   @map("paid_amount")
   paidAt     DateTime? @map("paid_at")
   company    Company   @relation("CompanySubscriptionLogs", fields: [companyId], references: [companyId])
@@ -178,11 +188,12 @@ model SubscriptionLog {
 
 model CompanyChangeLog {
   logId     String  @id @default(uuid()) @map("log_id")
-  companyId String  @map("company_id")
-  fieldNm   String  @map("field_nm")
-  oldValue  String? @map("old_value")
-  newValue  String? @map("new_value")
-  changedBy String  @map("changed_by")
+  companyId String  @db.VarChar(50) @map("company_id")
+  fieldNm   String  @db.VarChar(50) @map("field_nm")
+  oldValue  String? @db.VarChar(255) @map("old_value")
+  newValue  String? @db.VarChar(255) @map("new_value")
+  changedBy String  @db.VarChar(50) @map("changed_by")
+  changedDt DateTime @default(now()) @map("changed_dt")
   company   Company @relation("CompanyChangeLogs", fields: [companyId], references: [companyId])
 
   @@map("tb_h_company_change_log")
@@ -192,17 +203,17 @@ model CompanyChangeLog {
 // Core schema Begin
 model Function {
   functionId       String   @id @default(uuid()) @map("function_id")
-  functionParentId String?  @map("function_parent_id")
-  functionNm       String   @map("function_nm")
-  functionSlug     String?  @map("function_slug")
+  functionParentId String?  @db.VarChar(50) @map("function_parent_id")
+  functionNm       String   @db.VarChar(50) @map("function_nm")
+  functionSlug     String?  @db.VarChar(50) @map("function_slug")
   functionActive   Boolean  @default(true) @map("function_active")
   functionOrder    Int      @default(0) @map("function_order")
-  functionIcon     String?  @map("function_icon")
+  functionIcon     String?  @db.VarChar(50) @map("function_icon")
   functionVisible  Boolean  @default(false) @map("function_visible")
   createdDt        DateTime @default(now()) @map("created_dt")
-  createdBy        String   @map("created_by")
+  createdBy        String   @db.VarChar(50) @map("created_by")
   changedDt        DateTime @default(now()) @map("changed_dt")
-  changedBy        String   @map("changed_by")
+  changedBy        String   @db.VarChar(50) @map("changed_by")
 
   functionFeatures FunctionFeature[]
   roleAuths        RoleAuth[]        @relation(name: "RoleAuthFunction") // Tambahkan ini
@@ -216,17 +227,17 @@ model Function {
 
 model FunctionFeature {
   functionFeatureId    String   @id @default(uuid()) @map("function_feature_id")
-  functionId           String   @map("function_id")
-  featureNm            String   @map("feature_nm")
-  featuerElementId     String   @map("feature_element_id")
-  featureElementNm     String   @map("feature_element_nm")
-  featureElementType   String   @map("feature_element_type")
-  featureElementIcon   String   @map("feature_element_icon")
-  featureElementAction String   @map("feature_element_action")
+  functionId           String   @db.VarChar(50) @map("function_id")
+  featureNm            String   @db.VarChar(50) @map("feature_nm")
+  featuerElementId     String   @db.VarChar(50) @map("feature_element_id")
+  featureElementNm     String   @db.VarChar(50) @map("feature_element_nm")
+  featureElementType   String   @db.VarChar(50) @map("feature_element_type")
+  featureElementIcon   String   @db.VarChar(50) @map("feature_element_icon")
+  featureElementAction String   @db.VarChar(50) @map("feature_element_action")
   createdDt            DateTime @default(now()) @map("created_dt")
-  createdBy            String   @map("created_by")
+  createdBy            String   @db.VarChar(50) @map("created_by")
   changedDt            DateTime @default(now()) @map("changed_dt")
-  changedBy            String   @map("changed_by")
+  changedBy            String   @db.VarChar(50) @map("changed_by")
 
   function Function @relation(fields: [functionId], references: [functionId])
 
@@ -240,12 +251,14 @@ model FunctionFeature {
 // ... existing code ...
 
 model Role {
-  roleId    String   @map("role_id")
-  companyId String   @map("company_id")
-  roleNm    String   @map("role_nm")
-  roleDesc  String?  @map("role_desc")
+  roleId    String   @db.VarChar(50) @map("role_id")
+  companyId String   @db.VarChar(50) @map("company_id")
+  roleNm    String   @db.VarChar(50) @map("role_nm")
+  roleDesc  String?  @db.VarChar(255) @map("role_desc")
   createdDt DateTime @default(now()) @map("created_dt")
-  createdBy String   @map("created_by")
+  createdBy String   @db.VarChar(50) @map("created_by")
+  changedDt DateTime @default(now()) @map("changed_dt")
+  changedBy String   @db.VarChar(50) @map("changed_by")
 
   RoleAuth RoleAuth[] // Add this line for the inverse relation
 
@@ -255,12 +268,14 @@ model Role {
 }
 
 model RoleAuth {
-  roleId     String   @map("role_id")
-  companyId  String   @map("company_id") // Tambahkan field companyId
-  functionId String   @map("function_id")
+  roleId     String   @db.VarChar(50) @map("role_id")
+  companyId  String   @db.VarChar(50) @map("company_id") // Tambahkan field companyId
+  functionId String   @db.VarChar(50) @map("function_id")
   features Json? @map("features")
   createdDt  DateTime @default(now()) @map("created_dt")
-  createdBy  String   @map("created_by")
+  createdBy  String   @db.VarChar(50) @map("created_by")
+  changedDt  DateTime @default(now()) @map("changed_dt")
+  changedBy  String   @db.VarChar(50) @map("changed_by")
 
   role     Role     @relation(fields: [roleId, companyId], references: [roleId, companyId])
   function Function @relation(fields: [functionId], references: [functionId], name: "RoleAuthFunction")
@@ -272,3 +287,8 @@ model RoleAuth {
   @@map("tb_m_role_auth")
   @@schema("core")
 }
+
+/*=== (PERSONALIA 2.0) ===*/
+
+
+/*=== (TMS) ===*/
