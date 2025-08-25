@@ -10,6 +10,7 @@ import { ConfigModule } from '@nestjs/config';
 import { TestMessageModule } from './features/test-message/test-message.module';
 import { TestMinioModule } from './features/test-minio/test-minio.module';
 import { MasterPlanModule } from './features/master-plan/presentation/master-plan.module';
+import { PlantModule } from './features/plant/presentation/plant.module';
 
 @Module({
   imports: [
@@ -17,7 +18,8 @@ import { MasterPlanModule } from './features/master-plan/presentation/master-pla
     AuthModule,
     TestMessageModule,
     TestMinioModule,
-    MasterPlanModule
+    MasterPlanModule,
+    PlantModule
     // ,TestModule
     ],
   controllers: [AppController],
