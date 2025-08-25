@@ -1,14 +1,14 @@
 // File: src/features/auth/domain/repository/UserRepository.ts
 
-import { IUserRepository } from './IUserRepository';
-import { UserDatasource } from '../../data/datasource/UserDatasource';
+import { ILoginRepository } from './ILoginRepository';
+import { LoginDatasource } from '../../data/datasource/LoginDatasource';
 import { UserEntity as Entity,
   CompanyEntity} from '../entity/UserEntity';
 import { Injectable } from '@nestjs/common';
 
 @Injectable()
-export class UserRepository implements IUserRepository {
-  constructor(private readonly datasource: UserDatasource) { }
+export class LoginRepository implements ILoginRepository {
+  constructor(private readonly datasource: LoginDatasource) { }
 
   findByUsername(email: string): Promise<Entity | null> {
     return this.datasource.findByUsername(email);
@@ -24,9 +24,5 @@ export class UserRepository implements IUserRepository {
 
   findById(userId: string): Promise<Entity | null> {
     return this.datasource.findById(userId);
-  }
-
-  create(user: CompanyEntity): Promise<CompanyEntity> {
-    return this.datasource.create(user);
   }
 }

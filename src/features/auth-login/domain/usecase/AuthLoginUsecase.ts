@@ -6,15 +6,15 @@
 //
 
 import * as bcrypt from 'bcrypt';
-import { IUserRepository } from '../repository/IUserRepository';
+import { ILoginRepository } from '../repository/ILoginRepository';
 import { UserEntity } from '../entity/UserEntity';
 import { Inject, Injectable, UnauthorizedException } from '@nestjs/common';
 
 @Injectable()
 export class LoginUseCase {
   constructor(
-    @Inject('IUserRepository')
-    private readonly repo: IUserRepository,
+    @Inject('ILoginRepository')
+    private readonly repo: ILoginRepository,
   ) {}
 
   async execute(email: string, password: string): Promise<UserEntity> {
