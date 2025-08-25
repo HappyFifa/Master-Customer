@@ -8,6 +8,7 @@ import { TestMinioDeleteObjectUsecase } from "./domain/usecase/TestMinioDeleteOb
 import { TestMinioRepository } from "./domain/repository/TestMinioRepository";
 import { TestMinioDatasource } from "./data/datasource/TestMinioDatasource";
 import { MinIOService } from "../../core/services/minio.service";
+import { AuthModule } from "../auth/auth.module";
 
 @Module({
     imports: [AuthModule],
