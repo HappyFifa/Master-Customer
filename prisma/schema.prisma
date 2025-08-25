@@ -301,6 +301,7 @@ model TmsDriver {
 
 model TmsVehicle {
   vehicleId        String   @unique @map("vehicle_id") @db.VarChar(20)
+  companyId String   @db.VarChar(50) @map("company_id")
   vehicleRegNo     String   @unique @map("vehicle_regno") @db.VarChar(50)
   vehicleNm        String   @map("vehicle_nm") @db.VarChar(50)
   vehicleAttribute Json?    @map("vehicle_attribute")
@@ -327,6 +328,7 @@ model TmsVehicle {
 
 model TmsArea {
   areaId    String   @unique @map("area_id") @db.VarChar(20)
+  companyId String   @db.VarChar(50) @map("company_id")
   areaNm    String   @map("area_nm") @db.VarChar(50)
   createdBy String   @map("created_by") @db.VarChar(36)
   createdDt DateTime @default(now()) @map("created_dt")
@@ -342,6 +344,7 @@ model TmsArea {
 
 model TmsLogisticPoint{
   logisticPointId String @unique @db.VarChar(20) @map("lp_id")
+  companyId String   @db.VarChar(50) @map("company_id")
   logisticPointNm String @db.VarChar(50) @map("lp_nm")
   logisticPointAddr String @db.VarChar(100) @map("lp_addr")
   logisticPointColor String @db.VarChar(20) @map("lp_color") 
@@ -361,6 +364,7 @@ model TmsLogisticPoint{
 
 model TmsCustomer{
   customerId String @unique @db.VarChar(20) @map("customer_id")
+  companyId String   @db.VarChar(50) @map("company_id")
   customerNm String @db.VarChar(50) @map("customer_nm")
   createdBy String   @map("created_by") @db.VarChar(36)
   createdDt DateTime @default(now()) @map("created_dt")
@@ -375,6 +379,7 @@ model TmsCustomer{
 
 model TmsPlant{
   plantId String @unique @db.VarChar(20) @map("plant_id")
+  companyId String   @db.VarChar(50) @map("company_id")
   plantNm String @db.VarChar(50) @map("plant_nm")
   createdBy String   @map("created_by") @db.VarChar(36)
   createdDt DateTime @default(now()) @map("created_dt")
@@ -384,5 +389,73 @@ model TmsPlant{
 
   @@id([plantId], map: "pk_tms_plant")
   @@map("tb_m_plant")
+  @@schema("tms")
+}
+
+model TmsYard{
+  yardId String @unique @db.VarChar(20) @map("yard_id")
+  companyId String   @db.VarChar(50) @map("company_id")
+  yardNm String @db.VarChar(50) @map("yard_nm")
+  createdBy String   @map("created_by") @db.VarChar(36)
+  createdDt DateTime @default(now()) @map("created_dt")
+  changedBy String   @map("changed_by") @db.VarChar(36)
+  changedDt DateTime @default(now()) @map("changed_dt")
+  
+
+  @@id([yardId], map: "pk_tms_yard")
+  @@map("tb_m_yard")
+  @@schema("tms")
+}
+
+model TmsGroupRoute{
+  groupRouteId String @unique @db.VarChar(20) @map("group_route_id")
+  companyId String   @db.VarChar(50) @map("company_id")
+  groupRouteNm String @db.VarChar(50) @map("group_route_nm")
+  planId String @db.VarChar(20) @map("plan_id")
+  customerId String @db.VarChar(20) @map("customer_id")
+  business String @db.VarChar(20) @map("business")
+  yardId String @db.VarChar(20) @map("yard_id")
+  isActive Boolean @default(true) @map("is_active")
+  createdBy String   @map("created_by") @db.VarChar(36)
+  createdDt DateTime @default(now()) @map("created_dt")
+  changedBy String   @map("changed_by") @db.VarChar(36)
+  changedDt DateTime @default(now()) @map("changed_dt")
+  
+
+  @@id([groupRouteId], map: "pk_tms_group_route")
+  @@map("tb_m_group_route")
+  @@schema("tms")
+}
+
+model TmsGroupRouteItem{
+  groupRouteItemId String @unique @db.VarChar(20) @map("group_route_item_id")
+  groupRouteId String @db.VarChar(20) @map("group_route_id")
+  routeId String @db.VarChar(20) @map("route_id")
+  companyId String   @db.VarChar(50) @map("company_id")
+  isActive Boolean @default(true) @map("is_active")
+  createdBy String   @map("created_by") @db.VarChar(36)
+  createdDt DateTime @default(now()) @map("created_dt")
+  changedBy String   @map("changed_by") @db.VarChar(36)
+  changedDt DateTime @default(now()) @map("changed_dt")
+  
+
+  @@id([groupRouteId,routeId,companyId], map: "pk_tms_group_route_item")
+  @@map("tb_m_group_route_item")
+  @@schema("tms")
+}
+
+model TmsRoute{
+  routeId String @unique @db.VarChar(20) @map("route_id")
+  companyId String   @db.VarChar(50) @map("company_id")
+  routeNm String @db.VarChar(50) @map("route_nm")
+  isActive Boolean @default(true) @map("is_active")
+  createdBy String   @map("created_by") @db.VarChar(36)
+  createdDt DateTime @default(now()) @map("created_dt")
+  changedBy String   @map("changed_by") @db.VarChar(36)
+  changedDt DateTime @default(now()) @map("changed_dt")
+  
+
+  @@id([routeId], map: "pk_tms_oute")
+  @@map("tb_m_route")
   @@schema("tms")
 }
