@@ -1,5 +1,3 @@
-DROP FUNCTION core.rbac_function(varchar,varchar,varchar);
-
 CREATE OR REPLACE FUNCTION core.rbac_function(p_company_id character varying, 
 p_role_id character varying, 
 p_function_id character varying)

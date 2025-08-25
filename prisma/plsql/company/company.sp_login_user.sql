@@ -1,4 +1,3 @@
--- Function to handle user login by email or username
 CREATE OR REPLACE FUNCTION company.sp_login_user(p_identifier text)
 RETURNS TABLE (
     id text,

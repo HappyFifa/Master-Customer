@@ -1,5 +1,3 @@
-DROP FUNCTION IF EXISTS core.rbac_feature(varchar,varchar,varchar);
-
 -- Versi yang lebih optimal:
 CREATE OR REPLACE FUNCTION core.rbac_feature(
     p_company_id character varying, 

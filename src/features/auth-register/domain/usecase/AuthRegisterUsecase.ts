@@ -6,29 +6,32 @@
 //
 
 import * as bcrypt from 'bcrypt';
-import { IUserRepository } from '../repository/IUserRepository';
+import { IRegisterRepository } from '../repository/IRegisterRepository';
 import { CompanyEntity, UserEntity } from '../entity/UserEntity';
 // import { v4 as uuidv4 } from 'uuid'
 import { ConflictException, Inject, Injectable, Logger } from '@nestjs/common';
+import { ILoginRepository } from '@/features/auth-login/domain/repository/ILoginRepository';
 
 @Injectable()
 export class RegisterUseCase {
   private readonly logger = new Logger(RegisterUseCase.name);
 
   constructor(
-    @Inject('IUserRepository')
-    private readonly repo: IUserRepository,
+    @Inject('IRegisterRepository')
+    private readonly repo: IRegisterRepository,
+    @Inject('ILoginRepository')
+    private readonly loginRepo : ILoginRepository
   ) { }
 
   async execute(req: CompanyEntity,
   ): Promise<CompanyEntity> {
     try {
       // Check if admin email already exists
-      const existingUserEmail = await this.repo.findByUserEmail(req.admin_email);
+      const existingUserEmail = await this.loginRepo.findByUserEmail(req.admin_email);
       if (existingUserEmail === true) throw new ConflictException('Admin email already exists');
 
       // Check if company email already exists
-      const existingCompany = await this.repo.findByCompanyEmail(req.company_email);
+      const existingCompany = await this.loginRepo.findByCompanyEmail(req.company_email);
       if (existingCompany) throw new ConflictException('Company email already exists');
 
       const hash = await bcrypt.hash(req.admin_passwd_hash, 10);
