@@ -5,6 +5,7 @@
 export class PlantEntity {
   constructor(
     public readonly plantId: string,
+    public readonly companyId: string,
     public readonly plantNm: string,
     public readonly createdBy: string,
     public readonly createdDt: Date,

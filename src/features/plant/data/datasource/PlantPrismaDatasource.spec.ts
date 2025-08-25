@@ -13,6 +13,7 @@ jest.mock('../../../../core/utils/prisma-sort.util');
 // Mock PlantEntity untuk testing
 const mockPlantEntity = new PlantEntity(
   'PLANT001',
+  'COMPANY001',
   'Plant Test Factory',
   'admin',
   new Date('2023-01-01'),
@@ -587,7 +588,7 @@ describe('PlantPrismaDatasource', () => {
     describe('📊 Positive Test Cases', () => {
       it('harus berhasil membuat plant baru', async () => {
         // Arrange
-        const newPlant = new PlantEntity('PLANT002', 'New Plant', 'admin', new Date(), 'admin', new Date());
+        const newPlant = new PlantEntity('PLANT002', 'COMPANY001', 'New Plant', 'admin', new Date(), 'admin', new Date());
         mockPrismaService.tmsPlant.create.mockResolvedValue(newPlant);
 
         // Act
@@ -598,6 +599,7 @@ describe('PlantPrismaDatasource', () => {
         expect(mockPrismaService.tmsPlant.create).toHaveBeenCalledWith({
           data: {
             plantId: newPlant.plantId,
+            companyId: newPlant.companyId,
             plantNm: newPlant.plantNm,
             createdBy: newPlant.createdBy,
             createdDt: newPlant.createdDt,
@@ -611,7 +613,7 @@ describe('PlantPrismaDatasource', () => {
     describe('❌ Negative Test Cases', () => {
       it('harus throw error ketika create gagal', async () => {
         // Arrange
-        const newPlant = new PlantEntity('PLANT002', 'New Plant', 'admin', new Date(), 'admin', new Date());
+        const newPlant = new PlantEntity('PLANT002', 'COMPANY001', 'New Plant', 'admin', new Date(), 'admin', new Date());
         mockPrismaService.tmsPlant.create.mockRejectedValue(new Error('Create failed'));
 
         // Act & Assert
@@ -624,7 +626,7 @@ describe('PlantPrismaDatasource', () => {
     describe('📊 Positive Test Cases', () => {
       it('harus berhasil mengupdate plant', async () => {
         // Arrange
-        const updatedPlant = new PlantEntity('PLANT001', 'Updated Plant', 'admin', new Date(), 'admin', new Date());
+        const updatedPlant = new PlantEntity('PLANT001', 'COMPANY001', 'Updated Plant', 'admin', new Date(), 'admin', new Date());
         mockPrismaService.tmsPlant.update.mockResolvedValue(updatedPlant);
 
         // Act
@@ -645,7 +647,7 @@ describe('PlantPrismaDatasource', () => {
     describe('❌ Negative Test Cases', () => {
       it('harus throw error ketika update gagal', async () => {
         // Arrange
-        const updatedPlant = new PlantEntity('PLANT001', 'Updated Plant', 'admin', new Date(), 'admin', new Date());
+        const updatedPlant = new PlantEntity('PLANT001', 'COMPANY001', 'Updated Plant', 'admin', new Date(), 'admin', new Date());
         mockPrismaService.tmsPlant.update.mockRejectedValue(new Error('Update failed'));
 
         // Act & Assert
@@ -654,7 +656,7 @@ describe('PlantPrismaDatasource', () => {
 
       it('harus throw NotFoundException ketika plant tidak ditemukan (P2025)', async () => {
         // Arrange
-        const updatedPlant = new PlantEntity('NONEXISTENT', 'Updated Plant', 'admin', new Date(), 'admin', new Date());
+        const updatedPlant = new PlantEntity('NONEXISTENT', 'COMPANY001', 'Updated Plant', 'admin', new Date(), 'admin', new Date());
         const p2025Error = new Error('Record not found') as any;
         p2025Error.code = 'P2025';
         mockPrismaService.tmsPlant.update.mockRejectedValue(p2025Error);

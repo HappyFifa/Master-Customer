@@ -17,6 +17,7 @@ describe('MasterPlanService', () => {
   // Mock data untuk testing
   const mockPlantEntity = new PlantEntity(
     'PLANT001',
+    'COMPANY001',
     'Plant Test Factory',
     'admin',
     new Date('2023-01-01'),
@@ -157,6 +158,7 @@ describe('MasterPlanService', () => {
           data: Array.from({ length: 1000 }, (_, i) => 
             new PlantEntity(
               `PLANT${String(i + 1).padStart(3, '0')}`,
+              'COMPANY001',
               `Plant Factory ${i + 1}`,
               'admin',
               new Date(),
@@ -421,6 +423,7 @@ describe('MasterPlanService', () => {
         // Arrange
         const completeEntity = new PlantEntity(
           'PLANT002',
+          'COMPANY001',
           'Complete Plant Factory with Long Name',
           'system_admin',
           new Date('2023-01-01T10:00:00Z'),
@@ -439,8 +442,8 @@ describe('MasterPlanService', () => {
 
       it('harus berhasil membuat multiple plant entities secara berurutan', async () => {
         // Arrange
-        const entity1 = new PlantEntity('PLANT001', 'Plant 1', 'admin', new Date(), 'admin', new Date());
-        const entity2 = new PlantEntity('PLANT002', 'Plant 2', 'admin', new Date(), 'admin', new Date());
+        const entity1 = new PlantEntity('PLANT001', 'COMPANY001', 'Plant 1', 'admin', new Date(), 'admin', new Date());
+        const entity2 = new PlantEntity('PLANT002', 'COMPANY001', 'Plant 2', 'admin', new Date(), 'admin', new Date());
         
         mockCreateUsecase.execute.mockImplementation((entity) => Promise.resolve(entity));
 
@@ -492,6 +495,7 @@ describe('MasterPlanService', () => {
         // Arrange
         const minimalEntity = new PlantEntity(
           'A',
+          'COMPANY001',
           'A',
           'a',
           new Date(0),
@@ -512,6 +516,7 @@ describe('MasterPlanService', () => {
         // Arrange
         const longNameEntity = new PlantEntity(
           'PLANT003',
+          'COMPANY001',
           'A'.repeat(1000),
           'admin',
           new Date(),
@@ -532,6 +537,7 @@ describe('MasterPlanService', () => {
         const futureDate = new Date('2099-12-31T23:59:59Z');
         const futureEntity = new PlantEntity(
           'PLANT004',
+          'COMPANY001',
           'Future Plant',
           'admin',
           futureDate,
@@ -553,6 +559,7 @@ describe('MasterPlanService', () => {
         // Arrange
         const sqlEntity = new PlantEntity(
           "'; DROP TABLE plants; --",
+          'COMPANY001',
           'Normal Plant Name',
           'admin',
           new Date(),
@@ -571,14 +578,7 @@ describe('MasterPlanService', () => {
 
       it('harus menangani XSS attempt dalam plant_nm', async () => {
         // Arrange
-        const xssEntity = new PlantEntity(
-          'PLANT005',
-          '<script>alert("XSS")</script>',
-          'admin',
-          new Date(),
-          'admin',
-          new Date()
-        );
+        const xssEntity = new PlantEntity('PLANT005', 'COMPANY001', '<script>alert("XSS")</script>', 'admin', new Date(), 'admin', new Date());
         mockCreateUsecase.execute.mockResolvedValue(xssEntity);
 
         // Act
@@ -591,14 +591,7 @@ describe('MasterPlanService', () => {
 
       it('harus menangani command injection attempt', async () => {
         // Arrange
-        const commandEntity = new PlantEntity(
-          'PLANT006',
-          'Plant; rm -rf /',
-          'admin; cat /etc/passwd',
-          new Date(),
-          'admin',
-          new Date()
-        );
+        const commandEntity = new PlantEntity('PLANT006', 'COMPANY001', 'Plant; rm -rf /', 'admin; cat /etc/passwd', new Date(), 'admin', new Date());
         mockCreateUsecase.execute.mockResolvedValue(commandEntity);
 
         // Act
@@ -611,14 +604,7 @@ describe('MasterPlanService', () => {
 
       it('harus menangani path traversal attempts', async () => {
         // Arrange
-        const pathEntity = new PlantEntity(
-          'PLANT007',
-          '../../../etc/passwd',
-          '..\\windows\\system32',
-          new Date(),
-          'admin',
-          new Date()
-        );
+        const pathEntity = new PlantEntity('PLANT007', 'COMPANY001', '../../../etc/passwd', '..\\windows\\system32', new Date(), 'admin', new Date());
         mockCreateUsecase.execute.mockResolvedValue(pathEntity);
 
         // Act
@@ -631,14 +617,7 @@ describe('MasterPlanService', () => {
 
       it('harus menangani NoSQL injection attempt', async () => {
         // Arrange
-        const nosqlEntity = new PlantEntity(
-          'PLANT008',
-          '{"$ne": null}',
-          '{\"$gt\": \"\"}',
-          new Date(),
-          'admin',
-          new Date()
-        );
+        const nosqlEntity = new PlantEntity('PLANT008', 'COMPANY001', '{"$ne": null}', '{\"$gt\": \"\"}', new Date(), 'admin', new Date());
         mockCreateUsecase.execute.mockResolvedValue(nosqlEntity);
 
         // Act
@@ -651,14 +630,7 @@ describe('MasterPlanService', () => {
 
       it('harus menangani LDAP injection attempt', async () => {
         // Arrange
-        const ldapEntity = new PlantEntity(
-          'PLANT009',
-          'admin)(|(password=*))',
-          '*()(uid=*',
-          new Date(),
-          'admin',
-          new Date()
-        );
+        const ldapEntity = new PlantEntity('PLANT009', 'COMPANY001', 'admin)(|(password=*))', '*()(uid=*', new Date(), 'admin', new Date());
         mockCreateUsecase.execute.mockResolvedValue(ldapEntity);
 
         // Act
@@ -675,14 +647,7 @@ describe('MasterPlanService', () => {
     describe('📊 Positive Test Cases', () => {
       it('harus berhasil memanggil updateUsecase dan mengembalikan plant entity yang diupdate', async () => {
         // Arrange
-        const updatedEntity = new PlantEntity(
-          'PLANT001',
-          'Updated Plant Factory',
-          'admin',
-          new Date('2023-01-01'),
-          'updater',
-          new Date('2023-03-01')
-        );
+        const updatedEntity = new PlantEntity('PLANT001', 'COMPANY001', 'Updated Plant Factory', 'admin', new Date(), 'updater', new Date());
         mockUpdateUsecase.execute.mockResolvedValue(updatedEntity);
 
         // Act
@@ -696,14 +661,7 @@ describe('MasterPlanService', () => {
 
       it('harus berhasil update dengan partial data changes', async () => {
         // Arrange
-        const partialUpdate = new PlantEntity(
-          'PLANT001',
-          'Partially Updated Plant',
-          'admin',
-          new Date('2023-01-01'),
-          'partial_updater',
-          new Date()
-        );
+        const partialUpdate = new PlantEntity('PLANT001', 'COMPANY001', 'Partially Updated Plant', 'admin', new Date(), 'partial_updater', new Date());
         mockUpdateUsecase.execute.mockResolvedValue(partialUpdate);
 
         // Act
@@ -716,14 +674,7 @@ describe('MasterPlanService', () => {
 
       it('harus berhasil update multiple fields sekaligus', async () => {
         // Arrange
-        const multiFieldUpdate = new PlantEntity(
-          'PLANT001',
-          'Multi Field Updated Plant Factory Name',
-          'new_admin_user',
-          new Date('2023-01-01'),
-          'multi_field_updater',
-          new Date('2023-06-01')
-        );
+        const multiFieldUpdate = new PlantEntity('PLANT001', 'COMPANY001', 'Multi Field Updated Plant Factory Name', 'new_admin_user', new Date(), 'multi_field_updater', new Date());
         mockUpdateUsecase.execute.mockResolvedValue(multiFieldUpdate);
 
         // Act
@@ -773,6 +724,7 @@ describe('MasterPlanService', () => {
         // Arrange
         const sameEntity = new PlantEntity(
           mockPlantEntity.plantId,
+          mockPlantEntity.companyId,
           mockPlantEntity.plantNm,
           mockPlantEntity.createdBy,
           mockPlantEntity.createdDt,
@@ -793,6 +745,7 @@ describe('MasterPlanService', () => {
         // Arrange
         const backwardTimeEntity = new PlantEntity(
           'PLANT001',
+          'COMPANY001',
           'Backward Time Plant',
           'admin',
           new Date('2023-01-01'),
@@ -810,14 +763,7 @@ describe('MasterPlanService', () => {
 
       it('harus menangani update dengan ID yang mengandung karakter khusus', async () => {
         // Arrange
-        const specialIdEntity = new PlantEntity(
-          'PLANT-001_@#$%',
-          'Special ID Plant',
-          'admin',
-          new Date(),
-          'admin',
-          new Date()
-        );
+        const specialIdEntity = new PlantEntity('PLANT-001_@#$%', 'COMPANY001', 'Special ID Plant', 'admin', new Date(), 'admin', new Date());
         mockUpdateUsecase.execute.mockResolvedValue(specialIdEntity);
 
         // Act
@@ -833,6 +779,7 @@ describe('MasterPlanService', () => {
         // Arrange
         const sqlEntity = new PlantEntity(
           'PLANT001',
+          'COMPANY001',
           "Plant'; UPDATE plants SET deleted=true; --",
           'admin',
           new Date(),
@@ -851,14 +798,7 @@ describe('MasterPlanService', () => {
 
       it('harus menangani XSS attempt dalam update', async () => {
         // Arrange
-        const xssEntity = new PlantEntity(
-          'PLANT001',
-          '<img src=x onerror=alert("XSS")>',
-          'admin',
-          new Date(),
-          'admin',
-          new Date()
-        );
+        const xssEntity = new PlantEntity('PLANT001', 'COMPANY001', '<img src=x onerror=alert("XSS")>', 'admin', new Date(), 'admin', new Date());
         mockUpdateUsecase.execute.mockResolvedValue(xssEntity);
 
         // Act
@@ -871,14 +811,7 @@ describe('MasterPlanService', () => {
 
       it('harus menangani command injection attempt dalam update', async () => {
         // Arrange
-        const commandEntity = new PlantEntity(
-          'PLANT001',
-          'Plant `rm -rf /`',
-          'admin && whoami',
-          new Date(),
-          'admin',
-          new Date()
-        );
+        const commandEntity = new PlantEntity('PLANT001', 'COMPANY001', 'Plant `rm -rf /`', 'admin && whoami', new Date(), 'admin', new Date());
         mockUpdateUsecase.execute.mockResolvedValue(commandEntity);
 
         // Act
@@ -891,14 +824,7 @@ describe('MasterPlanService', () => {
 
       it('harus menangani LDAP injection attempt dalam update', async () => {
         // Arrange
-        const ldapEntity = new PlantEntity(
-          'PLANT001',
-          'admin)(|(password=*))',
-          '*()(uid=*',
-          new Date(),
-          'admin',
-          new Date()
-        );
+        const ldapEntity = new PlantEntity('PLANT001', 'COMPANY001', 'admin)(|(password=*))', '*()(uid=*', new Date(), 'admin', new Date());
         mockUpdateUsecase.execute.mockResolvedValue(ldapEntity);
 
         // Act
@@ -911,14 +837,7 @@ describe('MasterPlanService', () => {
 
       it('harus menangani Unicode exploitation attempt dalam update', async () => {
         // Arrange
-        const unicodeEntity = new PlantEntity(
-          'PLANT001',
-          '\u0000\u001F\u007F\uFEFF Plant Name',
-          'admin\u200B',
-          new Date(),
-          'admin',
-          new Date()
-        );
+        const unicodeEntity = new PlantEntity('PLANT001', 'COMPANY001', '\u0000\u001F\u007F\uFEFF Plant Name', 'admin\u200B', new Date(), 'admin', new Date());
         mockUpdateUsecase.execute.mockResolvedValue(unicodeEntity);
 
         // Act
@@ -931,14 +850,7 @@ describe('MasterPlanService', () => {
 
       it('harus menangani serialization attack attempt', async () => {
         // Arrange
-        const serializationEntity = new PlantEntity(
-          'PLANT001',
-          'O:8:"stdClass":1:{s:4:"exec";s:10:"rm -rf /";}',
-          'admin',
-          new Date(),
-          'admin',
-          new Date()
-        );
+        const serializationEntity = new PlantEntity('PLANT001', 'COMPANY001', 'O:8:"stdClass":1:{s:4:"exec";s:10:"rm -rf /";}', 'admin', new Date(), 'admin', new Date());
         mockUpdateUsecase.execute.mockResolvedValue(serializationEntity);
 
         // Act
@@ -1172,8 +1084,8 @@ describe('MasterPlanService', () => {
     describe('📊 Positive Integration Cases', () => {
       it('harus berhasil menjalankan operasi CRUD lengkap secara berurutan', async () => {
         // Arrange
-        const newEntity = new PlantEntity('PLANT_CRUD', 'CRUD Test Plant', 'admin', new Date(), 'admin', new Date());
-        const updatedEntity = new PlantEntity('PLANT_CRUD', 'Updated CRUD Test Plant', 'admin', new Date(), 'updater', new Date());
+        const newEntity = new PlantEntity('PLANT_CRUD', 'COMPANY001', 'CRUD Test Plant', 'admin', new Date(), 'admin', new Date());
+        const updatedEntity = new PlantEntity('PLANT_CRUD', 'COMPANY001', 'Updated CRUD Test Plant', 'admin', new Date(), 'updater', new Date());
         
         mockCreateUsecase.execute.mockResolvedValue(newEntity);
         mockUpdateUsecase.execute.mockResolvedValue(updatedEntity);
@@ -1206,7 +1118,7 @@ describe('MasterPlanService', () => {
       it('harus berhasil menangani concurrent operations', async () => {
         // Arrange
         const entities = Array.from({ length: 5 }, (_, i) => 
-          new PlantEntity(`PLANT${i}`, `Plant ${i}`, 'admin', new Date(), 'admin', new Date())
+          new PlantEntity(`PLANT${i}`, 'COMPANY001', `Plant ${i}`, 'admin', new Date(), 'admin', new Date())
         );
         
         mockCreateUsecase.execute.mockImplementation((entity) => Promise.resolve(entity));
@@ -1242,9 +1154,9 @@ describe('MasterPlanService', () => {
       it('harus menangani partial failure dalam batch operations', async () => {
         // Arrange
         const entities = [
-          new PlantEntity('PLANT1', 'Plant 1', 'admin', new Date(), 'admin', new Date()),
-          new PlantEntity('PLANT2', 'Plant 2', 'admin', new Date(), 'admin', new Date()),
-          new PlantEntity('PLANT3', 'Plant 3', 'admin', new Date(), 'admin', new Date()),
+          new PlantEntity('PLANT1', 'COMPANY001', 'Plant 1', 'admin', new Date(), 'admin', new Date()),
+          new PlantEntity('PLANT2', 'COMPANY001', 'Plant 2', 'admin', new Date(), 'admin', new Date()),
+          new PlantEntity('PLANT3', 'COMPANY001', 'Plant 3', 'admin', new Date(), 'admin', new Date()),
         ];
         
         mockCreateUsecase.execute
@@ -1268,7 +1180,7 @@ describe('MasterPlanService', () => {
       it('harus menangani rapid successive operations pada entity yang sama', async () => {
         // Arrange
         const entityId = 'PLANT_RAPID';
-        const entity = new PlantEntity(entityId, 'Rapid Test Plant', 'admin', new Date(), 'admin', new Date());
+        const entity = new PlantEntity(entityId, 'COMPANY001', 'Rapid Test Plant', 'admin', new Date(), 'admin', new Date());
         
         mockCreateUsecase.execute.mockResolvedValue(entity);
         mockUpdateUsecase.execute.mockResolvedValue(entity);
@@ -1289,7 +1201,7 @@ describe('MasterPlanService', () => {
         // Arrange
         const operationCount = 100;
         const operations = Array.from({ length: operationCount }, (_, i) => {
-          const entity = new PlantEntity(`PLANT${i}`, `Plant ${i}`, 'admin', new Date(), 'admin', new Date());
+          const entity = new PlantEntity(`PLANT${i}`, 'COMPANY001', `Plant ${i}`, 'admin', new Date(), 'admin', new Date());
           return service.create(entity);
         });
         
@@ -1322,6 +1234,7 @@ describe('MasterPlanService', () => {
           attackPayloads.map((payload, i) => {
             const entity = new PlantEntity(
               `ATTACK${i}`,
+              'COMPANY001',
               payload,
               payload,
               new Date(),
@@ -1339,8 +1252,8 @@ describe('MasterPlanService', () => {
 
       it('harus menangani mixed legitimate dan malicious requests', async () => {
         // Arrange
-        const legitimateEntity = new PlantEntity('PLANT_LEGIT', 'Legitimate Plant', 'admin', new Date(), 'admin', new Date());
-        const maliciousEntity = new PlantEntity('PLANT_HACK', '<script>alert("hack")</script>', 'admin', new Date(), 'admin', new Date());
+        const legitimateEntity = new PlantEntity('PLANT_LEGIT', 'COMPANY001', 'Legitimate Plant', 'admin', new Date(), 'admin', new Date());
+        const maliciousEntity = new PlantEntity('PLANT_HACK', 'COMPANY001', '<script>alert("hack")</script>', 'admin', new Date(), 'admin', new Date());
         
         mockCreateUsecase.execute.mockImplementation((entity) => Promise.resolve(entity));
 
@@ -1358,3 +1271,4 @@ describe('MasterPlanService', () => {
     });
   });
 });
+

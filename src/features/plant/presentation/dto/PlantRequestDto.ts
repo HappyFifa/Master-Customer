@@ -10,6 +10,11 @@ export class PlantRequestDto {
   @IsString()
   plantId: string;
 
+  @ApiProperty({ description: 'Kode company', example: 'COMPANY001' })
+  @Expose()
+  @IsString()
+  companyId: string;
+
   @ApiProperty({ description: 'Nama plant', example: 'Basic Plant' })
   @Expose()
   @IsString()

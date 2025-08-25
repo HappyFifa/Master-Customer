@@ -11,6 +11,7 @@ describe('PlantRepository', () => {
   // Mock data untuk testing
   const mockPlantEntity = new PlantEntity(
     'PLANT001',
+    'COMPANY001',
     'Plant Test Factory',
     'admin',
     new Date('2023-01-01'),
@@ -339,6 +340,7 @@ describe('PlantRepository', () => {
   describe('create', () => {
     const newPlantEntity = new PlantEntity(
       'PLANT002',
+      'COMPANY001',
       'New Plant Factory',
       'admin',
       new Date('2023-02-01'),
@@ -371,6 +373,7 @@ describe('PlantRepository', () => {
         expect(datasource.create).toHaveBeenCalledWith(
           expect.objectContaining({
             plantId: newPlantEntity.plantId,
+            companyId: newPlantEntity.companyId,
             plantNm: newPlantEntity.plantNm,
             createdBy: newPlantEntity.createdBy,
             createdDt: newPlantEntity.createdDt,
@@ -408,6 +411,7 @@ describe('PlantRepository', () => {
         // Arrange
         const minimalEntity = new PlantEntity(
           'P',
+          'COMPANY001',
           'A',
           'u',
           new Date(),
@@ -429,6 +433,7 @@ describe('PlantRepository', () => {
         const futureDate = new Date('2030-01-01');
         const futureEntity = new PlantEntity(
           'PLANT003',
+          'COMPANY001',
           'Future Plant',
           'admin',
           futureDate,
@@ -451,6 +456,7 @@ describe('PlantRepository', () => {
         // Arrange
         const maliciousEntity = new PlantEntity(
           "'; DROP TABLE tms_plant; --",
+          'COMPANY001',
           '<script>alert("xss")</script>',
           'admin',
           new Date(),
@@ -471,6 +477,7 @@ describe('PlantRepository', () => {
         // Arrange
         const unicodeEntity = new PlantEntity(
           'PLANT004',
+          'COMPANY001',
           '🏭工場 тест завод',
           'admin',
           new Date(),
@@ -492,6 +499,7 @@ describe('PlantRepository', () => {
   describe('update', () => {
     const updatedPlantEntity = new PlantEntity(
       'PLANT001',
+      'COMPANY001',
       'Updated Plant Factory',
       'admin',
       new Date('2023-01-01'),
@@ -524,6 +532,7 @@ describe('PlantRepository', () => {
         expect(datasource.update).toHaveBeenCalledWith(
           expect.objectContaining({
             plantId: updatedPlantEntity.plantId,
+            companyId: updatedPlantEntity.companyId,
             plantNm: updatedPlantEntity.plantNm,
             createdBy: updatedPlantEntity.createdBy,
             createdDt: updatedPlantEntity.createdDt,
@@ -561,6 +570,7 @@ describe('PlantRepository', () => {
         // Arrange
         const partialUpdateEntity = new PlantEntity(
           'PLANT001',
+          'COMPANY001',
           'Only Name Changed',
           'admin',
           new Date('2023-01-01'),
@@ -582,6 +592,7 @@ describe('PlantRepository', () => {
         const sameDate = new Date('2023-01-01');
         const sameDateEntity = new PlantEntity(
           'PLANT001',
+          'COMPANY001',
           'Same Date Update',
           'admin',
           sameDate,
@@ -604,6 +615,7 @@ describe('PlantRepository', () => {
         // Arrange
         const maliciousUpdateEntity = new PlantEntity(
           'PLANT001',
+          'COMPANY001',
           "'; UPDATE tms_plant SET plantNm = 'hacked'; --",
           'admin',
           new Date(),
@@ -624,6 +636,7 @@ describe('PlantRepository', () => {
         // Arrange
         const dangerousIdEntity = new PlantEntity(
           "' OR '1'='1",
+          'COMPANY001',
           'Normal Plant Name',
           'admin',
           new Date(),
@@ -753,6 +766,7 @@ describe('PlantRepository', () => {
         // Arrange
         const testEntity = new PlantEntity(
           'PLANT_INTEGRATION',
+          'COMPANY001',
           'Integration Test Plant',
           'admin',
           new Date(),
@@ -794,6 +808,7 @@ describe('PlantRepository', () => {
         // Arrange
         const testEntity = new PlantEntity(
           'PLANT_FAIL',
+          'COMPANY001',
           'Failing Plant',
           'admin',
           new Date(),

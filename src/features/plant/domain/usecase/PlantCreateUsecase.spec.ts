@@ -10,6 +10,7 @@ describe('PlantCreateUsecase', () => {
   // Mock data untuk testing
   const mockPlantEntity = new PlantEntity(
     'PLANT001',
+    'COMPANY001',
     'Plant Test Factory',
     'admin',
     new Date('2023-01-01'),
@@ -52,6 +53,7 @@ describe('PlantCreateUsecase', () => {
   describe('execute', () => {
     const newPlantEntity = new PlantEntity(
       'PLANT002',
+      'COMPANY001',
       'New Plant Factory',
       'admin',
       new Date('2023-02-01'),
@@ -97,6 +99,7 @@ describe('PlantCreateUsecase', () => {
         // Arrange
         const minimalEntity = new PlantEntity(
           'P001',
+          'C001',
           'P',
           'u',
           new Date(),
@@ -117,6 +120,7 @@ describe('PlantCreateUsecase', () => {
         // Arrange
         const maximalEntity = new PlantEntity(
           'PLANT_VERY_LONG_ID_TEST_123456789',
+          'COMPANY001',
           'Very Long Plant Name That Could Be Used In Real World Scenario Testing',
           'very_long_admin_username_test',
           new Date('2023-01-01T00:00:00.000Z'),
@@ -182,6 +186,7 @@ describe('PlantCreateUsecase', () => {
         const futureDate = new Date('2030-01-01');
         const futureEntity = new PlantEntity(
           'PLANT003',
+          'COMPANY001',
           'Future Plant',
           'admin',
           futureDate,
@@ -203,6 +208,7 @@ describe('PlantCreateUsecase', () => {
         const oldDate = new Date('1900-01-01');
         const oldEntity = new PlantEntity(
           'PLANT004',
+          'COMPANY001',
           'Historic Plant',
           'admin',
           oldDate,
@@ -224,6 +230,7 @@ describe('PlantCreateUsecase', () => {
         const sameDate = new Date('2023-01-01');
         const sameDateEntity = new PlantEntity(
           'PLANT005',
+          'COMPANY001',
           'Same Date Plant',
           'admin',
           sameDate,
@@ -244,6 +251,7 @@ describe('PlantCreateUsecase', () => {
         // Arrange
         const differentUserEntity = new PlantEntity(
           'PLANT006',
+          'COMPANY001',
           'Different User Plant',
           'creator_user',
           new Date(),
@@ -266,6 +274,7 @@ describe('PlantCreateUsecase', () => {
         // Arrange
         const maliciousEntity = new PlantEntity(
           "'; DROP TABLE tms_plant; --",
+          'COMPANY001',
           '<script>alert("xss")</script>',
           'admin',
           new Date(),
@@ -287,6 +296,7 @@ describe('PlantCreateUsecase', () => {
         // Arrange
         const unicodeEntity = new PlantEntity(
           'PLANT007',
+          'COMPANY001',
           '🏭工場 тест завод \\u0000\\uFEFF',
           'admin\\x00',
           new Date(),
@@ -307,6 +317,7 @@ describe('PlantCreateUsecase', () => {
         // Arrange
         const pathTraversalEntity = new PlantEntity(
           '../../../etc/passwd',
+          'COMPANY001',
           '..\\\\windows\\\\system32',
           'admin',
           new Date(),
@@ -327,6 +338,7 @@ describe('PlantCreateUsecase', () => {
         // Arrange
         const nosqlEntity = new PlantEntity(
           'PLANT008',
+          'COMPANY001',
           '{"$ne": null}',
           '{\"$gt\": \"\"}',
           new Date(),
@@ -347,6 +359,7 @@ describe('PlantCreateUsecase', () => {
         // Arrange
         const ldapEntity = new PlantEntity(
           'PLANT009',
+          'COMPANY001',
           'admin)(|(password=*))',
           '*()(uid=*',
           new Date(),
@@ -370,6 +383,7 @@ describe('PlantCreateUsecase', () => {
           // Arrange
           const integrationEntity = new PlantEntity(
             'INTEGRATION_PLANT',
+            'COMPANY001',
             'Integration Test Plant',
             'integration_user',
             new Date('2023-06-01'),
@@ -392,8 +406,8 @@ describe('PlantCreateUsecase', () => {
 
         it('harus dapat handle multiple create operations', async () => {
           // Arrange
-          const entity1 = new PlantEntity('PLANT1', 'Plant 1', 'admin', new Date(), 'admin', new Date());
-          const entity2 = new PlantEntity('PLANT2', 'Plant 2', 'admin', new Date(), 'admin', new Date());
+          const entity1 = new PlantEntity('PLANT1', 'COMPANY001', 'Plant 1', 'admin', new Date(), 'admin', new Date());
+          const entity2 = new PlantEntity('PLANT2', 'COMPANY001', 'Plant 2', 'admin', new Date(), 'admin', new Date());
           
           repository.create.mockImplementation((entity) => Promise.resolve(entity));
 

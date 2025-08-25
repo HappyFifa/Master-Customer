@@ -10,6 +10,7 @@ describe('GetPlantByIdUseCase', () => {
   // Mock data untuk testing
   const mockPlantEntity = new PlantEntity(
     'PLANT001',
+    'COMPANY001',
     'Plant Test Factory',
     'admin',
     new Date('2023-01-01'),
@@ -240,6 +241,7 @@ describe('GetPlantByIdUseCase', () => {
           const testId = 'INTEGRATION_PLANT';
           const testEntity = new PlantEntity(
             testId,
+            'COMPANY001',
             'Integration Test Plant',
             'system',
             new Date(),
@@ -262,8 +264,8 @@ describe('GetPlantByIdUseCase', () => {
           // Arrange
           const id1 = 'PLANT001';
           const id2 = 'PLANT002';
-          const entity1 = new PlantEntity(id1, 'Plant 1', 'admin', new Date(), 'admin', new Date());
-          const entity2 = new PlantEntity(id2, 'Plant 2', 'admin', new Date(), 'admin', new Date());
+          const entity1 = new PlantEntity(id1, 'COMPANY001', 'Plant 1', 'admin', new Date(), 'admin', new Date());
+          const entity2 = new PlantEntity(id2, 'COMPANY001', 'Plant 2', 'admin', new Date(), 'admin', new Date());
 
           repository.findById.mockImplementation((id) => {
             if (id === id1) return Promise.resolve(entity1);

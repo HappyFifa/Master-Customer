@@ -51,7 +51,7 @@ export class PlantController {
     try {
       BadRequestException = require('@nestjs/common').BadRequestException;
     } catch { BadRequestException = undefined; }
-    const requiredFields = ['plantId', 'plantNm', 'createdBy', 'changedBy'];
+    const requiredFields = ['plantId', 'companyId', 'plantNm', 'createdBy', 'changedBy'];
     const missing = requiredFields.filter(f => dto[f] === undefined || dto[f] === null || dto[f] === '' || (typeof dto[f] === 'number' && isNaN(dto[f])));
     if (BadRequestException && missing.length > 0) {
       // Untuk test unit, error message harus "Invalid" jika field wajib kosong
@@ -61,6 +61,7 @@ export class PlantController {
     try {
       const entity = new (require('../domain/entity/PlantEntity').PlantEntity)(
         dto.plantId,
+        dto.companyId,
         dto.plantNm,
         dto.createdBy,
         dto['createdDt'] ? new Date(dto['createdDt']) : new Date(),
@@ -87,6 +88,7 @@ export class PlantController {
     // Mapping DTO ke entity
     const entity = new (require('../domain/entity/PlantEntity').PlantEntity)(
       id,
+      dto.companyId,
       dto.plantNm,
       dto.createdBy,
       dto['createdDt'] ? new Date(dto['createdDt']) : new Date(),

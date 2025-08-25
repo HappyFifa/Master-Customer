@@ -12,6 +12,8 @@ export class PlantResponseDto {
   @Expose()
   plantId: string;
   @Expose()
+  companyId: string;
+  @Expose()
   plantNm: string;
   @Expose()
   createdBy: string;

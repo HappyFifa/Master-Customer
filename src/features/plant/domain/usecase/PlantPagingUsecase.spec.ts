@@ -11,6 +11,7 @@ describe('PlantPagingUsecase', () => {
   // Mock data untuk testing
   const mockPlantEntity = new PlantEntity(
     'PLANT001',
+    'COMPANY001',
     'Plant Test Factory',
     'admin',
     new Date('2023-01-01'),
@@ -166,8 +167,8 @@ describe('PlantPagingUsecase', () => {
         const multiplePlantsResponse: PagingDataResponse<PlantEntity> = {
           data: [
             mockPlantEntity,
-            new PlantEntity('PLANT002', 'Plant 2', 'user', new Date(), 'user', new Date()),
-            new PlantEntity('PLANT003', 'Plant 3', 'admin', new Date(), 'admin', new Date())
+            new PlantEntity('PLANT002', 'COMPANY001', 'Plant 2', 'user', new Date(), 'user', new Date()),
+            new PlantEntity('PLANT003', 'COMPANY001', 'Plant 3', 'admin', new Date(), 'admin', new Date())
           ],
           totalItems: 3,
           currentPage: 1,

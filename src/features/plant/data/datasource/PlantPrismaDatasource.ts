@@ -67,6 +67,7 @@ export class PlantPrismaDatasource {
     const totalPages = Math.ceil(totalItems / (limit ?? 10));
     const data = rows.map(row => new PlantEntity(
       row.plantId,
+      row.companyId,
       row.plantNm,
       row.createdBy,
       row.createdDt,
@@ -87,6 +88,7 @@ export class PlantPrismaDatasource {
     if (!row) return null;
     return new PlantEntity(
       row.plantId,
+      row.companyId,
       row.plantNm,
       row.createdBy,
       row.createdDt,
@@ -99,6 +101,7 @@ export class PlantPrismaDatasource {
     const created = await this.prisma.tmsPlant.create({
       data: {
         plantId: entity.plantId,
+        companyId: entity.companyId,
         plantNm: entity.plantNm,
         createdBy: entity.createdBy,
         createdDt: entity.createdDt,
@@ -108,6 +111,7 @@ export class PlantPrismaDatasource {
     });
     return new PlantEntity(
       created.plantId,
+      created.companyId,
       created.plantNm,
       created.createdBy,
       created.createdDt,
@@ -127,6 +131,7 @@ export class PlantPrismaDatasource {
       });
       return new (require('../../domain/entity/PlantEntity').PlantEntity)(
         updated.plantId,
+        updated.companyId,
         updated.plantNm,
         updated.createdBy,
         updated.createdDt,

@@ -8,18 +8,14 @@ describe('PlantUpdateUsecase', () => {
   let repository: jest.Mocked<IPlantRepository>;
 
   // Mock data untuk testing
-  const originalPlantEntity = new PlantEntity(
-    'PLANT001',
-    'Original Plant Factory',
+  const originalPlantEntity = new PlantEntity('PLANT001', 'COMPANY001', 'Original Plant Factory',
     'admin',
     new Date('2023-01-01'),
     'admin',
     new Date('2023-01-01')
   );
 
-  const updatedPlantEntity = new PlantEntity(
-    'PLANT001',
-    'Updated Plant Factory',
+  const updatedPlantEntity = new PlantEntity('PLANT001', 'COMPANY001', 'Updated Plant Factory',
     'admin',
     new Date('2023-01-01'),
     'updater',
@@ -95,9 +91,7 @@ describe('PlantUpdateUsecase', () => {
 
       it('harus berhasil update dengan hanya mengubah plantNm', async () => {
         // Arrange
-        const partialUpdateEntity = new PlantEntity(
-          'PLANT001',
-          'Only Name Changed',
+        const partialUpdateEntity = new PlantEntity('PLANT001', 'COMPANY001', 'Only Name Changed',
           'admin',
           new Date('2023-01-01'),
           'admin',
@@ -116,9 +110,7 @@ describe('PlantUpdateUsecase', () => {
 
       it('harus berhasil update dengan mengubah semua field yang dapat diupdate', async () => {
         // Arrange
-        const fullUpdateEntity = new PlantEntity(
-          'PLANT001',
-          'Completely New Plant Name',
+        const fullUpdateEntity = new PlantEntity('PLANT001', 'COMPANY001', 'Completely New Plant Name',
           'original_creator',
           new Date('2023-01-01'),
           'new_modifier',
@@ -139,9 +131,7 @@ describe('PlantUpdateUsecase', () => {
       it('harus berhasil update dengan tanggal changedDt yang sama dengan createdDt', async () => {
         // Arrange
         const sameDate = new Date('2023-01-01');
-        const sameDateEntity = new PlantEntity(
-          'PLANT001',
-          'Same Date Update',
+        const sameDateEntity = new PlantEntity('PLANT001', 'COMPANY001', 'Same Date Update',
           'admin',
           sameDate,
           'admin',
@@ -161,6 +151,7 @@ describe('PlantUpdateUsecase', () => {
         // Arrange
         const longNameEntity = new PlantEntity(
           'PLANT001',
+          'COMPANY001',
           'A'.repeat(1000),
           'admin',
           new Date('2023-01-01'),
@@ -243,9 +234,7 @@ describe('PlantUpdateUsecase', () => {
       it('harus menangani update dengan changedDt di masa depan', async () => {
         // Arrange
         const futureDate = new Date('2030-01-01');
-        const futureEntity = new PlantEntity(
-          'PLANT001',
-          'Future Update Plant',
+        const futureEntity = new PlantEntity('PLANT001', 'COMPANY001', 'Future Update Plant',
           'admin',
           new Date('2023-01-01'),
           'admin',
@@ -263,9 +252,7 @@ describe('PlantUpdateUsecase', () => {
 
       it('harus menangani update dengan changedDt sebelum createdDt', async () => {
         // Arrange
-        const invalidDateEntity = new PlantEntity(
-          'PLANT001',
-          'Invalid Date Plant',
+        const invalidDateEntity = new PlantEntity('PLANT001', 'COMPANY001', 'Invalid Date Plant',
           'admin',
           new Date('2023-06-01'),
           'admin',
@@ -286,6 +273,7 @@ describe('PlantUpdateUsecase', () => {
         // Arrange
         const emptyNameEntity = new PlantEntity(
           'PLANT001',
+          'COMPANY001',
           '',
           'admin',
           new Date('2023-01-01'),
@@ -301,9 +289,7 @@ describe('PlantUpdateUsecase', () => {
 
       it('harus menangani update dengan whitespace dalam plantNm', async () => {
         // Arrange
-        const whitespaceEntity = new PlantEntity(
-          'PLANT001',
-          '   Plant With Spaces   ',
+        const whitespaceEntity = new PlantEntity('PLANT001', 'COMPANY001', '   Plant With Spaces   ',
           'admin',
           new Date('2023-01-01'),
           'admin',
@@ -321,9 +307,7 @@ describe('PlantUpdateUsecase', () => {
 
       it('harus menangani update dengan user yang berbeda untuk createdBy dan changedBy', async () => {
         // Arrange
-        const differentUserEntity = new PlantEntity(
-          'PLANT001',
-          'Different User Update',
+        const differentUserEntity = new PlantEntity('PLANT001', 'COMPANY001', 'Different User Update',
           'original_creator',
           new Date('2023-01-01'),
           'different_updater',
@@ -347,6 +331,7 @@ describe('PlantUpdateUsecase', () => {
         // Arrange
         const maliciousUpdateEntity = new PlantEntity(
           'PLANT001',
+          'COMPANY001',
           "'; UPDATE tms_plant SET plantNm = 'hacked'; --",
           'admin',
           new Date(),
@@ -366,9 +351,7 @@ describe('PlantUpdateUsecase', () => {
 
       it('harus menangani update dengan XSS payload', async () => {
         // Arrange
-        const xssEntity = new PlantEntity(
-          'PLANT001',
-          '<script>alert("Updated with XSS")</script>',
+        const xssEntity = new PlantEntity('PLANT001', 'COMPANY001', '<script>alert("Updated with XSS")</script>',
           '<img src=x onerror=alert("created")>',
           new Date(),
           '<iframe src="javascript:alert()">',
@@ -388,6 +371,7 @@ describe('PlantUpdateUsecase', () => {
         // Arrange
         const dangerousIdEntity = new PlantEntity(
           "' OR '1'='1",
+          'COMPANY001',
           'Normal Plant Name',
           'admin',
           new Date(),
@@ -406,9 +390,7 @@ describe('PlantUpdateUsecase', () => {
 
       it('harus menangani NoSQL injection dalam update data', async () => {
         // Arrange
-        const nosqlEntity = new PlantEntity(
-          'PLANT001',
-          '{"$set": {"plantNm": "hacked"}}',
+        const nosqlEntity = new PlantEntity('PLANT001', 'COMPANY001', '{"$set": {"plantNm": "hacked"}}',
           '{"$ne": null}',
           new Date(),
           'admin',
@@ -426,9 +408,7 @@ describe('PlantUpdateUsecase', () => {
 
       it('harus menangani LDAP injection attempts', async () => {
         // Arrange
-        const ldapEntity = new PlantEntity(
-          'PLANT001',
-          'admin)(|(password=*))',
+        const ldapEntity = new PlantEntity('PLANT001', 'COMPANY001', 'admin)(|(password=*))',
           '*()(uid=*',
           new Date(),
           'admin',
@@ -446,9 +426,7 @@ describe('PlantUpdateUsecase', () => {
 
       it('harus menangani command injection attempts', async () => {
         // Arrange
-        const commandEntity = new PlantEntity(
-          'PLANT001',
-          'Plant; rm -rf /',
+        const commandEntity = new PlantEntity('PLANT001', 'COMPANY001', 'Plant; rm -rf /',
           'admin; cat /etc/passwd',
           new Date(),
           'admin',
@@ -466,9 +444,7 @@ describe('PlantUpdateUsecase', () => {
 
       it('harus menangani path traversal attempts', async () => {
         // Arrange
-        const pathEntity = new PlantEntity(
-          'PLANT001',
-          '../../../etc/passwd',
+        const pathEntity = new PlantEntity('PLANT001', 'COMPANY001', '../../../etc/passwd',
           '..\\\\windows\\\\system32',
           new Date(),
           'admin',
@@ -489,9 +465,7 @@ describe('PlantUpdateUsecase', () => {
       describe('📊 Positive Integration Test Cases', () => {
         it('harus dapat melakukan update operation lengkap', async () => {
           // Arrange
-          const integrationEntity = new PlantEntity(
-            'INTEGRATION_PLANT',
-            'Updated Integration Plant',
+          const integrationEntity = new PlantEntity('INTEGRATION_PLANT', 'COMPANY001', 'Updated Integration Plant',
             'original_user',
             new Date('2023-01-01'),
             'update_user',
@@ -512,9 +486,9 @@ describe('PlantUpdateUsecase', () => {
 
         it('harus dapat handle multiple sequential updates', async () => {
           // Arrange
-          const baseEntity = new PlantEntity('PLANT001', 'Original', 'admin', new Date(), 'admin', new Date());
-          const update1 = new PlantEntity('PLANT001', 'Update 1', 'admin', new Date(), 'user1', new Date());
-          const update2 = new PlantEntity('PLANT001', 'Update 2', 'admin', new Date(), 'user2', new Date());
+          const baseEntity = new PlantEntity('PLANT001', 'COMPANY001', 'Original', 'admin', new Date(), 'admin', new Date());
+          const update1 = new PlantEntity('PLANT001', 'COMPANY001', 'Update 1', 'admin', new Date(), 'user1', new Date());
+          const update2 = new PlantEntity('PLANT001', 'COMPANY001', 'Update 2', 'admin', new Date(), 'user2', new Date());
           
           repository.update.mockImplementation((entity) => Promise.resolve(entity));
 
@@ -535,6 +509,7 @@ describe('PlantUpdateUsecase', () => {
           const batchUpdates = Array.from({ length: 5 }, (_, i) => 
             new PlantEntity(
               `PLANT00${i + 1}`,
+              'COMPANY001',
               `Batch Update ${i + 1}`,
               'admin',
               new Date(),
@@ -584,9 +559,9 @@ describe('PlantUpdateUsecase', () => {
         it('harus menangani partial update failures dalam batch', async () => {
           // Arrange
           const batchEntities = [
-            new PlantEntity('PLANT001', 'Update 1', 'admin', new Date(), 'admin', new Date()),
-            new PlantEntity('PLANT002', 'Update 2', 'admin', new Date(), 'admin', new Date()),
-            new PlantEntity('PLANT003', 'Update 3', 'admin', new Date(), 'admin', new Date())
+            new PlantEntity('PLANT001', 'COMPANY001', 'Update 1', 'admin', new Date(), 'admin', new Date()),
+            new PlantEntity('PLANT002', 'COMPANY001', 'Update 2', 'admin', new Date(), 'admin', new Date()),
+            new PlantEntity('PLANT003', 'COMPANY001', 'Update 3', 'admin', new Date(), 'admin', new Date())
           ];
 
           repository.update.mockImplementation((entity) => {
@@ -615,3 +590,4 @@ describe('PlantUpdateUsecase', () => {
     });
   });
 });
+
