@@ -76,7 +76,12 @@ model Company {
   plan             Plan               @relation(fields: [planCd], references: [planCd])
   users            User[]             @relation("CompanyUsers")
   branches         Branch[]           @relation("CompanyBranches")
+  areas            Area[]           @relation("CompanyAreas")
   divisions        Division[]         @relation("CompanyDivisions")
+  departments      Department[]       @relation("CompanyDepartments")
+  positions        Position[]         @relation("CompanyPositions")
+  companyRelations CompanyRelation[] @relation("CompanyRelations")
+
   onboardingSteps  OnboardingStep[]   @relation("CompanyOnboarding")
   subscriptionLogs SubscriptionLog[]  @relation("CompanySubscriptionLogs")
   changeLogs       CompanyChangeLog[] @relation("CompanyChangeLogs")
@@ -152,8 +157,21 @@ model Branch {
   changedBy  String?   @db.VarChar(50) @map("changed_by")
 
   company Company @relation("CompanyBranches", fields: [companyId], references: [companyId])
+  companyRelations CompanyRelation[] @relation("BranchCompanyRelations")
 
   @@map("tb_m_branch")
+  @@schema("company")
+}
+
+model Area{
+  areaId String @id @default(uuid()) @map("area_id")
+  companyId  String   @db.VarChar(50) @map("company_id")
+  areaNm String @db.VarChar(50) @map("area_nm")
+
+  company Company @relation("CompanyAreas", fields: [companyId], references: [companyId])
+  companyRelations CompanyRelation[] @relation("AreaCompanyRelations")
+
+  @@map("tb_m_area")
   @@schema("company")
 }
 
@@ -167,8 +185,61 @@ model Division {
   changedBy  String?   @db.VarChar(50) @map("changed_by")
 
   company Company @relation("CompanyDivisions", fields: [companyId], references: [companyId])
+  companyRelations CompanyRelation[] @relation("DivisionCompanyRelations")
 
   @@map("tb_m_division")
+  @@schema("company")
+}
+
+model Department{
+  departmentId String @id @default(uuid()) @map("department_id")
+  companyId String @db.VarChar(50) @map("division_id")
+  departmentNm String @db.VarChar(50) @map("department_nm")
+  createdDt  DateTime @default(now()) @map("created_dt")
+  createdBy  String   @db.VarChar(50) @map("created_by")
+  changedDt  DateTime? @map("changed_dt")
+  changedBy  String?   @db.VarChar(50) @map("changed_by")
+
+  company Company @relation("CompanyDepartments", fields: [companyId], references: [companyId])
+  companyRelations CompanyRelation[] @relation("DepartmentCompanyRelations")
+
+  @@map("tb_m_department")
+  @@schema("company")
+}
+
+model Position{
+  positionId String @id @default(uuid()) @map("position_id")
+  companyId String @db.VarChar(50) @map("company_id")
+  positionNm String @db.VarChar(50) @map("position_nm")
+  createdDt  DateTime @default(now()) @map("created_dt")
+  createdBy  String   @db.VarChar(50) @map("created_by")
+  changedDt  DateTime? @map("changed_dt")
+  changedBy  String?   @db.VarChar(50) @map("changed_by")
+
+  company Company @relation("CompanyPositions", fields: [companyId], references: [companyId])
+  companyRelations CompanyRelation[] @relation("PositionCompanyRelations")
+
+  @@map("tb_m_position")
+  @@schema("company")
+}
+
+model CompanyRelation{
+  companyRelationId String @id @default(uuid()) @map("company_relation_id")
+  companyId String @db.VarChar(50) @map("company_id")
+  branchId String @db.VarChar(50) @map("branch_id")
+  areaId String @db.VarChar(50) @map("area_id")
+  divisionId String @db.VarChar(50) @map("division_id")
+  departmentId String @db.VarChar(50) @map("department_id")
+  positionId String @db.VarChar(50) @map("position_id")
+
+  company Company @relation("CompanyRelations", fields: [companyId], references: [companyId])
+  branch Branch @relation("BranchCompanyRelations", fields: [branchId], references: [branchId])
+  area Area @relation("AreaCompanyRelations", fields: [areaId], references: [areaId])
+  division Division @relation("DivisionCompanyRelations", fields: [divisionId], references: [divisionId])
+  department Department @relation("DepartmentCompanyRelations", fields: [departmentId], references: [departmentId])
+  position Position @relation("PositionCompanyRelations", fields: [positionId], references: [positionId])
+
+  @@map("tb_m_company_relation")
   @@schema("company")
 }
 
