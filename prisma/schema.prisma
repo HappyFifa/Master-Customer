@@ -224,7 +224,7 @@ model Position{
 }
 
 model CompanyRelation{
-  companyRelationId String @id @default(uuid()) @map("company_relation_id")
+  companyRelationId String @default(uuid()) @map("company_relation_id")
   companyId String @db.VarChar(50) @map("company_id")
   branchId String @db.VarChar(50) @map("branch_id")
   areaId String @db.VarChar(50) @map("area_id")
@@ -239,6 +239,7 @@ model CompanyRelation{
   department Department @relation("DepartmentCompanyRelations", fields: [departmentId], references: [departmentId])
   position Position @relation("PositionCompanyRelations", fields: [positionId], references: [positionId])
 
+  @@id([companyId, branchId, areaId, divisionId, departmentId, positionId])
   @@map("tb_m_company_relation")
   @@schema("company")
 }
