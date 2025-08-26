@@ -10,6 +10,7 @@ import { FunctionTreeRepository } from './domain/repository/FunctionTreeReposito
 import { RbacRepository } from './domain/repository/RbacRepository';
 import { FunctionTreeDatasource } from './data/datasource/FunctionTreeDatasource';
 import { RbacDatasource } from './data/datasource/RbacDatasource';
+import { UserDatasource } from './data/datasource/UserDatasource';
 import { PrismaService } from '../../core/services/prisma.service';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { JwtStrategy } from '../../core/strategy/jwt.strategy';
@@ -46,6 +47,7 @@ import { LoginModule } from '../auth-login/login.module';
     PrismaService,
     FunctionTreeDatasource,
     RbacDatasource,
+    UserDatasource,
     {
       provide: 'IFunctionTreeRepository',
       useClass: FunctionTreeRepository,
