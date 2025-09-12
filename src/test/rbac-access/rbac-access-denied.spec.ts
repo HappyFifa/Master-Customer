@@ -92,7 +92,8 @@ describe('Tes Penolakan Akses RBAC', () => {
         roleNm: 'Limited User',
         roleDesc: 'User with limited permissions for testing',
         companyId: testCompanyId,
-        createdBy: 'system'
+        createdBy: 'system',
+        changedBy: 'system'
       }
     });
 

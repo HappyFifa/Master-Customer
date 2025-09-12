@@ -1,20 +1,20 @@
 import { Injectable } from '@nestjs/common';
 import * as ExcelJS from 'exceljs';
-import { CustomerPagingUsecase } from './domain/usecase/CustomerPagingUsecase';
-import { CustomerCreateUsecase } from './domain/usecase/CustomerCreateUsecase';
-import { CustomerUpdateUsecase } from './domain/usecase/CustomerUpdateUsecase';
-import { CustomerDeleteUsecase } from './domain/usecase/CustomerDeleteUsecase';
-import { GetCustomerByIdUsecase } from './domain/usecase/GetCustomerByIdUsecase';
+import { CustomerPagingUsecase } from './domain/usecase/MasterCustomerPagingUsecase';
+import { CustomerCreateUsecase } from './domain/usecase/MasterCustomerCreateUsecase';
+import { CustomerUpdateUsecase } from './domain/usecase/MasterCustomerUpdateUsecase';
+import { CustomerDeleteUsecase } from './domain/usecase/MasterCustomerDeleteUsecase';
+import { GetCustomerByIdUsecase } from './domain/usecase/GetMasterCustomerByIdUsecase';
 import {
   CustomerGetAllUsecase,
   CustomerFilterOptions,
-} from './domain/usecase/CustomerGetAllUsecase';
+} from './domain/usecase/MasterCustomerGetAllUsecase';
 import {
   CustomerBulkCreateUsecase,
   BulkCreateResult,
-} from './domain/usecase/CustomerBulkCreateUsecase';
-import { CustomerEntity } from './domain/entity/CustomerEntity';
-import { CustomerRequestDto } from './presentation/dto/CustomerRequestDto';
+} from './domain/usecase/MasterCustomerBulkCreateUsecase';
+import { CustomerEntity } from './domain/entity/MasterCustomerEntity';
+import { CustomerRequestDto } from './presentation/dto/MasterCustomerRequestDto';
 import {
   PagingDataResponse,
   PagingRequestDto,

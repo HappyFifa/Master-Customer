@@ -1,12 +1,12 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { CustomerService } from './master-customer.service';
-import { CustomerPagingUsecase } from './domain/usecase/CustomerPagingUsecase';
-import { CustomerCreateUsecase } from './domain/usecase/CustomerCreateUsecase';
-import { GetCustomerByIdUsecase } from './domain/usecase/GetCustomerByIdUsecase';
-import { CustomerUpdateUsecase } from './domain/usecase/CustomerUpdateUsecase';
-import { CustomerDeleteUsecase } from './domain/usecase/CustomerDeleteUsecase';
-import { CustomerGetAllUsecase } from './domain/usecase/CustomerGetAllUsecase';
-import { CustomerBulkCreateUsecase } from './domain/usecase/CustomerBulkCreateUsecase';
+import { CustomerPagingUsecase } from './domain/usecase/MasterCustomerPagingUsecase';
+import { CustomerCreateUsecase } from './domain/usecase/MasterCustomerCreateUsecase';
+import { GetCustomerByIdUsecase } from './domain/usecase/GetMasterCustomerByIdUsecase';
+import { CustomerUpdateUsecase } from './domain/usecase/MasterCustomerUpdateUsecase';
+import { CustomerDeleteUsecase } from './domain/usecase/MasterCustomerDeleteUsecase';
+import { CustomerGetAllUsecase } from './domain/usecase/MasterCustomerGetAllUsecase';
+import { CustomerBulkCreateUsecase } from './domain/usecase/MasterCustomerBulkCreateUsecase';
 
 describe('CustomerService', () => {
   let service: CustomerService;
