@@ -303,21 +303,27 @@ describe('GetCustomerByIdUsecase', () => {
       it('should handle tab characters in ID', async () => {
         mockRepository.findById.mockResolvedValue(null);
 
-        await expect(usecase.execute('\t\t')).rejects.toThrow(NotFoundException);
+        await expect(usecase.execute('\t\t')).rejects.toThrow(
+          NotFoundException,
+        );
         expect(mockRepository.findById).toHaveBeenCalledWith('\t\t');
       });
 
       it('should handle newline characters in ID', async () => {
         mockRepository.findById.mockResolvedValue(null);
 
-        await expect(usecase.execute('\n\r')).rejects.toThrow(NotFoundException);
+        await expect(usecase.execute('\n\r')).rejects.toThrow(
+          NotFoundException,
+        );
         expect(mockRepository.findById).toHaveBeenCalledWith('\n\r');
       });
 
       it('should handle null-like string ID', async () => {
         mockRepository.findById.mockResolvedValue(null);
 
-        await expect(usecase.execute('null')).rejects.toThrow(NotFoundException);
+        await expect(usecase.execute('null')).rejects.toThrow(
+          NotFoundException,
+        );
         expect(mockRepository.findById).toHaveBeenCalledWith('null');
       });
 

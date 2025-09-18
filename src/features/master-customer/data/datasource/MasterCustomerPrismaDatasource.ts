@@ -148,7 +148,7 @@ export class CustomerPrismaDatasource {
     } catch (error: any) {
       // Handle Prisma unique constraint errors
       if (error.code === 'P2002') {
-        const target = error.meta?.target || [];
+        const target = (error.meta?.target as string[]) || [];
         if (target.includes('customer_id')) {
           throw new Error(
             `Customer dengan ID '${entity.customerId}' sudah ada`,

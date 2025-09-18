@@ -1,5 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
-
 import { CustomerEntity } from './MasterCustomerEntity';
 
 describe('CustomerEntity - Comprehensive Tests', () => {
@@ -589,7 +587,8 @@ describe('CustomerEntity - Comprehensive Tests', () => {
     });
 
     it('should maintain performance with complex Unicode strings', () => {
-      const complexUnicode = '🌟'.repeat(1000) + 'اختبار'.repeat(1000) + '测试'.repeat(1000);
+      const complexUnicode =
+        '🌟'.repeat(1000) + 'اختبار'.repeat(1000) + '测试'.repeat(1000);
 
       const entity = new CustomerEntity(
         mockData.customerId,

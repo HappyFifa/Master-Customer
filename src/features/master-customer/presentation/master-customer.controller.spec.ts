@@ -174,7 +174,9 @@ describe('CustomerController', () => {
       const error = new Error('Service error');
       service.paging.mockRejectedValue(error);
 
-      await expect(controller.findAll(filters)).rejects.toThrow('Service error');
+      await expect(controller.findAll(filters)).rejects.toThrow(
+        'Service error',
+      );
       expect(service.paging).toHaveBeenCalledWith(filters);
     });
 
@@ -1010,11 +1012,13 @@ describe('CustomerController', () => {
         const error = new Error('Payload too large');
         service.create.mockRejectedValue(error);
 
-        await expect(controller.create(dto)).rejects.toThrow('Terjadi kesalahan saat membuat customer');
+        await expect(controller.create(dto)).rejects.toThrow(
+          'Terjadi kesalahan saat membuat customer',
+        );
       });
 
       it('should handle deeply nested JSON structures', async () => {
-        let nestedObject: any = {};
+        const nestedObject: any = {};
         let current: any = nestedObject;
         for (let i = 0; i < 1000; i++) {
           current.nested = {};
@@ -1087,7 +1091,7 @@ describe('CustomerController', () => {
           'CUST001\r\nHTTP/1.1 200 OK\r\nContent-Type: text/html\r\n\r\n<html>Injected</html>';
         service.getById.mockResolvedValue(mockCustomerEntity);
 
-        const result = await controller.findOne(crlfPayload);
+        await controller.findOne(crlfPayload);
 
         expect(service.getById).toHaveBeenCalledWith(crlfPayload);
       });
@@ -1103,12 +1107,15 @@ describe('CustomerController', () => {
         const error = new Error('Request too large');
         service.paging.mockRejectedValue(error);
 
-        await expect(controller.findAll(filters)).rejects.toThrow('Request too large');
+        await expect(controller.findAll(filters)).rejects.toThrow(
+          'Request too large',
+        );
       });
 
       it('should handle recursive data structures', async () => {
         const recursiveData: any = { id: 'CUST001' };
         recursiveData.self = recursiveData; // Circular reference
+        void recursiveData; // Suppress unused variable warning
 
         const dto: CustomerRequestDto = {
           customerId: 'CUST001',
@@ -1136,7 +1143,8 @@ describe('CustomerController', () => {
       });
 
       it('should handle UTF-7 encoding attacks', async () => {
-        const utf7Attack = '+ADw-script+AD4-alert(+ACI-XSS+ACI-)+ADw-+AC8-script+AD4-';
+        const utf7Attack =
+          '+ADw-script+AD4-alert(+ACI-XSS+ACI-)+ADw-+AC8-script+AD4-';
         const dto: CustomerRequestDto = {
           customerId: 'CUST001',
           companyId: 'COMP001',
@@ -1146,7 +1154,7 @@ describe('CustomerController', () => {
         };
         service.create.mockResolvedValue(mockCustomerEntity);
 
-        const result = await controller.create(dto);
+        await controller.create(dto);
 
         expect(service.create).toHaveBeenCalledWith(expect.any(CustomerEntity));
       });
@@ -1162,7 +1170,7 @@ describe('CustomerController', () => {
         };
         service.create.mockResolvedValue(mockCustomerEntity);
 
-        const result = await controller.create(dto);
+        await controller.create(dto);
 
         expect(service.create).toHaveBeenCalledWith(expect.any(CustomerEntity));
       });
