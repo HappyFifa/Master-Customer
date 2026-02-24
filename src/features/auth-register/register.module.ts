@@ -61,4 +61,4 @@ import { LoginDatasource } from '../auth-login/data/datasource/LoginDatasource';
   ],
   exports: [JwtStrategy, PassportModule],
 })
-export class RegisterModule { }
+export class RegisterModule {}

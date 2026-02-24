@@ -1,7 +1,10 @@
 // File : src/features/test-message/test-message.controller.ts
 
 import { Body, Controller, Get, Post } from '@nestjs/common';
-import { CreateTestMessageDto, TestMessageEntity as Entity } from './domain/entity/TestMessageEntity';
+import {
+  CreateTestMessageDto,
+  TestMessageEntity as Entity,
+} from './domain/entity/TestMessageEntity';
 import { TestMessageService as Service } from './test-message.service';
 import { ApiBody, ApiOperation } from '@nestjs/swagger';
 
@@ -15,7 +18,7 @@ export class TestMessageController {
       type: 'object',
       properties: {
         id: { type: 'string' },
-        content: { type: 'string' }
+        content: { type: 'string' },
       },
     },
   })

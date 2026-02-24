@@ -1,8 +1,6 @@
 // src/features/plant/presentation/dto/PlantRequestDto.ts
 
-export class PlantRequestDto {
-  
-}
+export class PlantRequestDto {}
 
 // src/features/plant/presentation/dto/PlantResponseDto.ts
 

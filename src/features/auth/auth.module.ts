@@ -63,4 +63,4 @@ import { LoginModule } from '../auth-login/login.module';
   ],
   exports: [JwtStrategy, PassportModule, RbacService],
 })
-export class AuthModule { }
+export class AuthModule {}

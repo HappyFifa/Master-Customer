@@ -15,7 +15,7 @@ describe('PlantCreateUsecase', () => {
     'admin',
     new Date('2023-01-01'),
     'admin',
-    new Date('2023-01-01')
+    new Date('2023-01-01'),
   );
 
   // Mock repository object
@@ -58,7 +58,7 @@ describe('PlantCreateUsecase', () => {
       'admin',
       new Date('2023-02-01'),
       'admin',
-      new Date('2023-02-01')
+      new Date('2023-02-01'),
     );
 
     describe('📊 Positive Test Cases', () => {
@@ -91,7 +91,7 @@ describe('PlantCreateUsecase', () => {
             createdDt: newPlantEntity.createdDt,
             changedBy: newPlantEntity.changedBy,
             changedDt: newPlantEntity.changedDt,
-          })
+          }),
         );
       });
 
@@ -104,7 +104,7 @@ describe('PlantCreateUsecase', () => {
           'u',
           new Date(),
           'u',
-          new Date()
+          new Date(),
         );
         repository.create.mockResolvedValue(minimalEntity);
 
@@ -125,7 +125,7 @@ describe('PlantCreateUsecase', () => {
           'very_long_admin_username_test',
           new Date('2023-01-01T00:00:00.000Z'),
           'very_long_changer_username_test',
-          new Date('2023-12-31T23:59:59.999Z')
+          new Date('2023-12-31T23:59:59.999Z'),
         );
         repository.create.mockResolvedValue(maximalEntity);
 
@@ -145,18 +145,24 @@ describe('PlantCreateUsecase', () => {
         repository.create.mockRejectedValue(new Error(errorMessage));
 
         // Act & Assert
-        await expect(usecase.execute(newPlantEntity)).rejects.toThrow(errorMessage);
+        await expect(usecase.execute(newPlantEntity)).rejects.toThrow(
+          errorMessage,
+        );
         expect(repository.create).toHaveBeenCalledWith(newPlantEntity);
       });
 
       it('harus melempar ConflictException ketika plant ID sudah ada', async () => {
         // Arrange
-        const conflictError = new Error('Duplicate key value violates unique constraint');
+        const conflictError = new Error(
+          'Duplicate key value violates unique constraint',
+        );
         conflictError.name = 'ConflictException';
         repository.create.mockRejectedValue(conflictError);
 
         // Act & Assert
-        await expect(usecase.execute(newPlantEntity)).rejects.toThrow('Duplicate key value violates unique constraint');
+        await expect(usecase.execute(newPlantEntity)).rejects.toThrow(
+          'Duplicate key value violates unique constraint',
+        );
         expect(repository.create).toHaveBeenCalledWith(newPlantEntity);
       });
 
@@ -167,16 +173,22 @@ describe('PlantCreateUsecase', () => {
         repository.create.mockRejectedValue(validationError);
 
         // Act & Assert
-        await expect(usecase.execute(newPlantEntity)).rejects.toThrow('Invalid plant data provided');
+        await expect(usecase.execute(newPlantEntity)).rejects.toThrow(
+          'Invalid plant data provided',
+        );
       });
 
       it('harus propagate database constraint errors', async () => {
         // Arrange
-        const constraintError = new Error('CHECK constraint failed: plant_nm_length');
+        const constraintError = new Error(
+          'CHECK constraint failed: plant_nm_length',
+        );
         repository.create.mockRejectedValue(constraintError);
 
         // Act & Assert
-        await expect(usecase.execute(newPlantEntity)).rejects.toThrow('CHECK constraint failed: plant_nm_length');
+        await expect(usecase.execute(newPlantEntity)).rejects.toThrow(
+          'CHECK constraint failed: plant_nm_length',
+        );
       });
     });
 
@@ -191,7 +203,7 @@ describe('PlantCreateUsecase', () => {
           'admin',
           futureDate,
           'admin',
-          futureDate
+          futureDate,
         );
         repository.create.mockResolvedValue(futureEntity);
 
@@ -213,7 +225,7 @@ describe('PlantCreateUsecase', () => {
           'admin',
           oldDate,
           'admin',
-          oldDate
+          oldDate,
         );
         repository.create.mockResolvedValue(oldEntity);
 
@@ -235,7 +247,7 @@ describe('PlantCreateUsecase', () => {
           'admin',
           sameDate,
           'admin',
-          sameDate
+          sameDate,
         );
         repository.create.mockResolvedValue(sameDateEntity);
 
@@ -256,7 +268,7 @@ describe('PlantCreateUsecase', () => {
           'creator_user',
           new Date(),
           'modifier_user',
-          new Date()
+          new Date(),
         );
         repository.create.mockResolvedValue(differentUserEntity);
 
@@ -279,7 +291,7 @@ describe('PlantCreateUsecase', () => {
           'admin',
           new Date(),
           'admin',
-          new Date()
+          new Date(),
         );
         repository.create.mockResolvedValue(maliciousEntity);
 
@@ -301,7 +313,7 @@ describe('PlantCreateUsecase', () => {
           'admin\\x00',
           new Date(),
           'admin',
-          new Date()
+          new Date(),
         );
         repository.create.mockResolvedValue(unicodeEntity);
 
@@ -322,7 +334,7 @@ describe('PlantCreateUsecase', () => {
           'admin',
           new Date(),
           'admin',
-          new Date()
+          new Date(),
         );
         repository.create.mockResolvedValue(pathTraversalEntity);
 
@@ -343,7 +355,7 @@ describe('PlantCreateUsecase', () => {
           '{\"$gt\": \"\"}',
           new Date(),
           'admin',
-          new Date()
+          new Date(),
         );
         repository.create.mockResolvedValue(nosqlEntity);
 
@@ -364,7 +376,7 @@ describe('PlantCreateUsecase', () => {
           '*()(uid=*',
           new Date(),
           'admin',
-          new Date()
+          new Date(),
         );
         repository.create.mockResolvedValue(ldapEntity);
 
@@ -388,7 +400,7 @@ describe('PlantCreateUsecase', () => {
             'integration_user',
             new Date('2023-06-01'),
             'integration_user',
-            new Date('2023-06-01')
+            new Date('2023-06-01'),
           );
           repository.create.mockResolvedValue(integrationEntity);
 
@@ -406,10 +418,28 @@ describe('PlantCreateUsecase', () => {
 
         it('harus dapat handle multiple create operations', async () => {
           // Arrange
-          const entity1 = new PlantEntity('PLANT1', 'COMPANY001', 'Plant 1', 'admin', new Date(), 'admin', new Date());
-          const entity2 = new PlantEntity('PLANT2', 'COMPANY001', 'Plant 2', 'admin', new Date(), 'admin', new Date());
-          
-          repository.create.mockImplementation((entity) => Promise.resolve(entity));
+          const entity1 = new PlantEntity(
+            'PLANT1',
+            'COMPANY001',
+            'Plant 1',
+            'admin',
+            new Date(),
+            'admin',
+            new Date(),
+          );
+          const entity2 = new PlantEntity(
+            'PLANT2',
+            'COMPANY001',
+            'Plant 2',
+            'admin',
+            new Date(),
+            'admin',
+            new Date(),
+          );
+
+          repository.create.mockImplementation((entity) =>
+            Promise.resolve(entity),
+          );
 
           // Act
           const result1 = await usecase.execute(entity1);
@@ -432,7 +462,9 @@ describe('PlantCreateUsecase', () => {
           repository.create.mockRejectedValue(chainError);
 
           // Act & Assert
-          await expect(usecase.execute(newPlantEntity)).rejects.toThrow('Database transaction failed');
+          await expect(usecase.execute(newPlantEntity)).rejects.toThrow(
+            'Database transaction failed',
+          );
           expect(repository.create).toHaveBeenCalledWith(newPlantEntity);
         });
 
@@ -443,7 +475,9 @@ describe('PlantCreateUsecase', () => {
           repository.create.mockRejectedValue(timeoutError);
 
           // Act & Assert
-          await expect(usecase.execute(newPlantEntity)).rejects.toThrow('Operation timeout after 30 seconds');
+          await expect(usecase.execute(newPlantEntity)).rejects.toThrow(
+            'Operation timeout after 30 seconds',
+          );
         });
       });
     });

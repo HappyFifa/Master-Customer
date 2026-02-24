@@ -12,7 +12,13 @@ import {
   HttpStatus,
   Get,
 } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiBody, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
+import {
+  ApiTags,
+  ApiOperation,
+  ApiBody,
+  ApiResponse,
+  ApiBearerAuth,
+} from '@nestjs/swagger';
 import { LoginService } from '../login.service';
 import { LoginDto } from '../domain/entity/UserEntity';
 import { JwtService } from '@nestjs/jwt';
@@ -26,7 +32,7 @@ export class LoginController {
     private readonly authService: LoginService,
     private readonly jwtService: JwtService, // Assuming JwtService is imported from @nestjs/jwt
     private readonly config: ConfigService, // Assuming ConfigService is imported from @nestjs/config
-  ) { }
+  ) {}
   @Post('login')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Login user' })
@@ -109,7 +115,10 @@ export class LoginController {
   @UseGuards(AuthGuard('jwt'))
   @ApiBearerAuth('access-token')
   @ApiOperation({ summary: 'Get current user profile' })
-  @ApiResponse({ status: 200, description: 'User profile retrieved successfully' })
+  @ApiResponse({
+    status: 200,
+    description: 'User profile retrieved successfully',
+  })
   @ApiResponse({ status: 401, description: 'Unauthorized' })
   async getProfile(@Request() req) {
     try {

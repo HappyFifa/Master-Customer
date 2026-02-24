@@ -25,7 +25,10 @@ export class PlantRequestDto {
   @IsString()
   createdBy: string;
 
-  @ApiPropertyOptional({ description: 'Tanggal dibuat', example: '2025-08-02T00:00:00.000Z' })
+  @ApiPropertyOptional({
+    description: 'Tanggal dibuat',
+    example: '2025-08-02T00:00:00.000Z',
+  })
   @Expose()
   @IsOptional()
   @IsString()
@@ -37,7 +40,10 @@ export class PlantRequestDto {
   @IsString()
   changedBy?: string;
 
-  @ApiPropertyOptional({ description: 'Tanggal diubah', example: '2025-08-02T00:00:00.000Z' })
+  @ApiPropertyOptional({
+    description: 'Tanggal diubah',
+    example: '2025-08-02T00:00:00.000Z',
+  })
   @Expose()
   @IsOptional()
   @IsString()
@@ -46,6 +52,4 @@ export class PlantRequestDto {
 
 // src/features/plant/presentation/dto/PlantResponseDto.ts
 
-export class PlantResponseDto {
-  
-}
+export class PlantResponseDto {}

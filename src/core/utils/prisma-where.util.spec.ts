@@ -9,8 +9,8 @@ describe('PrismaWhereUtil', () => {
           field: 'name',
           operator: 'contains',
           value: 'test',
-          type: 'string'
-        }
+          type: 'string',
+        },
       ];
 
       const result = PrismaWhereUtil.buildWhere(filters);
@@ -18,8 +18,8 @@ describe('PrismaWhereUtil', () => {
       expect(result).toEqual({
         name: {
           contains: 'test',
-          mode: 'insensitive'
-        }
+          mode: 'insensitive',
+        },
       });
     });
 
@@ -29,14 +29,14 @@ describe('PrismaWhereUtil', () => {
           field: 'status',
           operator: 'equals',
           value: 'active',
-          type: 'string'
-        }
+          type: 'string',
+        },
       ];
 
       const result = PrismaWhereUtil.buildWhere(filters);
 
       expect(result).toEqual({
-        status: 'active'
+        status: 'active',
       });
     });
 
@@ -46,8 +46,8 @@ describe('PrismaWhereUtil', () => {
           field: 'createdAt',
           operator: 'between',
           value: ['2023-01-01', '2023-12-31'],
-          type: 'date'
-        }
+          type: 'date',
+        },
       ];
 
       const result = PrismaWhereUtil.buildWhere(filters);
@@ -55,8 +55,8 @@ describe('PrismaWhereUtil', () => {
       expect(result).toEqual({
         createdAt: {
           gte: new Date('2023-01-01'),
-          lte: new Date('2023-12-31')
-        }
+          lte: new Date('2023-12-31'),
+        },
       });
     });
 
@@ -66,8 +66,8 @@ describe('PrismaWhereUtil', () => {
           field: 'price',
           operator: 'between',
           value: [100, 500],
-          type: 'number'
-        }
+          type: 'number',
+        },
       ];
 
       const result = PrismaWhereUtil.buildWhere(filters);
@@ -75,8 +75,8 @@ describe('PrismaWhereUtil', () => {
       expect(result).toEqual({
         price: {
           gte: 100,
-          lte: 500
-        }
+          lte: 500,
+        },
       });
     });
 
@@ -86,8 +86,8 @@ describe('PrismaWhereUtil', () => {
           field: 'createdAt',
           operator: 'today',
           value: null,
-          type: 'date'
-        }
+          type: 'date',
+        },
       ];
 
       const today = new Date();
@@ -100,8 +100,8 @@ describe('PrismaWhereUtil', () => {
       expect(result).toEqual({
         createdAt: {
           gte: today,
-          lt: tomorrow
-        }
+          lt: tomorrow,
+        },
       });
     });
 
@@ -111,8 +111,8 @@ describe('PrismaWhereUtil', () => {
           field: 'createdAt',
           operator: 'yesterday',
           value: null,
-          type: 'date'
-        }
+          type: 'date',
+        },
       ];
 
       const yesterday = new Date();
@@ -126,8 +126,8 @@ describe('PrismaWhereUtil', () => {
       expect(result).toEqual({
         createdAt: {
           gte: yesterday,
-          lt: nextDay
-        }
+          lt: nextDay,
+        },
       });
     });
 
@@ -137,26 +137,26 @@ describe('PrismaWhereUtil', () => {
           field: 'age',
           operator: 'gt',
           value: 18,
-          type: 'number'
+          type: 'number',
         },
         {
           field: 'score',
           operator: 'gte',
           value: 80,
-          type: 'number'
+          type: 'number',
         },
         {
           field: 'height',
           operator: 'lt',
           value: 200,
-          type: 'number'
+          type: 'number',
         },
         {
           field: 'weight',
           operator: 'lte',
           value: 100,
-          type: 'number'
-        }
+          type: 'number',
+        },
       ];
 
       const result = PrismaWhereUtil.buildWhere(filters);
@@ -165,7 +165,7 @@ describe('PrismaWhereUtil', () => {
         age: { gt: 18 },
         score: { gte: 80 },
         height: { lt: 200 },
-        weight: { lte: 100 }
+        weight: { lte: 100 },
       });
     });
 
@@ -175,21 +175,21 @@ describe('PrismaWhereUtil', () => {
           field: 'category',
           operator: 'in',
           value: ['electronics', 'books'],
-          type: 'string'
+          type: 'string',
         },
         {
           field: 'status',
           operator: 'notIn',
           value: ['deleted', 'archived'],
-          type: 'string'
-        }
+          type: 'string',
+        },
       ];
 
       const result = PrismaWhereUtil.buildWhere(filters);
 
       expect(result).toEqual({
         category: { in: ['electronics', 'books'] },
-        status: { notIn: ['deleted', 'archived'] }
+        status: { notIn: ['deleted', 'archived'] },
       });
     });
 
@@ -199,8 +199,8 @@ describe('PrismaWhereUtil', () => {
           field: 'name',
           operator: 'contains',
           value: 'key : actual value',
-          type: 'string'
-        }
+          type: 'string',
+        },
       ];
 
       const result = PrismaWhereUtil.buildWhere(filters);
@@ -208,8 +208,8 @@ describe('PrismaWhereUtil', () => {
       expect(result).toEqual({
         name: {
           contains: 'actual value',
-          mode: 'insensitive'
-        }
+          mode: 'insensitive',
+        },
       });
     });
 
@@ -219,26 +219,26 @@ describe('PrismaWhereUtil', () => {
           field: 'name',
           operator: 'contains',
           value: null,
-          type: 'string'
+          type: 'string',
         },
         {
           field: 'status',
           operator: 'equals',
           value: undefined,
-          type: 'string'
+          type: 'string',
         },
         {
           field: 'active',
           operator: 'equals',
           value: true,
-          type: 'boolean'
-        }
+          type: 'boolean',
+        },
       ];
 
       const result = PrismaWhereUtil.buildWhere(filters);
 
       expect(result).toEqual({
-        active: true
+        active: true,
       });
     });
 
@@ -248,20 +248,20 @@ describe('PrismaWhereUtil', () => {
           field: 'name',
           operator: 'contains',
           value: 'test',
-          type: 'string'
+          type: 'string',
         },
         {
           field: 'status',
           operator: 'equals',
           value: 'active',
-          type: 'string'
+          type: 'string',
         },
         {
           field: 'age',
           operator: 'gte',
           value: 18,
-          type: 'number'
-        }
+          type: 'number',
+        },
       ];
 
       const result = PrismaWhereUtil.buildWhere(filters);
@@ -269,13 +269,11 @@ describe('PrismaWhereUtil', () => {
       expect(result).toEqual({
         name: {
           contains: 'test',
-          mode: 'insensitive'
+          mode: 'insensitive',
         },
         status: 'active',
-        age: { gte: 18 }
+        age: { gte: 18 },
       });
     });
   });
-
-
 });

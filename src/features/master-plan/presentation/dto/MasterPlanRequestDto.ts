@@ -15,7 +15,10 @@ export class MasterPlanRequestDto {
   @IsString()
   planNm: string;
 
-  @ApiPropertyOptional({ description: 'Deskripsi plan', example: 'Paket basic untuk UMKM' })
+  @ApiPropertyOptional({
+    description: 'Deskripsi plan',
+    example: 'Paket basic untuk UMKM',
+  })
   @Expose()
   @IsOptional()
   @IsString()
@@ -51,7 +54,10 @@ export class MasterPlanRequestDto {
   @IsBoolean()
   isActive?: boolean;
 
-  @ApiPropertyOptional({ description: 'Tanggal dibuat', example: '2025-08-02T00:00:00.000Z' })
+  @ApiPropertyOptional({
+    description: 'Tanggal dibuat',
+    example: '2025-08-02T00:00:00.000Z',
+  })
   @Expose()
   @IsOptional()
   @IsString()
@@ -65,6 +71,4 @@ export class MasterPlanRequestDto {
 
 // src/features/master-plan/presentation/dto/MasterPlanResponseDto.ts
 
-export class MasterPlanResponseDto {
-  
-}
+export class MasterPlanResponseDto {}

@@ -2,7 +2,12 @@
 // Guard untuk mengelola otorisasi berbasis function_id dengan RBAC
 // Menggunakan function-based authorization dengan JWT payload
 
-import { CanActivate, ExecutionContext, Injectable, Logger } from '@nestjs/common';
+import {
+  CanActivate,
+  ExecutionContext,
+  Injectable,
+  Logger,
+} from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { FUNCTION_ID_KEY } from './composite-auth.guard';
 import { RbacService } from '../../features/auth/rbac.service';
@@ -10,12 +15,12 @@ import { RbacService } from '../../features/auth/rbac.service';
 /**
  * Guard untuk otorisasi berbasis function_id dengan RBAC
  * Menggunakan function-based authorization dengan JWT payload
- * 
+ *
  * Cara kerja:
  * 1. Mengambil function_id dari decorator @Auth
  * 2. Mengambil user_id, role_id, dan company_id dari JWT payload
  * 3. Memverifikasi izin menggunakan RbacService
- * 
+ *
  * Keuntungan:
  * - Otorisasi granular berbasis fungsi
  * - Integrasi penuh dengan sistem RBAC
@@ -27,7 +32,7 @@ export class RolesGuard implements CanActivate {
 
   constructor(
     private reflector: Reflector,
-    private rbacService: RbacService
+    private rbacService: RbacService,
   ) {}
 
   /**
@@ -37,19 +42,19 @@ export class RolesGuard implements CanActivate {
    */
   async canActivate(context: ExecutionContext): Promise<boolean> {
     // Ambil function_id dari decorator @Auth
-    const functionId = this.reflector.getAllAndOverride<string>(FUNCTION_ID_KEY, [
-      context.getHandler(),
-      context.getClass(),
-    ]);
-    
+    const functionId = this.reflector.getAllAndOverride<string>(
+      FUNCTION_ID_KEY,
+      [context.getHandler(), context.getClass()],
+    );
+
     const request = context.switchToHttp().getRequest();
     const { user } = request;
-    
+
     this.logger.debug('RolesGuard - Checking function-based authorization', {
       functionId,
       userId: user?.userId,
       roleId: user?.roleId,
-      companyId: user?.companyId
+      companyId: user?.companyId,
     });
 
     // Jika tidak ada function_id yang diperlukan, izinkan akses
@@ -60,11 +65,11 @@ export class RolesGuard implements CanActivate {
 
     // Validasi user ada dan memiliki informasi yang diperlukan dari JWT payload
     if (!user || !user.userId || !user.companyId || !user.roleId) {
-      this.logger.warn('User information incomplete from JWT payload', { 
+      this.logger.warn('User information incomplete from JWT payload', {
         hasUser: !!user,
         hasUserId: !!user?.userId,
         hasCompanyId: !!user?.companyId,
-        hasRoleId: !!user?.roleId
+        hasRoleId: !!user?.roleId,
       });
       return false;
     }
@@ -74,15 +79,15 @@ export class RolesGuard implements CanActivate {
       const hasPermission = await this.checkRbacPermission(
         user.companyId,
         user.userId,
-        functionId
+        functionId,
       );
-      
+
       if (!hasPermission) {
         this.logger.warn('RBAC function permission denied', {
           companyId: user.companyId,
           userId: user.userId,
           roleId: user.roleId,
-          functionId
+          functionId,
         });
         return false;
       }
@@ -90,16 +95,15 @@ export class RolesGuard implements CanActivate {
       this.logger.debug('Function-based authorization successful', {
         companyId: user.companyId,
         userId: user.userId,
-        functionId
+        functionId,
       });
       return true;
-      
     } catch (error) {
       this.logger.error('Error during function-based authorization check', {
         error: error.message,
         userId: user?.userId,
         companyId: user?.companyId,
-        functionId
+        functionId,
       });
       return false;
     }
@@ -115,26 +119,26 @@ export class RolesGuard implements CanActivate {
   private async checkRbacPermission(
     companyId: string,
     userId: string,
-    functionId: string
+    functionId: string,
   ): Promise<boolean> {
     try {
       this.logger.debug('Checking RBAC permission', {
         companyId,
         userId,
-        functionId
+        functionId,
       });
 
       const hasPermission = await this.rbacService.verifyUserPermission(
         companyId,
         userId,
-        functionId
+        functionId,
       );
 
       this.logger.debug('RBAC permission check result', {
         companyId,
         userId,
         functionId,
-        hasPermission
+        hasPermission,
       });
 
       return hasPermission;
@@ -143,7 +147,7 @@ export class RolesGuard implements CanActivate {
         error: error.message,
         companyId,
         userId,
-        functionId
+        functionId,
       });
       // Pada error, return false untuk keamanan
       return false;

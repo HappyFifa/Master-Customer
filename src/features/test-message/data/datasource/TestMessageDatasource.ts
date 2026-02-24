@@ -4,7 +4,10 @@
 // For now, it serves as a placeholder for future data source interactions.
 
 import { Injectable } from '@nestjs/common';
-import { CreateTestMessageDto, TestMessageEntity as Entity } from '../../domain/entity/TestMessageEntity';
+import {
+  CreateTestMessageDto,
+  TestMessageEntity as Entity,
+} from '../../domain/entity/TestMessageEntity';
 import { RedisService } from '../../../../core/services/redis.service';
 
 export interface ITestMessageDatasource {
@@ -19,7 +22,7 @@ export interface ITestMessageDatasource {
 export class TestMessageDatasource implements ITestMessageDatasource {
   constructor(private readonly redis: RedisService) {}
 
-  async create(req: CreateTestMessageDto): Promise<void>{
+  async create(req: CreateTestMessageDto): Promise<void> {
     await this.redis.getClient().set(req.id, JSON.stringify(req));
   }
 

@@ -14,10 +14,6 @@ export class LoggingInterceptor implements NestInterceptor {
 
     return next
       .handle()
-      .pipe(
-        tap(() =>
-          console.log(`After... ${Date.now() - now}ms`),
-        ),
-      );
+      .pipe(tap(() => console.log(`After... ${Date.now() - now}ms`)));
   }
 }

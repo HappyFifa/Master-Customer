@@ -50,4 +50,4 @@ import { PassportModule } from '@nestjs/passport';
   ],
   exports: [JwtStrategy, PassportModule, LoginDatasource], // Export LoginDatasource to be used by other modules
 })
-export class LoginModule { }
+export class LoginModule {}

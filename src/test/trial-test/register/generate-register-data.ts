@@ -7,12 +7,22 @@ export function generateRegisterData() {
 
   return {
     company_nm: companyName,
-    company_email: faker.internet.email({ firstName: companyName.split(' ')[0], lastName: companyName.split(' ')[1] || '' }).toLowerCase(),
+    company_email: faker.internet
+      .email({
+        firstName: companyName.split(' ')[0],
+        lastName: companyName.split(' ')[1] || '',
+      })
+      .toLowerCase(),
     company_phone: faker.phone.number(),
     domain_url: `https://${domain}`,
     logo_url: `https://${domain}/logo.png`,
     admin_full_nm: adminFullName,
-    admin_email: faker.internet.email({ firstName: adminFullName.split(' ')[0], lastName: adminFullName.split(' ')[1] || '' }).toLowerCase(),
+    admin_email: faker.internet
+      .email({
+        firstName: adminFullName.split(' ')[0],
+        lastName: adminFullName.split(' ')[1] || '',
+      })
+      .toLowerCase(),
     // admin_passwd_hash: faker.internet.password(),
     admin_passwd_hash: `satu2tiga`,
     admin_phone: faker.phone.number(),

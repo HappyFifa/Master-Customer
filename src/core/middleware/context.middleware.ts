@@ -11,7 +11,10 @@ export class ContextMiddleware implements NestMiddleware {
     const store = new Map<string, any>();
     asyncLocalStorage.run(store, () => {
       // Simpan data umum untuk tiap request
-      store.set('requestId', req.headers['x-request-id'] || `req-${Date.now()}`);
+      store.set(
+        'requestId',
+        req.headers['x-request-id'] || `req-${Date.now()}`,
+      );
       store.set('startTime', Date.now());
       next();
     });

@@ -3,11 +3,14 @@
 // import { MasterPlanPagingFilterDto } from '../../presentation/dto/MasterPlanPagingFilterDto';
 import { MasterPlanEntity } from '../entity/MasterPlanEntity';
 
-import { PagingDataResponse, PagingRequestDto } from 'src/core/domain/DataTransferObject';
+import {
+  PagingDataResponse,
+  PagingRequestDto,
+} from 'src/core/domain/DataTransferObject';
 
 export interface IMasterPlanRepository {
   findAll(
-    filters: PagingRequestDto
+    filters: PagingRequestDto,
   ): Promise<PagingDataResponse<MasterPlanEntity>>;
   findById(id: string): Promise<MasterPlanEntity | null>;
   create(entity: MasterPlanEntity): Promise<MasterPlanEntity>;

@@ -1,7 +1,29 @@
 // src/features/plant/presentation/plant.controller.ts
 
-import { Controller, Get, Param, Post, Put, Delete, Body, Query, Inject, UsePipes, ValidationPipe, BadRequestException, Req } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiQuery, ApiParam, ApiBody, ApiBearerAuth } from '@nestjs/swagger';
+import {
+  Controller,
+  Get,
+  Param,
+  Post,
+  Put,
+  Delete,
+  Body,
+  Query,
+  Inject,
+  UsePipes,
+  ValidationPipe,
+  BadRequestException,
+  Req,
+} from '@nestjs/common';
+import {
+  ApiTags,
+  ApiOperation,
+  ApiResponse,
+  ApiQuery,
+  ApiParam,
+  ApiBody,
+  ApiBearerAuth,
+} from '@nestjs/swagger';
 import { PlantService } from '../plant.service';
 import { PlantRequestDto } from './dto/PlantRequestDto';
 import { Auth } from 'src/core/guard/composite-auth.guard';
@@ -18,11 +40,11 @@ export class PlantController {
   ) {}
 
   @Get()
-  @ApiOperation({ summary: 'Get all plants with pagination, search, sorting, and filtering' })
+  @ApiOperation({
+    summary: 'Get all plants with pagination, search, sorting, and filtering',
+  })
   @ApiResponse({ status: 200, description: 'List of plants' })
-  async getAll(
-    @Query() filters: PagingRequestDto,
-  ) {
+  async getAll(@Query() filters: PagingRequestDto) {
     let pageNum = 1;
     let limitNum = 10;
     if (filters.page !== undefined && filters.page !== null) {
@@ -50,9 +72,23 @@ export class PlantController {
     let BadRequestException;
     try {
       BadRequestException = require('@nestjs/common').BadRequestException;
-    } catch { BadRequestException = undefined; }
-    const requiredFields = ['plantId', 'companyId', 'plantNm', 'createdBy', 'changedBy'];
-    const missing = requiredFields.filter(f => dto[f] === undefined || dto[f] === null || dto[f] === '' || (typeof dto[f] === 'number' && isNaN(dto[f])));
+    } catch {
+      BadRequestException = undefined;
+    }
+    const requiredFields = [
+      'plantId',
+      'companyId',
+      'plantNm',
+      'createdBy',
+      'changedBy',
+    ];
+    const missing = requiredFields.filter(
+      (f) =>
+        dto[f] === undefined ||
+        dto[f] === null ||
+        dto[f] === '' ||
+        (typeof dto[f] === 'number' && isNaN(dto[f])),
+    );
     if (BadRequestException && missing.length > 0) {
       // Untuk test unit, error message harus "Invalid" jika field wajib kosong
       throw new BadRequestException('Invalid');
@@ -66,7 +102,7 @@ export class PlantController {
         dto.createdBy,
         dto['createdDt'] ? new Date(dto['createdDt']) : new Date(),
         dto.changedBy,
-        dto['changedDt'] ? new Date(dto['changedDt']) : new Date()
+        dto['changedDt'] ? new Date(dto['changedDt']) : new Date(),
       );
       return await this.service.create(entity);
     } catch (err) {

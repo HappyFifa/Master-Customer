@@ -1,7 +1,6 @@
 // src/features/master-plan/data/MasterPlanRepository.ts
 
-
-import { Inject,Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import { IMasterPlanRepository } from '../domain/repository/IMasterPlanRepository';
 import { MasterPlanEntity } from '../domain/entity/MasterPlanEntity';
 import { MasterPlanPrismaDatasource } from './datasource/MasterPlanPrismaDatasource';
@@ -14,10 +13,8 @@ export class MasterPlanRepository implements IMasterPlanRepository {
     private readonly datasource: MasterPlanPrismaDatasource,
   ) {}
 
-  findAll(
-    filters: PagingRequestDto
-  ) {
-    console.info({"type":"REPOSITORY",filters})
+  findAll(filters: PagingRequestDto) {
+    console.info({ type: 'REPOSITORY', filters });
     return this.datasource.findAll(filters);
   }
 

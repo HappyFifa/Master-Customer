@@ -62,7 +62,7 @@ export class CustomerService {
    */
   async downloadCustomerExcel(
     filterOptions: CustomerFilterOptions,
-  ): Promise<Buffer> {
+  ): Promise<ExcelJS.Buffer> {
     // 1. Panggil use case untuk mendapatkan data dengan filter
     const customers = await this.getAllUsecase.execute(filterOptions);
 
@@ -104,7 +104,7 @@ export class CustomerService {
 
     // 5. Generate buffer untuk dikirim ke controller
     const buffer = await workbook.xlsx.writeBuffer();
-    return buffer as Buffer;
+    return buffer;
   }
 
   /**
@@ -114,7 +114,7 @@ export class CustomerService {
    */
   async uploadCustomerExcel(buffer: Buffer): Promise<BulkCreateResult> {
     const workbook = new ExcelJS.Workbook();
-    await workbook.xlsx.load(buffer);
+    await workbook.xlsx.load(buffer as any);
 
     const worksheet = workbook.getWorksheet(1); // Ambil sheet pertama
     const customersToProcess: CustomerRequestDto[] = [];

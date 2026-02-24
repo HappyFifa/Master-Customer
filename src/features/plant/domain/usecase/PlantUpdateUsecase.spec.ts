@@ -8,18 +8,24 @@ describe('PlantUpdateUsecase', () => {
   let repository: jest.Mocked<IPlantRepository>;
 
   // Mock data untuk testing
-  const originalPlantEntity = new PlantEntity('PLANT001', 'COMPANY001', 'Original Plant Factory',
+  const originalPlantEntity = new PlantEntity(
+    'PLANT001',
+    'COMPANY001',
+    'Original Plant Factory',
     'admin',
     new Date('2023-01-01'),
     'admin',
-    new Date('2023-01-01')
+    new Date('2023-01-01'),
   );
 
-  const updatedPlantEntity = new PlantEntity('PLANT001', 'COMPANY001', 'Updated Plant Factory',
+  const updatedPlantEntity = new PlantEntity(
+    'PLANT001',
+    'COMPANY001',
+    'Updated Plant Factory',
     'admin',
     new Date('2023-01-01'),
     'updater',
-    new Date('2023-03-01')
+    new Date('2023-03-01'),
   );
 
   // Mock repository object
@@ -85,17 +91,20 @@ describe('PlantUpdateUsecase', () => {
             createdDt: updatedPlantEntity.createdDt,
             changedBy: updatedPlantEntity.changedBy,
             changedDt: updatedPlantEntity.changedDt,
-          })
+          }),
         );
       });
 
       it('harus berhasil update dengan hanya mengubah plantNm', async () => {
         // Arrange
-        const partialUpdateEntity = new PlantEntity('PLANT001', 'COMPANY001', 'Only Name Changed',
+        const partialUpdateEntity = new PlantEntity(
+          'PLANT001',
+          'COMPANY001',
+          'Only Name Changed',
           'admin',
           new Date('2023-01-01'),
           'admin',
-          new Date('2023-01-01')
+          new Date('2023-01-01'),
         );
         repository.update.mockResolvedValue(partialUpdateEntity);
 
@@ -110,11 +119,14 @@ describe('PlantUpdateUsecase', () => {
 
       it('harus berhasil update dengan mengubah semua field yang dapat diupdate', async () => {
         // Arrange
-        const fullUpdateEntity = new PlantEntity('PLANT001', 'COMPANY001', 'Completely New Plant Name',
+        const fullUpdateEntity = new PlantEntity(
+          'PLANT001',
+          'COMPANY001',
+          'Completely New Plant Name',
           'original_creator',
           new Date('2023-01-01'),
           'new_modifier',
-          new Date('2023-06-01')
+          new Date('2023-06-01'),
         );
         repository.update.mockResolvedValue(fullUpdateEntity);
 
@@ -131,11 +143,14 @@ describe('PlantUpdateUsecase', () => {
       it('harus berhasil update dengan tanggal changedDt yang sama dengan createdDt', async () => {
         // Arrange
         const sameDate = new Date('2023-01-01');
-        const sameDateEntity = new PlantEntity('PLANT001', 'COMPANY001', 'Same Date Update',
+        const sameDateEntity = new PlantEntity(
+          'PLANT001',
+          'COMPANY001',
+          'Same Date Update',
           'admin',
           sameDate,
           'admin',
-          sameDate
+          sameDate,
         );
         repository.update.mockResolvedValue(sameDateEntity);
 
@@ -156,7 +171,7 @@ describe('PlantUpdateUsecase', () => {
           'admin',
           new Date('2023-01-01'),
           'admin',
-          new Date('2023-03-01')
+          new Date('2023-03-01'),
         );
         repository.update.mockResolvedValue(longNameEntity);
 
@@ -176,7 +191,9 @@ describe('PlantUpdateUsecase', () => {
         repository.update.mockRejectedValue(new Error(errorMessage));
 
         // Act & Assert
-        await expect(usecase.execute(updatedPlantEntity)).rejects.toThrow(errorMessage);
+        await expect(usecase.execute(updatedPlantEntity)).rejects.toThrow(
+          errorMessage,
+        );
         expect(repository.update).toHaveBeenCalledWith(updatedPlantEntity);
       });
 
@@ -187,7 +204,9 @@ describe('PlantUpdateUsecase', () => {
         repository.update.mockRejectedValue(notFoundError);
 
         // Act & Assert
-        await expect(usecase.execute(updatedPlantEntity)).rejects.toThrow('Plant with id NONEXISTENT not found');
+        await expect(usecase.execute(updatedPlantEntity)).rejects.toThrow(
+          'Plant with id NONEXISTENT not found',
+        );
         expect(repository.update).toHaveBeenCalledWith(updatedPlantEntity);
       });
 
@@ -198,7 +217,9 @@ describe('PlantUpdateUsecase', () => {
         repository.update.mockRejectedValue(validationError);
 
         // Act & Assert
-        await expect(usecase.execute(updatedPlantEntity)).rejects.toThrow('Invalid plant name format');
+        await expect(usecase.execute(updatedPlantEntity)).rejects.toThrow(
+          'Invalid plant name format',
+        );
       });
 
       it('harus propagate ConflictException untuk concurrent update', async () => {
@@ -208,25 +229,35 @@ describe('PlantUpdateUsecase', () => {
         repository.update.mockRejectedValue(conflictError);
 
         // Act & Assert
-        await expect(usecase.execute(updatedPlantEntity)).rejects.toThrow('Plant was modified by another user');
+        await expect(usecase.execute(updatedPlantEntity)).rejects.toThrow(
+          'Plant was modified by another user',
+        );
       });
 
       it('harus propagate database constraint violations', async () => {
         // Arrange
-        const constraintError = new Error('CHECK constraint failed: plant_name_not_empty');
+        const constraintError = new Error(
+          'CHECK constraint failed: plant_name_not_empty',
+        );
         repository.update.mockRejectedValue(constraintError);
 
         // Act & Assert
-        await expect(usecase.execute(updatedPlantEntity)).rejects.toThrow('CHECK constraint failed: plant_name_not_empty');
+        await expect(usecase.execute(updatedPlantEntity)).rejects.toThrow(
+          'CHECK constraint failed: plant_name_not_empty',
+        );
       });
 
       it('harus propagate unique constraint violations', async () => {
         // Arrange
-        const uniqueError = new Error('UNIQUE constraint failed: tms_plant.plant_nm');
+        const uniqueError = new Error(
+          'UNIQUE constraint failed: tms_plant.plant_nm',
+        );
         repository.update.mockRejectedValue(uniqueError);
 
         // Act & Assert
-        await expect(usecase.execute(updatedPlantEntity)).rejects.toThrow('UNIQUE constraint failed: tms_plant.plant_nm');
+        await expect(usecase.execute(updatedPlantEntity)).rejects.toThrow(
+          'UNIQUE constraint failed: tms_plant.plant_nm',
+        );
       });
     });
 
@@ -234,11 +265,14 @@ describe('PlantUpdateUsecase', () => {
       it('harus menangani update dengan changedDt di masa depan', async () => {
         // Arrange
         const futureDate = new Date('2030-01-01');
-        const futureEntity = new PlantEntity('PLANT001', 'COMPANY001', 'Future Update Plant',
+        const futureEntity = new PlantEntity(
+          'PLANT001',
+          'COMPANY001',
+          'Future Update Plant',
           'admin',
           new Date('2023-01-01'),
           'admin',
-          futureDate
+          futureDate,
         );
         repository.update.mockResolvedValue(futureEntity);
 
@@ -252,11 +286,14 @@ describe('PlantUpdateUsecase', () => {
 
       it('harus menangani update dengan changedDt sebelum createdDt', async () => {
         // Arrange
-        const invalidDateEntity = new PlantEntity('PLANT001', 'COMPANY001', 'Invalid Date Plant',
+        const invalidDateEntity = new PlantEntity(
+          'PLANT001',
+          'COMPANY001',
+          'Invalid Date Plant',
           'admin',
           new Date('2023-06-01'),
           'admin',
-          new Date('2023-01-01') // changedDt sebelum createdDt
+          new Date('2023-01-01'), // changedDt sebelum createdDt
         );
         repository.update.mockResolvedValue(invalidDateEntity);
 
@@ -278,22 +315,27 @@ describe('PlantUpdateUsecase', () => {
           'admin',
           new Date('2023-01-01'),
           'admin',
-          new Date('2023-03-01')
+          new Date('2023-03-01'),
         );
         const validationError = new Error('Plant name cannot be empty');
         repository.update.mockRejectedValue(validationError);
 
         // Act & Assert
-        await expect(usecase.execute(emptyNameEntity)).rejects.toThrow('Plant name cannot be empty');
+        await expect(usecase.execute(emptyNameEntity)).rejects.toThrow(
+          'Plant name cannot be empty',
+        );
       });
 
       it('harus menangani update dengan whitespace dalam plantNm', async () => {
         // Arrange
-        const whitespaceEntity = new PlantEntity('PLANT001', 'COMPANY001', '   Plant With Spaces   ',
+        const whitespaceEntity = new PlantEntity(
+          'PLANT001',
+          'COMPANY001',
+          '   Plant With Spaces   ',
           'admin',
           new Date('2023-01-01'),
           'admin',
-          new Date('2023-03-01')
+          new Date('2023-03-01'),
         );
         repository.update.mockResolvedValue(whitespaceEntity);
 
@@ -307,11 +349,14 @@ describe('PlantUpdateUsecase', () => {
 
       it('harus menangani update dengan user yang berbeda untuk createdBy dan changedBy', async () => {
         // Arrange
-        const differentUserEntity = new PlantEntity('PLANT001', 'COMPANY001', 'Different User Update',
+        const differentUserEntity = new PlantEntity(
+          'PLANT001',
+          'COMPANY001',
+          'Different User Update',
           'original_creator',
           new Date('2023-01-01'),
           'different_updater',
-          new Date('2023-03-01')
+          new Date('2023-03-01'),
         );
         repository.update.mockResolvedValue(differentUserEntity);
 
@@ -336,7 +381,7 @@ describe('PlantUpdateUsecase', () => {
           'admin',
           new Date(),
           'admin',
-          new Date()
+          new Date(),
         );
         repository.update.mockResolvedValue(maliciousUpdateEntity);
 
@@ -351,11 +396,14 @@ describe('PlantUpdateUsecase', () => {
 
       it('harus menangani update dengan XSS payload', async () => {
         // Arrange
-        const xssEntity = new PlantEntity('PLANT001', 'COMPANY001', '<script>alert("Updated with XSS")</script>',
+        const xssEntity = new PlantEntity(
+          'PLANT001',
+          'COMPANY001',
+          '<script>alert("Updated with XSS")</script>',
           '<img src=x onerror=alert("created")>',
           new Date(),
           '<iframe src="javascript:alert()">',
-          new Date()
+          new Date(),
         );
         repository.update.mockResolvedValue(xssEntity);
 
@@ -376,7 +424,7 @@ describe('PlantUpdateUsecase', () => {
           'admin',
           new Date(),
           'admin',
-          new Date()
+          new Date(),
         );
         repository.update.mockResolvedValue(dangerousIdEntity);
 
@@ -390,11 +438,14 @@ describe('PlantUpdateUsecase', () => {
 
       it('harus menangani NoSQL injection dalam update data', async () => {
         // Arrange
-        const nosqlEntity = new PlantEntity('PLANT001', 'COMPANY001', '{"$set": {"plantNm": "hacked"}}',
+        const nosqlEntity = new PlantEntity(
+          'PLANT001',
+          'COMPANY001',
+          '{"$set": {"plantNm": "hacked"}}',
           '{"$ne": null}',
           new Date(),
           'admin',
-          new Date()
+          new Date(),
         );
         repository.update.mockResolvedValue(nosqlEntity);
 
@@ -408,11 +459,14 @@ describe('PlantUpdateUsecase', () => {
 
       it('harus menangani LDAP injection attempts', async () => {
         // Arrange
-        const ldapEntity = new PlantEntity('PLANT001', 'COMPANY001', 'admin)(|(password=*))',
+        const ldapEntity = new PlantEntity(
+          'PLANT001',
+          'COMPANY001',
+          'admin)(|(password=*))',
           '*()(uid=*',
           new Date(),
           'admin',
-          new Date()
+          new Date(),
         );
         repository.update.mockResolvedValue(ldapEntity);
 
@@ -426,11 +480,14 @@ describe('PlantUpdateUsecase', () => {
 
       it('harus menangani command injection attempts', async () => {
         // Arrange
-        const commandEntity = new PlantEntity('PLANT001', 'COMPANY001', 'Plant; rm -rf /',
+        const commandEntity = new PlantEntity(
+          'PLANT001',
+          'COMPANY001',
+          'Plant; rm -rf /',
           'admin; cat /etc/passwd',
           new Date(),
           'admin',
-          new Date()
+          new Date(),
         );
         repository.update.mockResolvedValue(commandEntity);
 
@@ -444,11 +501,14 @@ describe('PlantUpdateUsecase', () => {
 
       it('harus menangani path traversal attempts', async () => {
         // Arrange
-        const pathEntity = new PlantEntity('PLANT001', 'COMPANY001', '../../../etc/passwd',
+        const pathEntity = new PlantEntity(
+          'PLANT001',
+          'COMPANY001',
+          '../../../etc/passwd',
           '..\\\\windows\\\\system32',
           new Date(),
           'admin',
-          new Date()
+          new Date(),
         );
         repository.update.mockResolvedValue(pathEntity);
 
@@ -465,11 +525,14 @@ describe('PlantUpdateUsecase', () => {
       describe('📊 Positive Integration Test Cases', () => {
         it('harus dapat melakukan update operation lengkap', async () => {
           // Arrange
-          const integrationEntity = new PlantEntity('INTEGRATION_PLANT', 'COMPANY001', 'Updated Integration Plant',
+          const integrationEntity = new PlantEntity(
+            'INTEGRATION_PLANT',
+            'COMPANY001',
+            'Updated Integration Plant',
             'original_user',
             new Date('2023-01-01'),
             'update_user',
-            new Date('2023-06-01')
+            new Date('2023-06-01'),
           );
           repository.update.mockResolvedValue(integrationEntity);
 
@@ -486,11 +549,37 @@ describe('PlantUpdateUsecase', () => {
 
         it('harus dapat handle multiple sequential updates', async () => {
           // Arrange
-          const baseEntity = new PlantEntity('PLANT001', 'COMPANY001', 'Original', 'admin', new Date(), 'admin', new Date());
-          const update1 = new PlantEntity('PLANT001', 'COMPANY001', 'Update 1', 'admin', new Date(), 'user1', new Date());
-          const update2 = new PlantEntity('PLANT001', 'COMPANY001', 'Update 2', 'admin', new Date(), 'user2', new Date());
-          
-          repository.update.mockImplementation((entity) => Promise.resolve(entity));
+          const baseEntity = new PlantEntity(
+            'PLANT001',
+            'COMPANY001',
+            'Original',
+            'admin',
+            new Date(),
+            'admin',
+            new Date(),
+          );
+          const update1 = new PlantEntity(
+            'PLANT001',
+            'COMPANY001',
+            'Update 1',
+            'admin',
+            new Date(),
+            'user1',
+            new Date(),
+          );
+          const update2 = new PlantEntity(
+            'PLANT001',
+            'COMPANY001',
+            'Update 2',
+            'admin',
+            new Date(),
+            'user2',
+            new Date(),
+          );
+
+          repository.update.mockImplementation((entity) =>
+            Promise.resolve(entity),
+          );
 
           // Act
           const result1 = await usecase.execute(update1);
@@ -506,23 +595,27 @@ describe('PlantUpdateUsecase', () => {
 
         it('harus dapat handle batch update operations', async () => {
           // Arrange
-          const batchUpdates = Array.from({ length: 5 }, (_, i) => 
-            new PlantEntity(
-              `PLANT00${i + 1}`,
-              'COMPANY001',
-              `Batch Update ${i + 1}`,
-              'admin',
-              new Date(),
-              'batch_updater',
-              new Date()
-            )
+          const batchUpdates = Array.from(
+            { length: 5 },
+            (_, i) =>
+              new PlantEntity(
+                `PLANT00${i + 1}`,
+                'COMPANY001',
+                `Batch Update ${i + 1}`,
+                'admin',
+                new Date(),
+                'batch_updater',
+                new Date(),
+              ),
           );
-          
-          repository.update.mockImplementation((entity) => Promise.resolve(entity));
+
+          repository.update.mockImplementation((entity) =>
+            Promise.resolve(entity),
+          );
 
           // Act
           const results = await Promise.all(
-            batchUpdates.map(entity => usecase.execute(entity))
+            batchUpdates.map((entity) => usecase.execute(entity)),
           );
 
           // Assert
@@ -538,12 +631,16 @@ describe('PlantUpdateUsecase', () => {
       describe('❌ Negative Integration Test Cases', () => {
         it('harus menangani optimistic locking failures', async () => {
           // Arrange
-          const lockingError = new Error('Optimistic locking failure: entity was modified');
+          const lockingError = new Error(
+            'Optimistic locking failure: entity was modified',
+          );
           lockingError.name = 'OptimisticLockingError';
           repository.update.mockRejectedValue(lockingError);
 
           // Act & Assert
-          await expect(usecase.execute(updatedPlantEntity)).rejects.toThrow('Optimistic locking failure: entity was modified');
+          await expect(usecase.execute(updatedPlantEntity)).rejects.toThrow(
+            'Optimistic locking failure: entity was modified',
+          );
         });
 
         it('harus menangani transaction deadlock scenarios', async () => {
@@ -553,15 +650,41 @@ describe('PlantUpdateUsecase', () => {
           repository.update.mockRejectedValue(deadlockError);
 
           // Act & Assert
-          await expect(usecase.execute(updatedPlantEntity)).rejects.toThrow('Transaction deadlock detected');
+          await expect(usecase.execute(updatedPlantEntity)).rejects.toThrow(
+            'Transaction deadlock detected',
+          );
         });
 
         it('harus menangani partial update failures dalam batch', async () => {
           // Arrange
           const batchEntities = [
-            new PlantEntity('PLANT001', 'COMPANY001', 'Update 1', 'admin', new Date(), 'admin', new Date()),
-            new PlantEntity('PLANT002', 'COMPANY001', 'Update 2', 'admin', new Date(), 'admin', new Date()),
-            new PlantEntity('PLANT003', 'COMPANY001', 'Update 3', 'admin', new Date(), 'admin', new Date())
+            new PlantEntity(
+              'PLANT001',
+              'COMPANY001',
+              'Update 1',
+              'admin',
+              new Date(),
+              'admin',
+              new Date(),
+            ),
+            new PlantEntity(
+              'PLANT002',
+              'COMPANY001',
+              'Update 2',
+              'admin',
+              new Date(),
+              'admin',
+              new Date(),
+            ),
+            new PlantEntity(
+              'PLANT003',
+              'COMPANY001',
+              'Update 3',
+              'admin',
+              new Date(),
+              'admin',
+              new Date(),
+            ),
           ];
 
           repository.update.mockImplementation((entity) => {
@@ -572,22 +695,31 @@ describe('PlantUpdateUsecase', () => {
           });
 
           // Act & Assert
-          await expect(usecase.execute(batchEntities[0])).resolves.toEqual(batchEntities[0]);
-          await expect(usecase.execute(batchEntities[1])).rejects.toThrow('Plant002 update failed');
-          await expect(usecase.execute(batchEntities[2])).resolves.toEqual(batchEntities[2]);
+          await expect(usecase.execute(batchEntities[0])).resolves.toEqual(
+            batchEntities[0],
+          );
+          await expect(usecase.execute(batchEntities[1])).rejects.toThrow(
+            'Plant002 update failed',
+          );
+          await expect(usecase.execute(batchEntities[2])).resolves.toEqual(
+            batchEntities[2],
+          );
         });
 
         it('harus menangani business rule violations', async () => {
           // Arrange
-          const businessRuleError = new Error('Business rule violation: plant name must be unique within facility');
+          const businessRuleError = new Error(
+            'Business rule violation: plant name must be unique within facility',
+          );
           businessRuleError.name = 'BusinessRuleViolationError';
           repository.update.mockRejectedValue(businessRuleError);
 
           // Act & Assert
-          await expect(usecase.execute(updatedPlantEntity)).rejects.toThrow('Business rule violation: plant name must be unique within facility');
+          await expect(usecase.execute(updatedPlantEntity)).rejects.toThrow(
+            'Business rule violation: plant name must be unique within facility',
+          );
         });
       });
     });
   });
 });
-

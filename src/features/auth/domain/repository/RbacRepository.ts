@@ -1,10 +1,19 @@
 // File: src/features/auth/domain/repository/RbacRepository.ts
 
-import { Injectable, Logger, BadRequestException, InternalServerErrorException } from '@nestjs/common';
+import {
+  Injectable,
+  Logger,
+  BadRequestException,
+  InternalServerErrorException,
+} from '@nestjs/common';
 import { IRbacRepository } from './IRbacRepository';
 import { RbacDatasource } from '../../data/datasource/RbacDatasource';
 import { UserDatasource } from '../../data/datasource/UserDatasource';
-import { RbacEntity, RbacCheckParams, RbacFeatureEntity } from '../entity/RbacEntity';
+import {
+  RbacEntity,
+  RbacCheckParams,
+  RbacFeatureEntity,
+} from '../entity/RbacEntity';
 
 @Injectable()
 export class RbacRepository implements IRbacRepository {
@@ -12,7 +21,7 @@ export class RbacRepository implements IRbacRepository {
 
   constructor(
     private readonly rbacDatasource: RbacDatasource,
-    private readonly userDatasource: UserDatasource
+    private readonly userDatasource: UserDatasource,
   ) {}
 
   /**
@@ -29,18 +38,18 @@ export class RbacRepository implements IRbacRepository {
   async checkMultipleFunctions(
     company_id: string,
     role_id: string,
-    function_ids: string[]
+    function_ids: string[],
   ): Promise<RbacEntity[]> {
     this.logger.debug('Repository: Checking multiple functions', {
       company_id,
       role_id,
-      function_count: function_ids.length
+      function_count: function_ids.length,
     });
-    
+
     return await this.rbacDatasource.checkMultipleFunctions(
       company_id,
       role_id,
-      function_ids
+      function_ids,
     );
   }
 
@@ -50,9 +59,9 @@ export class RbacRepository implements IRbacRepository {
   async hasAnyAccess(company_id: string, role_id: string): Promise<boolean> {
     this.logger.debug('Repository: Checking if role has any access', {
       company_id,
-      role_id
+      role_id,
     });
-    
+
     return await this.rbacDatasource.hasAnyAccess(company_id, role_id);
   }
 
@@ -63,36 +72,54 @@ export class RbacRepository implements IRbacRepository {
   async verifyUserPermission(
     company_id: string,
     user_id: string,
-    function_id: string
+    function_id: string,
   ): Promise<boolean> {
     // Input validation
-    if (!company_id || typeof company_id !== 'string' || company_id.trim().length === 0) {
-      throw new BadRequestException('Company ID is required and must be a valid string');
+    if (
+      !company_id ||
+      typeof company_id !== 'string' ||
+      company_id.trim().length === 0
+    ) {
+      throw new BadRequestException(
+        'Company ID is required and must be a valid string',
+      );
     }
 
-    if (!user_id || typeof user_id !== 'string' || user_id.trim().length === 0) {
-      throw new BadRequestException('User ID is required and must be a valid string');
+    if (
+      !user_id ||
+      typeof user_id !== 'string' ||
+      user_id.trim().length === 0
+    ) {
+      throw new BadRequestException(
+        'User ID is required and must be a valid string',
+      );
     }
 
-    if (!function_id || typeof function_id !== 'string' || function_id.trim().length === 0) {
-      throw new BadRequestException('Function ID is required and must be a valid string');
+    if (
+      !function_id ||
+      typeof function_id !== 'string' ||
+      function_id.trim().length === 0
+    ) {
+      throw new BadRequestException(
+        'Function ID is required and must be a valid string',
+      );
     }
 
     try {
       this.logger.debug('Repository: Verifying user permission', {
         company_id,
         user_id,
-        function_id
+        function_id,
       });
 
       // First, get user information to retrieve role
       const user = await this.userDatasource.findById(user_id);
-      
+
       if (!user) {
         this.logger.warn('User not found for permission check', {
           company_id,
           user_id,
-          function_id
+          function_id,
         });
         return false;
       }
@@ -103,7 +130,7 @@ export class RbacRepository implements IRbacRepository {
           company_id,
           user_company_id: user.company_id,
           user_id,
-          function_id
+          function_id,
         });
         return false;
       }
@@ -112,7 +139,7 @@ export class RbacRepository implements IRbacRepository {
       const rbacResult = await this.rbacDatasource.checkRoleAccess({
         company_id,
         role_id: user.role,
-        function_id
+        function_id,
       });
 
       this.logger.debug('User permission check result', {
@@ -120,7 +147,7 @@ export class RbacRepository implements IRbacRepository {
         user_id,
         user_role: user.role,
         function_id,
-        has_permission: rbacResult.has_access
+        has_permission: rbacResult.has_access,
       });
 
       return rbacResult.has_access;
@@ -134,10 +161,12 @@ export class RbacRepository implements IRbacRepository {
         user_id,
         function_id,
         error: error.message,
-        stack: error.stack
+        stack: error.stack,
       });
 
-      throw new InternalServerErrorException('Failed to verify user permission');
+      throw new InternalServerErrorException(
+        'Failed to verify user permission',
+      );
     }
   }
 
@@ -148,15 +177,27 @@ export class RbacRepository implements IRbacRepository {
   async getUserAccessibleFunctions(
     company_id: string,
     user_id: string,
-    function_ids: string[]
+    function_ids: string[],
   ): Promise<string[]> {
     // Input validation
-    if (!company_id || typeof company_id !== 'string' || company_id.trim().length === 0) {
-      throw new BadRequestException('Company ID is required and must be a valid string');
+    if (
+      !company_id ||
+      typeof company_id !== 'string' ||
+      company_id.trim().length === 0
+    ) {
+      throw new BadRequestException(
+        'Company ID is required and must be a valid string',
+      );
     }
 
-    if (!user_id || typeof user_id !== 'string' || user_id.trim().length === 0) {
-      throw new BadRequestException('User ID is required and must be a valid string');
+    if (
+      !user_id ||
+      typeof user_id !== 'string' ||
+      user_id.trim().length === 0
+    ) {
+      throw new BadRequestException(
+        'User ID is required and must be a valid string',
+      );
     }
 
     if (!Array.isArray(function_ids) || function_ids.length === 0) {
@@ -167,18 +208,18 @@ export class RbacRepository implements IRbacRepository {
       this.logger.debug('Repository: Getting user accessible functions', {
         company_id,
         user_id,
-        function_count: function_ids.length
+        function_count: function_ids.length,
       });
 
       // Get user information to retrieve role
       const user = await this.userDatasource.findById(user_id);
-      
+
       if (!user || user.company_id !== company_id) {
         this.logger.warn('User not found or company mismatch', {
           company_id,
           user_id,
           user_found: !!user,
-          user_company_id: user?.company_id
+          user_company_id: user?.company_id,
         });
         return [];
       }
@@ -187,20 +228,20 @@ export class RbacRepository implements IRbacRepository {
       const rbacResults = await this.rbacDatasource.checkMultipleFunctions(
         company_id,
         user.role,
-        function_ids
+        function_ids,
       );
 
       // Filter only accessible functions
       const accessibleFunctions = rbacResults
-        .filter(result => result.has_access)
-        .map(result => result.function_id);
+        .filter((result) => result.has_access)
+        .map((result) => result.function_id);
 
       this.logger.debug('User accessible functions result', {
         company_id,
         user_id,
         user_role: user.role,
         total_functions: function_ids.length,
-        accessible_functions: accessibleFunctions.length
+        accessible_functions: accessibleFunctions.length,
       });
 
       return accessibleFunctions;
@@ -214,10 +255,12 @@ export class RbacRepository implements IRbacRepository {
         user_id,
         function_ids,
         error: error.message,
-        stack: error.stack
+        stack: error.stack,
       });
 
-      throw new InternalServerErrorException('Failed to get user accessible functions');
+      throw new InternalServerErrorException(
+        'Failed to get user accessible functions',
+      );
     }
   }
 

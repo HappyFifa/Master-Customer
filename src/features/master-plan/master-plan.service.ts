@@ -4,7 +4,10 @@ import { MasterPlanCreateUsecase } from './domain/usecase/MasterPlanCreateUsecas
 import { MasterPlanUpdateUsecase } from './domain/usecase/MasterPlanUpdateUsecase';
 import { MasterPlanDeleteUsecase } from './domain/usecase/MasterPlanDeleteUsecase';
 import { MasterPlanEntity } from './domain/entity/MasterPlanEntity';
-import { PagingDataResponse, PagingRequestDto } from 'src/core/domain/DataTransferObject';
+import {
+  PagingDataResponse,
+  PagingRequestDto,
+} from 'src/core/domain/DataTransferObject';
 
 @Injectable()
 export class MasterPlanService {
@@ -16,11 +19,10 @@ export class MasterPlanService {
   ) {}
 
   async paging(
-    filters: PagingRequestDto
+    filters: PagingRequestDto,
   ): Promise<PagingDataResponse<MasterPlanEntity>> {
-
-    console.info({"type":"SERVICES",filters})
-    return this.pagingUsecase.execute(filters)
+    console.info({ type: 'SERVICES', filters });
+    return this.pagingUsecase.execute(filters);
   }
 
   async create(dto: MasterPlanEntity): Promise<MasterPlanEntity> {

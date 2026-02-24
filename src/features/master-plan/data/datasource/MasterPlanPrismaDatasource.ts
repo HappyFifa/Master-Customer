@@ -3,83 +3,94 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '@/core/services/prisma.service';
 import { MasterPlanEntity } from '../../domain/entity/MasterPlanEntity';
-import { PagingDataResponse, PagingRequestDto} from '@/core/domain/DataTransferObject';
+import {
+  PagingDataResponse,
+  PagingRequestDto,
+} from '@/core/domain/DataTransferObject';
 
 import { PrismaWhereUtil } from '@/core/utils/prisma-where.util';
 import { PrismaSortUtil } from '@/core/utils/prisma-sort.util';
 
 @Injectable()
 export class MasterPlanPrismaDatasource {
-  constructor(private readonly prisma: PrismaService) { }
+  constructor(private readonly prisma: PrismaService) {}
 
   async findAll(
-    filters: PagingRequestDto
+    filters: PagingRequestDto,
   ): Promise<PagingDataResponse<MasterPlanEntity>> {
     try {
-    const where: any = {};
-    const orderBy: any[] = [];
+      const where: any = {};
+      const orderBy: any[] = [];
 
-    // Handle quickSearch and search combination
-    if (filters.quickSearch && filters.search) {
-      // Combine quickSearch with advanced search using AND
-      const quickSearchClause = {
-        OR: [
-          // { planCd: { contains: filters.quickSearch, mode: 'insensitive' } },
-          // { planNm: { contains: filters.quickSearch, mode: 'insensitive' } },
-          { description: { contains: filters.quickSearch, mode: 'insensitive' } }
-        ]
-      };
-      
-      const searchClause = PrismaWhereUtil.buildWhere(filters.search);
-      where.AND = [quickSearchClause, searchClause];
-      
-    } else if (filters.quickSearch) {
-      // Only quickSearch
-      where.OR = [
-        { planCd: { contains: filters.quickSearch, mode: 'insensitive' } },
-        { planNm: { contains: filters.quickSearch, mode: 'insensitive' } },
-        { description: { contains: filters.quickSearch, mode: 'insensitive' } }
-      ];
-      
-    } else if (filters.search) {
-      // Only advanced search
-      const searchClause = PrismaWhereUtil.buildWhere(filters.search);
-      Object.assign(where, searchClause);
-    }    if(filters.sort) {
-      const prismaSort = PrismaSortUtil.buildOrderBy(filters.sort)
-      orderBy.push(...prismaSort);
-    }
+      // Handle quickSearch and search combination
+      if (filters.quickSearch && filters.search) {
+        // Combine quickSearch with advanced search using AND
+        const quickSearchClause = {
+          OR: [
+            // { planCd: { contains: filters.quickSearch, mode: 'insensitive' } },
+            // { planNm: { contains: filters.quickSearch, mode: 'insensitive' } },
+            {
+              description: {
+                contains: filters.quickSearch,
+                mode: 'insensitive',
+              },
+            },
+          ],
+        };
 
-    const page = filters.page
-    const limit = filters.limit
+        const searchClause = PrismaWhereUtil.buildWhere(filters.search);
+        where.AND = [quickSearchClause, searchClause];
+      } else if (filters.quickSearch) {
+        // Only quickSearch
+        where.OR = [
+          { planCd: { contains: filters.quickSearch, mode: 'insensitive' } },
+          { planNm: { contains: filters.quickSearch, mode: 'insensitive' } },
+          {
+            description: { contains: filters.quickSearch, mode: 'insensitive' },
+          },
+        ];
+      } else if (filters.search) {
+        // Only advanced search
+        const searchClause = PrismaWhereUtil.buildWhere(filters.search);
+        Object.assign(where, searchClause);
+      }
+      if (filters.sort) {
+        const prismaSort = PrismaSortUtil.buildOrderBy(filters.sort);
+        orderBy.push(...prismaSort);
+      }
 
-    const [rows, totalItems] = await Promise.all([
-      this.prisma.plan.findMany({
-        where,
-        skip: ((page ?? 1) - 1) * (limit ?? 10),
-        take: limit ?? 10,
-        orderBy: orderBy.length > 0 ? orderBy : undefined,
-        // orderBy,
-        // select,
-      }),
-      this.prisma.plan.count({ where }),
-    ]);
+      const page = filters.page;
+      const limit = filters.limit;
 
-    const totalPages = Math.ceil(totalItems / (limit ?? 10));
-    const data = rows.map(row => new MasterPlanEntity(
-      row.planCd,
-      row.planNm,
-      row.description ?? null,
-      row.userLimit,
-      row.storageLimit,
-      Number(row.price),
-      row.isTrial,
-      row.isActive,
-      row.createdDt,
-      row.createdBy
-    ));
-    return { data, totalItems, currentPage: filters.page ?? 1, totalPages };
-    
+      const [rows, totalItems] = await Promise.all([
+        this.prisma.plan.findMany({
+          where,
+          skip: ((page ?? 1) - 1) * (limit ?? 10),
+          take: limit ?? 10,
+          orderBy: orderBy.length > 0 ? orderBy : undefined,
+          // orderBy,
+          // select,
+        }),
+        this.prisma.plan.count({ where }),
+      ]);
+
+      const totalPages = Math.ceil(totalItems / (limit ?? 10));
+      const data = rows.map(
+        (row) =>
+          new MasterPlanEntity(
+            row.planCd,
+            row.planNm,
+            row.description ?? null,
+            row.userLimit,
+            row.storageLimit,
+            Number(row.price),
+            row.isTrial,
+            row.isActive,
+            row.createdDt,
+            row.createdBy,
+          ),
+      );
+      return { data, totalItems, currentPage: filters.page ?? 1, totalPages };
     } catch (error) {
       console.error('💥 Critical error in findAll method:', error);
       console.error('Stack trace:', error.stack);
@@ -100,7 +111,7 @@ export class MasterPlanPrismaDatasource {
       row.isTrial,
       row.isActive,
       row.createdDt,
-      row.createdBy
+      row.createdBy,
     );
   }
 
@@ -129,7 +140,7 @@ export class MasterPlanPrismaDatasource {
       created.isTrial,
       created.isActive,
       created.createdDt,
-      created.createdBy
+      created.createdBy,
     );
   }
 
@@ -158,12 +169,15 @@ export class MasterPlanPrismaDatasource {
         updated.isTrial,
         updated.isActive,
         updated.createdDt,
-        updated.createdBy
+        updated.createdBy,
       );
     } catch (err: any) {
       if (err.code === 'P2025') {
         const { HttpException, NotFoundException } = require('@nestjs/common');
-        throw new (NotFoundException || HttpException)(`Master plan with id ${entity.planCd} not found`, 404);
+        throw new (NotFoundException || HttpException)(
+          `Master plan with id ${entity.planCd} not found`,
+          404,
+        );
       }
       throw err;
     }
@@ -176,7 +190,10 @@ export class MasterPlanPrismaDatasource {
       if (err.code === 'P2025') {
         // Prisma: No record found
         const { HttpException, NotFoundException } = require('@nestjs/common');
-        throw new (NotFoundException || HttpException)(`Master plan with id ${id} not found`, 404);
+        throw new (NotFoundException || HttpException)(
+          `Master plan with id ${id} not found`,
+          404,
+        );
       }
       throw err;
     }

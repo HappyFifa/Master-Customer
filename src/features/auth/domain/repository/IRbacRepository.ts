@@ -1,7 +1,11 @@
 // File: src/features/auth/domain/repository/IRbacRepository.ts
 // Interface for RBAC repository operations
 
-import { RbacEntity, RbacCheckParams, RbacFeatureEntity } from '../entity/RbacEntity';
+import {
+  RbacEntity,
+  RbacCheckParams,
+  RbacFeatureEntity,
+} from '../entity/RbacEntity';
 
 /**
  * Abstract class defining the contract for RBAC repository operations
@@ -25,7 +29,7 @@ export abstract class IRbacRepository {
   abstract checkMultipleFunctions(
     company_id: string,
     role_id: string,
-    function_ids: string[]
+    function_ids: string[],
   ): Promise<RbacEntity[]>;
 
   /**
@@ -47,7 +51,7 @@ export abstract class IRbacRepository {
   abstract verifyUserPermission(
     company_id: string,
     user_id: string,
-    function_id: string
+    function_id: string,
   ): Promise<boolean>;
 
   /**

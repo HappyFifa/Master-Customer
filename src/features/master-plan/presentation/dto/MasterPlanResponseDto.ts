@@ -1,8 +1,6 @@
 // src/features/master-plan/presentation/dto/MasterPlanRequestDto.ts
 
-export class MasterPlanRequestDto {
-  
-}
+export class MasterPlanRequestDto {}
 
 // src/features/master-plan/presentation/dto/MasterPlanResponseDto.ts
 

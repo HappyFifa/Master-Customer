@@ -1,5 +1,17 @@
-import { Controller, Get, Post, Delete, HttpCode, HttpStatus } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
+import {
+  Controller,
+  Get,
+  Post,
+  Delete,
+  HttpCode,
+  HttpStatus,
+} from '@nestjs/common';
+import {
+  ApiTags,
+  ApiOperation,
+  ApiResponse,
+  ApiBearerAuth,
+} from '@nestjs/swagger';
 import { Auth } from '../../core/guard/composite-auth.guard';
 
 /**
@@ -9,7 +21,6 @@ import { Auth } from '../../core/guard/composite-auth.guard';
 @ApiTags('RBAC Test')
 @Controller('test-rbac')
 export class TestRbacController {
-
   /**
    * Endpoint tanpa @Auth decorator - seharusnya bisa diakses tanpa otorisasi
    */

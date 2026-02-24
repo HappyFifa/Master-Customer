@@ -56,9 +56,9 @@ describe('FunctionTreeDatasource', () => {
 
         const result = await datasource.getFunctionTreeOptimized();
         expect(result).toEqual(mockResult);
-        expect(prismaService.$queryRaw).toHaveBeenCalledWith(
-          [`SELECT * FROM core.rbac_menu()`]
-        );
+        expect(prismaService.$queryRaw).toHaveBeenCalledWith([
+          `SELECT * FROM core.rbac_menu()`,
+        ]);
       });
     });
 
@@ -68,11 +68,11 @@ describe('FunctionTreeDatasource', () => {
         (prismaService.$queryRaw as jest.Mock).mockRejectedValue(mockError);
 
         await expect(datasource.getFunctionTreeOptimized()).rejects.toThrow(
-          'Database connection failed'
+          'Database connection failed',
         );
-        expect(prismaService.$queryRaw).toHaveBeenCalledWith(
-          [`SELECT * FROM core.rbac_menu()`]
-        );
+        expect(prismaService.$queryRaw).toHaveBeenCalledWith([
+          `SELECT * FROM core.rbac_menu()`,
+        ]);
       });
     });
 
@@ -83,13 +83,13 @@ describe('FunctionTreeDatasource', () => {
 
         const result = await datasource.getFunctionTreeOptimized();
         expect(result).toEqual([]);
-        expect(prismaService.$queryRaw).toHaveBeenCalledWith(
-          [`SELECT * FROM core.rbac_menu()`]
-        );
+        expect(prismaService.$queryRaw).toHaveBeenCalledWith([
+          `SELECT * FROM core.rbac_menu()`,
+        ]);
       });
-     });
+    });
 
-     // Edge Case: Data Tidak Valid
+    // Edge Case: Data Tidak Valid
     it('harus bisa menangani data yang tidak valid jika dikembalikan oleh database', async () => {
       const malformedResult = [
         {
@@ -167,7 +167,7 @@ describe('FunctionTreeDatasource', () => {
       const result = await datasource.getFunctionTreeOptimized();
       expect(result).toHaveLength(3);
       expect(result).toEqual(mockResult);
-      expect(result.every(item => item.children !== undefined)).toBe(true);
+      expect(result.every((item) => item.children !== undefined)).toBe(true);
     });
 
     // Positive Case: Single Item dengan Children
@@ -202,7 +202,11 @@ describe('FunctionTreeDatasource', () => {
       const result = await datasource.getFunctionTreeOptimized();
       expect(result).toHaveLength(1);
       expect(result[0].children).toHaveLength(3);
-      expect(result[0].children.every(child => child.function_id && child.function_nm)).toBe(true);
+      expect(
+        result[0].children.every(
+          (child) => child.function_id && child.function_nm,
+        ),
+      ).toBe(true);
     });
 
     // Negative Case: Database Timeout Error
@@ -211,10 +215,12 @@ describe('FunctionTreeDatasource', () => {
       timeoutError.name = 'TimeoutError';
       (prismaService.$queryRaw as jest.Mock).mockRejectedValue(timeoutError);
 
-      await expect(datasource.getFunctionTreeOptimized()).rejects.toThrow('Connection timeout');
-      expect(prismaService.$queryRaw).toHaveBeenCalledWith(
-        [`SELECT * FROM core.rbac_menu()`]
+      await expect(datasource.getFunctionTreeOptimized()).rejects.toThrow(
+        'Connection timeout',
       );
+      expect(prismaService.$queryRaw).toHaveBeenCalledWith([
+        `SELECT * FROM core.rbac_menu()`,
+      ]);
     });
 
     // Negative Case: SQL Syntax Error
@@ -223,10 +229,12 @@ describe('FunctionTreeDatasource', () => {
       sqlError.name = 'PrismaClientKnownRequestError';
       (prismaService.$queryRaw as jest.Mock).mockRejectedValue(sqlError);
 
-      await expect(datasource.getFunctionTreeOptimized()).rejects.toThrow('Syntax error in SQL statement');
-      expect(prismaService.$queryRaw).toHaveBeenCalledWith(
-        [`SELECT * FROM core.rbac_menu()`]
+      await expect(datasource.getFunctionTreeOptimized()).rejects.toThrow(
+        'Syntax error in SQL statement',
       );
+      expect(prismaService.$queryRaw).toHaveBeenCalledWith([
+        `SELECT * FROM core.rbac_menu()`,
+      ]);
     });
 
     // Negative Case: Permission Denied Error
@@ -235,10 +243,12 @@ describe('FunctionTreeDatasource', () => {
       permissionError.name = 'PrismaClientKnownRequestError';
       (prismaService.$queryRaw as jest.Mock).mockRejectedValue(permissionError);
 
-      await expect(datasource.getFunctionTreeOptimized()).rejects.toThrow('Permission denied');
-      expect(prismaService.$queryRaw).toHaveBeenCalledWith(
-        [`SELECT * FROM core.rbac_menu()`]
+      await expect(datasource.getFunctionTreeOptimized()).rejects.toThrow(
+        'Permission denied',
       );
+      expect(prismaService.$queryRaw).toHaveBeenCalledWith([
+        `SELECT * FROM core.rbac_menu()`,
+      ]);
     });
 
     // Edge Case: Null Values dalam Result
@@ -287,12 +297,15 @@ describe('FunctionTreeDatasource', () => {
 
     // Edge Case: Very Large Dataset
     it('harus menangani dataset yang sangat besar', async () => {
-      const largeDataset: MenuEntity[] = Array.from({ length: 1000 }, (_, index) => ({
-        function_id: `${index + 1}`,
-        function_nm: `Menu ${index + 1}`,
-        function_slug: `/menu-${index + 1}`,
-        children: [],
-      }));
+      const largeDataset: MenuEntity[] = Array.from(
+        { length: 1000 },
+        (_, index) => ({
+          function_id: `${index + 1}`,
+          function_nm: `Menu ${index + 1}`,
+          function_slug: `/menu-${index + 1}`,
+          children: [],
+        }),
+      );
       (prismaService.$queryRaw as jest.Mock).mockResolvedValue(largeDataset);
 
       const result = await datasource.getFunctionTreeOptimized();
@@ -308,9 +321,9 @@ describe('FunctionTreeDatasource', () => {
 
       const result = await datasource.getFunctionTreeOptimized();
       expect(result).toBeUndefined();
-      expect(prismaService.$queryRaw).toHaveBeenCalledWith(
-        [`SELECT * FROM core.rbac_menu()`]
-      );
+      expect(prismaService.$queryRaw).toHaveBeenCalledWith([
+        `SELECT * FROM core.rbac_menu()`,
+      ]);
     });
 
     // Performance Test: Multiple Calls
@@ -325,11 +338,13 @@ describe('FunctionTreeDatasource', () => {
       ];
       (prismaService.$queryRaw as jest.Mock).mockResolvedValue(mockResult);
 
-      const promises = Array.from({ length: 5 }, () => datasource.getFunctionTreeOptimized());
+      const promises = Array.from({ length: 5 }, () =>
+        datasource.getFunctionTreeOptimized(),
+      );
       const results = await Promise.all(promises);
 
       expect(results).toHaveLength(5);
-      results.forEach(result => {
+      results.forEach((result) => {
         expect(result).toEqual(mockResult);
       });
       expect(prismaService.$queryRaw).toHaveBeenCalledTimes(5);

@@ -2,7 +2,10 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { PlantPagingUsecase } from './PlantPagingUsecase';
 import { IPlantRepository } from '../repository/IPlantRepository';
 import { PlantEntity } from '../entity/PlantEntity';
-import { PagingRequestDto, PagingDataResponse } from '@/core/domain/DataTransferObject';
+import {
+  PagingRequestDto,
+  PagingDataResponse,
+} from '@/core/domain/DataTransferObject';
 
 describe('PlantPagingUsecase', () => {
   let usecase: PlantPagingUsecase;
@@ -16,7 +19,7 @@ describe('PlantPagingUsecase', () => {
     'admin',
     new Date('2023-01-01'),
     'admin',
-    new Date('2023-01-01')
+    new Date('2023-01-01'),
   );
 
   const mockPagingResponse: PagingDataResponse<PlantEntity> = {
@@ -64,7 +67,7 @@ describe('PlantPagingUsecase', () => {
       limit: 10,
       quickSearch: '',
       search: [],
-      sort: []
+      sort: [],
     };
 
     describe('📊 Positive Test Cases', () => {
@@ -85,7 +88,7 @@ describe('PlantPagingUsecase', () => {
         // Arrange
         const searchRequest: PagingRequestDto = {
           ...mockPagingRequest,
-          quickSearch: 'Plant Test'
+          quickSearch: 'Plant Test',
         };
         repository.findAll.mockResolvedValue(mockPagingResponse);
 
@@ -104,10 +107,20 @@ describe('PlantPagingUsecase', () => {
           limit: 20,
           quickSearch: '',
           search: [
-            { field: 'plantNm', type: 'string', operator: 'contains', value: 'Factory' },
-            { field: 'createdBy', type: 'string', operator: 'equals', value: 'admin' }
+            {
+              field: 'plantNm',
+              type: 'string',
+              operator: 'contains',
+              value: 'Factory',
+            },
+            {
+              field: 'createdBy',
+              type: 'string',
+              operator: 'equals',
+              value: 'admin',
+            },
           ],
-          sort: [{ field: 'plantNm', direction: 'asc' }]
+          sort: [{ field: 'plantNm', direction: 'asc' }],
         };
         repository.findAll.mockResolvedValue(mockPagingResponse);
 
@@ -126,7 +139,7 @@ describe('PlantPagingUsecase', () => {
           limit: 50,
           quickSearch: 'factory',
           search: [],
-          sort: [{ field: 'createdDt', direction: 'desc' }]
+          sort: [{ field: 'createdDt', direction: 'desc' }],
         };
         const customResponse: PagingDataResponse<PlantEntity> = {
           data: [],
@@ -167,8 +180,24 @@ describe('PlantPagingUsecase', () => {
         const multiplePlantsResponse: PagingDataResponse<PlantEntity> = {
           data: [
             mockPlantEntity,
-            new PlantEntity('PLANT002', 'COMPANY001', 'Plant 2', 'user', new Date(), 'user', new Date()),
-            new PlantEntity('PLANT003', 'COMPANY001', 'Plant 3', 'admin', new Date(), 'admin', new Date())
+            new PlantEntity(
+              'PLANT002',
+              'COMPANY001',
+              'Plant 2',
+              'user',
+              new Date(),
+              'user',
+              new Date(),
+            ),
+            new PlantEntity(
+              'PLANT003',
+              'COMPANY001',
+              'Plant 3',
+              'admin',
+              new Date(),
+              'admin',
+              new Date(),
+            ),
           ],
           totalItems: 3,
           currentPage: 1,
@@ -192,7 +221,9 @@ describe('PlantPagingUsecase', () => {
         repository.findAll.mockRejectedValue(new Error(errorMessage));
 
         // Act & Assert
-        await expect(usecase.execute(mockPagingRequest)).rejects.toThrow(errorMessage);
+        await expect(usecase.execute(mockPagingRequest)).rejects.toThrow(
+          errorMessage,
+        );
         expect(repository.findAll).toHaveBeenCalledWith(mockPagingRequest);
       });
 
@@ -203,7 +234,9 @@ describe('PlantPagingUsecase', () => {
         repository.findAll.mockRejectedValue(customError);
 
         // Act & Assert
-        await expect(usecase.execute(mockPagingRequest)).rejects.toThrow('Query timeout exceeded');
+        await expect(usecase.execute(mockPagingRequest)).rejects.toThrow(
+          'Query timeout exceeded',
+        );
       });
 
       it('harus propagate validation errors dari repository', async () => {
@@ -213,27 +246,37 @@ describe('PlantPagingUsecase', () => {
         repository.findAll.mockRejectedValue(validationError);
 
         // Act & Assert
-        await expect(usecase.execute(mockPagingRequest)).rejects.toThrow('Invalid search criteria provided');
+        await expect(usecase.execute(mockPagingRequest)).rejects.toThrow(
+          'Invalid search criteria provided',
+        );
       });
 
       it('harus propagate permission errors', async () => {
         // Arrange
-        const permissionError = new Error('Insufficient permissions to access plants');
+        const permissionError = new Error(
+          'Insufficient permissions to access plants',
+        );
         permissionError.name = 'PermissionError';
         repository.findAll.mockRejectedValue(permissionError);
 
         // Act & Assert
-        await expect(usecase.execute(mockPagingRequest)).rejects.toThrow('Insufficient permissions to access plants');
+        await expect(usecase.execute(mockPagingRequest)).rejects.toThrow(
+          'Insufficient permissions to access plants',
+        );
       });
 
       it('harus propagate rate limit errors', async () => {
         // Arrange
-        const rateLimitError = new Error('Too many requests, please try again later');
+        const rateLimitError = new Error(
+          'Too many requests, please try again later',
+        );
         rateLimitError.name = 'RateLimitError';
         repository.findAll.mockRejectedValue(rateLimitError);
 
         // Act & Assert
-        await expect(usecase.execute(mockPagingRequest)).rejects.toThrow('Too many requests, please try again later');
+        await expect(usecase.execute(mockPagingRequest)).rejects.toThrow(
+          'Too many requests, please try again later',
+        );
       });
     });
 
@@ -245,7 +288,7 @@ describe('PlantPagingUsecase', () => {
           limit: undefined,
           quickSearch: undefined,
           search: undefined,
-          sort: undefined
+          sort: undefined,
         };
         repository.findAll.mockResolvedValue(mockPagingResponse);
 
@@ -264,7 +307,7 @@ describe('PlantPagingUsecase', () => {
           limit: 10,
           quickSearch: '',
           search: [],
-          sort: []
+          sort: [],
         };
         repository.findAll.mockResolvedValue(mockPagingResponse);
 
@@ -283,7 +326,7 @@ describe('PlantPagingUsecase', () => {
           limit: 1,
           quickSearch: '',
           search: [],
-          sort: []
+          sort: [],
         };
         const extremeResponse: PagingDataResponse<PlantEntity> = {
           data: [],
@@ -308,7 +351,7 @@ describe('PlantPagingUsecase', () => {
           limit: 10000,
           quickSearch: '',
           search: [],
-          sort: []
+          sort: [],
         };
         repository.findAll.mockResolvedValue(mockPagingResponse);
 
@@ -327,7 +370,7 @@ describe('PlantPagingUsecase', () => {
           limit: 10,
           quickSearch: 'A'.repeat(10000),
           search: [],
-          sort: []
+          sort: [],
         };
         repository.findAll.mockResolvedValue(mockPagingResponse);
 
@@ -347,8 +390,15 @@ describe('PlantPagingUsecase', () => {
           page: 1,
           limit: 10,
           quickSearch: "'; DROP TABLE tms_plant; --",
-          search: [{ field: 'plantNm', type: 'string', operator: 'contains', value: "'; DELETE FROM tms_plant; --" }],
-          sort: []
+          search: [
+            {
+              field: 'plantNm',
+              type: 'string',
+              operator: 'contains',
+              value: "'; DELETE FROM tms_plant; --",
+            },
+          ],
+          sort: [],
         };
         repository.findAll.mockResolvedValue(mockPagingResponse);
 
@@ -367,8 +417,15 @@ describe('PlantPagingUsecase', () => {
           page: 1,
           limit: 10,
           quickSearch: '<script>alert("xss")</script>',
-          search: [{ field: 'plantNm', type: 'string', operator: 'contains', value: '<img src=x onerror=alert("xss")>' }],
-          sort: [{ field: '<script>alert("sort")</script>', direction: 'asc' }]
+          search: [
+            {
+              field: 'plantNm',
+              type: 'string',
+              operator: 'contains',
+              value: '<img src=x onerror=alert("xss")>',
+            },
+          ],
+          sort: [{ field: '<script>alert("sort")</script>', direction: 'asc' }],
         };
         repository.findAll.mockResolvedValue(mockPagingResponse);
 
@@ -386,8 +443,15 @@ describe('PlantPagingUsecase', () => {
           page: 1,
           limit: 10,
           quickSearch: '{"$ne": null}',
-          search: [{ field: 'plantNm', type: 'string', operator: 'contains', value: '{"$gt": ""}' }],
-          sort: []
+          search: [
+            {
+              field: 'plantNm',
+              type: 'string',
+              operator: 'contains',
+              value: '{"$gt": ""}',
+            },
+          ],
+          sort: [],
         };
         repository.findAll.mockResolvedValue(mockPagingResponse);
 
@@ -405,8 +469,15 @@ describe('PlantPagingUsecase', () => {
           page: 1,
           limit: 10,
           quickSearch: 'admin)(|(password=*))',
-          search: [{ field: 'createdBy', type: 'string', operator: 'equals', value: '*()(uid=*)' }],
-          sort: []
+          search: [
+            {
+              field: 'createdBy',
+              type: 'string',
+              operator: 'equals',
+              value: '*()(uid=*)',
+            },
+          ],
+          sort: [],
         };
         repository.findAll.mockResolvedValue(mockPagingResponse);
 
@@ -424,8 +495,15 @@ describe('PlantPagingUsecase', () => {
           page: 1,
           limit: 10,
           quickSearch: '\\u0000\\uFEFF\\u200B',
-          search: [{ field: 'plantNm', type: 'string', operator: 'contains', value: '\\u202E\\u0000' }],
-          sort: []
+          search: [
+            {
+              field: 'plantNm',
+              type: 'string',
+              operator: 'contains',
+              value: '\\u202E\\u0000',
+            },
+          ],
+          sort: [],
         };
         repository.findAll.mockResolvedValue(mockPagingResponse);
 
@@ -443,8 +521,15 @@ describe('PlantPagingUsecase', () => {
           page: 1,
           limit: 10,
           quickSearch: '%s%s%s%s%s%s%s%s%s%s%s%s',
-          search: [{ field: 'plantNm', type: 'string', operator: 'contains', value: '%x%x%x%x' }],
-          sort: []
+          search: [
+            {
+              field: 'plantNm',
+              type: 'string',
+              operator: 'contains',
+              value: '%x%x%x%x',
+            },
+          ],
+          sort: [],
         };
         repository.findAll.mockResolvedValue(mockPagingResponse);
 
@@ -466,13 +551,23 @@ describe('PlantPagingUsecase', () => {
             limit: 25,
             quickSearch: 'production',
             search: [
-              { field: 'plantNm', type: 'string', operator: 'contains', value: 'Factory' },
-              { field: 'createdDt', type: 'date', operator: 'between', value: ['2023-01-01', '2023-12-31'] }
+              {
+                field: 'plantNm',
+                type: 'string',
+                operator: 'contains',
+                value: 'Factory',
+              },
+              {
+                field: 'createdDt',
+                type: 'date',
+                operator: 'between',
+                value: ['2023-01-01', '2023-12-31'],
+              },
             ],
             sort: [
               { field: 'plantNm', direction: 'asc' },
-              { field: 'createdDt', direction: 'desc' }
-            ]
+              { field: 'createdDt', direction: 'desc' },
+            ],
           };
           const complexResponse: PagingDataResponse<PlantEntity> = {
             data: [mockPlantEntity],
@@ -497,21 +592,21 @@ describe('PlantPagingUsecase', () => {
           const requests = [
             { page: 1, limit: 10, quickSearch: 'test1', search: [], sort: [] },
             { page: 2, limit: 20, quickSearch: 'test2', search: [], sort: [] },
-            { page: 3, limit: 30, quickSearch: 'test3', search: [], sort: [] }
+            { page: 3, limit: 30, quickSearch: 'test3', search: [], sort: [] },
           ];
-          
-          repository.findAll.mockImplementation((req) => 
+
+          repository.findAll.mockImplementation((req) =>
             Promise.resolve({
               data: [mockPlantEntity],
               totalItems: 1,
               currentPage: req.page || 1,
               totalPages: 1,
-            })
+            }),
           );
 
           // Act
           const results = await Promise.all(
-            requests.map(req => usecase.execute(req))
+            requests.map((req) => usecase.execute(req)),
           );
 
           // Assert
@@ -526,22 +621,30 @@ describe('PlantPagingUsecase', () => {
       describe('❌ Negative Integration Test Cases', () => {
         it('harus menangani cascade failures dari multiple dependencies', async () => {
           // Arrange
-          const cascadeError = new Error('Cascading failure: cache server down, database overloaded');
+          const cascadeError = new Error(
+            'Cascading failure: cache server down, database overloaded',
+          );
           cascadeError.name = 'CascadeFailureError';
           repository.findAll.mockRejectedValue(cascadeError);
 
           // Act & Assert
-          await expect(usecase.execute(mockPagingRequest)).rejects.toThrow('Cascading failure: cache server down, database overloaded');
+          await expect(usecase.execute(mockPagingRequest)).rejects.toThrow(
+            'Cascading failure: cache server down, database overloaded',
+          );
         });
 
         it('harus menangani partial data corruption scenarios', async () => {
           // Arrange
-          const corruptionError = new Error('Data corruption detected in plants table');
+          const corruptionError = new Error(
+            'Data corruption detected in plants table',
+          );
           corruptionError.name = 'DataCorruptionError';
           repository.findAll.mockRejectedValue(corruptionError);
 
           // Act & Assert
-          await expect(usecase.execute(mockPagingRequest)).rejects.toThrow('Data corruption detected in plants table');
+          await expect(usecase.execute(mockPagingRequest)).rejects.toThrow(
+            'Data corruption detected in plants table',
+          );
         });
 
         it('harus menangani memory exhaustion scenarios', async () => {
@@ -551,7 +654,9 @@ describe('PlantPagingUsecase', () => {
           repository.findAll.mockRejectedValue(memoryError);
 
           // Act & Assert
-          await expect(usecase.execute(mockPagingRequest)).rejects.toThrow('Out of memory: result set too large');
+          await expect(usecase.execute(mockPagingRequest)).rejects.toThrow(
+            'Out of memory: result set too large',
+          );
         });
       });
     });

@@ -16,7 +16,9 @@ export class FunctionTreeService {
       return functionTree;
     } catch (error) {
       console.error('FunctionTreeService.getFunctionTree error:', error);
-      throw new InternalServerErrorException('Unable to retrieve function tree');
+      throw new InternalServerErrorException(
+        'Unable to retrieve function tree',
+      );
     }
   }
 }

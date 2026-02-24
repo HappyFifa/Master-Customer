@@ -3,7 +3,7 @@
 // It is used to represent a message in the system, typically for testing purposes.
 // This entity can be extended or modified as needed for more complex use cases.
 
-import { IsNotEmpty, IsString, MaxLength } from "class-validator";
+import { IsNotEmpty, IsString, MaxLength } from 'class-validator';
 
 export class TestMessageEntity {
   constructor(
@@ -12,7 +12,6 @@ export class TestMessageEntity {
     public readonly timestamp: number,
   ) {}
 }
-
 
 export class CreateTestMessageDto {
   @IsString()

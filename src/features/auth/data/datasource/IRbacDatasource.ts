@@ -1,7 +1,11 @@
 // File: src/features/auth/data/datasource/IRbacDatasource.ts
 // Interface for RBAC datasource operations
 
-import { RbacEntity, RbacCheckParams, RbacFeatureEntity } from '../../domain/entity/RbacEntity';
+import {
+  RbacEntity,
+  RbacCheckParams,
+  RbacFeatureEntity,
+} from '../../domain/entity/RbacEntity';
 
 /**
  * Interface for RBAC datasource operations
@@ -29,7 +33,7 @@ export interface IRbacDatasource {
   checkMultipleFunctions(
     company_id: string,
     role_id: string,
-    function_ids: string[]
+    function_ids: string[],
   ): Promise<RbacEntity[]>;
 
   /**

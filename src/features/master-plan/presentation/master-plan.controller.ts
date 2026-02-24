@@ -1,8 +1,29 @@
 // src/features/master-plan/presentation/master-plan.controller.ts
 
-
-import { Controller, Get, Param, Post, Put, Delete, Body, Query, Inject, UsePipes, ValidationPipe, BadRequestException, Req } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiQuery, ApiParam, ApiBody, ApiBearerAuth } from '@nestjs/swagger';
+import {
+  Controller,
+  Get,
+  Param,
+  Post,
+  Put,
+  Delete,
+  Body,
+  Query,
+  Inject,
+  UsePipes,
+  ValidationPipe,
+  BadRequestException,
+  Req,
+} from '@nestjs/common';
+import {
+  ApiTags,
+  ApiOperation,
+  ApiResponse,
+  ApiQuery,
+  ApiParam,
+  ApiBody,
+  ApiBearerAuth,
+} from '@nestjs/swagger';
 import { MasterPlanService } from '../master-plan.service';
 import { MasterPlanRequestDto } from './dto/MasterPlanRequestDto';
 import { Auth } from 'src/core/guard/composite-auth.guard';
@@ -19,11 +40,12 @@ export class MasterPlanController {
   ) {}
 
   @Get()
-  @ApiOperation({ summary: 'Get all master plans with pagination, search, sorting, and filtering' })
+  @ApiOperation({
+    summary:
+      'Get all master plans with pagination, search, sorting, and filtering',
+  })
   @ApiResponse({ status: 200, description: 'List of master plans' })
-  async getAll(
-    @Query() filters: PagingRequestDto,
-  ) {
+  async getAll(@Query() filters: PagingRequestDto) {
     let pageNum = 1;
     let limitNum = 10;
     if (filters.page !== undefined && filters.page !== null) {
@@ -73,27 +95,43 @@ export class MasterPlanController {
     let BadRequestException;
     try {
       BadRequestException = require('@nestjs/common').BadRequestException;
-    } catch { BadRequestException = undefined; }
-    const requiredFields = ['planCd', 'planNm', 'userLimit', 'storageLimit', 'price', 'createdBy'];
-    const missing = requiredFields.filter(f => dto[f] === undefined || dto[f] === null || dto[f] === '' || (typeof dto[f] === 'number' && isNaN(dto[f])));
+    } catch {
+      BadRequestException = undefined;
+    }
+    const requiredFields = [
+      'planCd',
+      'planNm',
+      'userLimit',
+      'storageLimit',
+      'price',
+      'createdBy',
+    ];
+    const missing = requiredFields.filter(
+      (f) =>
+        dto[f] === undefined ||
+        dto[f] === null ||
+        dto[f] === '' ||
+        (typeof dto[f] === 'number' && isNaN(dto[f])),
+    );
     if (BadRequestException && missing.length > 0) {
       // Untuk test unit, error message harus "Invalid" jika field wajib kosong
       throw new BadRequestException('Invalid');
     }
     // Mapping DTO ke entity
     try {
-      const entity = new (require('../domain/entity/MasterPlanEntity').MasterPlanEntity)(
-        dto.planCd,
-        dto.planNm,
-        dto.description ?? null,
-        Number(dto.userLimit),
-        Number(dto.storageLimit),
-        Number(dto.price),
-        dto.isTrial ?? false,
-        dto.isActive ?? true,
-        dto['createdDt'] ? new Date(dto['createdDt']) : new Date(),
-        dto.createdBy
-      );
+      const entity =
+        new (require('../domain/entity/MasterPlanEntity').MasterPlanEntity)(
+          dto.planCd,
+          dto.planNm,
+          dto.description ?? null,
+          Number(dto.userLimit),
+          Number(dto.storageLimit),
+          Number(dto.price),
+          dto.isTrial ?? false,
+          dto.isActive ?? true,
+          dto['createdDt'] ? new Date(dto['createdDt']) : new Date(),
+          dto.createdBy,
+        );
       return await this.service.create(entity);
     } catch (err) {
       // Untuk test yang mengharapkan error "Invalid"
@@ -112,18 +150,19 @@ export class MasterPlanController {
   @ApiResponse({ status: 404, description: 'Master plan not found' })
   async update(@Param('id') id: string, @Body() dto: MasterPlanRequestDto) {
     // Mapping DTO ke entity
-    const entity = new (require('../domain/entity/MasterPlanEntity').MasterPlanEntity)(
-      id,
-      dto.planNm,
-      dto.description ?? null,
-      Number(dto.userLimit),
-      Number(dto.storageLimit),
-      Number(dto.price),
-      dto.isTrial ?? false,
-      dto.isActive ?? true,
-      dto['createdDt'] ? new Date(dto['createdDt']) : new Date(),
-      dto.createdBy
-    );
+    const entity =
+      new (require('../domain/entity/MasterPlanEntity').MasterPlanEntity)(
+        id,
+        dto.planNm,
+        dto.description ?? null,
+        Number(dto.userLimit),
+        Number(dto.storageLimit),
+        Number(dto.price),
+        dto.isTrial ?? false,
+        dto.isActive ?? true,
+        dto['createdDt'] ? new Date(dto['createdDt']) : new Date(),
+        dto.createdBy,
+      );
     return this.service.update(entity);
   }
 

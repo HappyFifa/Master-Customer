@@ -1,6 +1,11 @@
 // File: src/features/auth/data/datasource/UserDatasource.ts
 
-import { Injectable, InternalServerErrorException, Logger, BadRequestException } from '@nestjs/common';
+import {
+  Injectable,
+  InternalServerErrorException,
+  Logger,
+  BadRequestException,
+} from '@nestjs/common';
 import { UserEntity } from '../../../auth-login/domain/entity/UserEntity';
 import { PrismaService } from '@/core/services/prisma.service';
 
@@ -28,7 +33,9 @@ export class UserDatasource implements IUserDatasource {
   async findById(userId: string): Promise<UserEntity | null> {
     // Input validation
     if (!userId || typeof userId !== 'string' || userId.trim().length === 0) {
-      throw new BadRequestException('User ID is required and must be a valid string');
+      throw new BadRequestException(
+        'User ID is required and must be a valid string',
+      );
     }
 
     const trimmedUserId = userId.trim();
@@ -39,7 +46,7 @@ export class UserDatasource implements IUserDatasource {
          FROM company.tb_m_user u 
          WHERE u.user_id = $1 AND u.is_deleted = false`,
         trimmedUserId,
-      ) as Array<DatabaseUser>;
+      );
 
       const user = users?.[0];
 

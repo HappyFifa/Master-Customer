@@ -7,7 +7,7 @@ export class RbacEntity {
     public readonly company_id: string,
     public readonly role_id: string,
     public readonly function_id: string,
-    public readonly has_access: boolean
+    public readonly has_access: boolean,
   ) {}
 
   /**
@@ -22,7 +22,7 @@ export class RbacEntity {
     company_id: string,
     role_id: string,
     function_id: string,
-    has_access: boolean
+    has_access: boolean,
   ): RbacEntity {
     return new RbacEntity(company_id, role_id, function_id, has_access);
   }
@@ -44,7 +44,7 @@ export class RbacEntity {
       company_id: this.company_id,
       role_id: this.role_id,
       function_id: this.function_id,
-      has_access: this.has_access
+      has_access: this.has_access,
     };
   }
 }
@@ -89,7 +89,7 @@ export class RbacFeatureEntity {
     public readonly company_id: string,
     public readonly role_id: string,
     public readonly function_id: string,
-    public readonly features: RbacFeatureAction[]
+    public readonly features: RbacFeatureAction[],
   ) {}
 
   /**
@@ -104,7 +104,7 @@ export class RbacFeatureEntity {
     company_id: string,
     role_id: string,
     function_id: string,
-    features: RbacFeatureAction[]
+    features: RbacFeatureAction[],
   ): RbacFeatureEntity {
     return new RbacFeatureEntity(company_id, role_id, function_id, features);
   }
@@ -115,7 +115,7 @@ export class RbacFeatureEntity {
    * @returns boolean indicating if action is available
    */
   hasAction(action: string): boolean {
-    return this.features.some(feature => feature.action === action);
+    return this.features.some((feature) => feature.action === action);
   }
 
   /**
@@ -124,7 +124,7 @@ export class RbacFeatureEntity {
    * @returns boolean indicating if feature is available
    */
   hasFeature(feature_id: string): boolean {
-    return this.features.some(feature => feature.feature_id === feature_id);
+    return this.features.some((feature) => feature.feature_id === feature_id);
   }
 
   /**
@@ -132,7 +132,7 @@ export class RbacFeatureEntity {
    * @returns Array of action names
    */
   getAvailableActions(): string[] {
-    return this.features.map(feature => feature.action);
+    return this.features.map((feature) => feature.action);
   }
 
   /**
@@ -140,7 +140,7 @@ export class RbacFeatureEntity {
    * @returns Array of feature IDs
    */
   getAvailableFeatures(): string[] {
-    return this.features.map(feature => feature.feature_id);
+    return this.features.map((feature) => feature.feature_id);
   }
 
   /**
@@ -153,7 +153,7 @@ export class RbacFeatureEntity {
       role_id: this.role_id,
       function_id: this.function_id,
       total_features: this.features.length,
-      available_actions: this.getAvailableActions()
+      available_actions: this.getAvailableActions(),
     };
   }
 }

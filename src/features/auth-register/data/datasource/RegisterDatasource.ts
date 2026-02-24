@@ -1,6 +1,12 @@
 // File: src/features/auth-register/data/datasource/RegisterDatasource.ts
 
-import { Injectable, InternalServerErrorException, Logger, BadRequestException, ConflictException } from '@nestjs/common';
+import {
+  Injectable,
+  InternalServerErrorException,
+  Logger,
+  BadRequestException,
+  ConflictException,
+} from '@nestjs/common';
 import { CompanyEntity, UserEntity } from '../../domain/entity/UserEntity';
 import { PrismaService } from '@/core/services/prisma.service';
 
@@ -22,7 +28,7 @@ export interface IRegisterDatasource {
 export class RegisterDatasource implements IRegisterDatasource {
   private readonly logger = new Logger(RegisterDatasource.name);
 
-  constructor(private readonly prisma: PrismaService) { }
+  constructor(private readonly prisma: PrismaService) {}
   async create(user: CompanyEntity): Promise<CompanyEntity> {
     // Input validation
     if (!user) {
@@ -41,22 +47,35 @@ export class RegisterDatasource implements IRegisterDatasource {
     ];
 
     for (const field of requiredFields) {
-      if (!user[field] || typeof user[field] !== 'string' || user[field].trim().length === 0) {
-        throw new BadRequestException(`${field} is required and must be a valid string`);
+      if (
+        !user[field] ||
+        typeof user[field] !== 'string' ||
+        user[field].trim().length === 0
+      ) {
+        throw new BadRequestException(
+          `${field} is required and must be a valid string`,
+        );
       }
     }
 
     // Email validation
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(user.company_email)) {
-      throw new BadRequestException('Company email must be a valid email address');
+      throw new BadRequestException(
+        'Company email must be a valid email address',
+      );
     }
     if (!emailRegex.test(user.admin_email)) {
-      throw new BadRequestException('Admin email must be a valid email address');
+      throw new BadRequestException(
+        'Admin email must be a valid email address',
+      );
     }
 
     // Trial days validation
-    if (user.trial_days !== undefined && (typeof user.trial_days !== 'number' || user.trial_days < 0)) {
+    if (
+      user.trial_days !== undefined &&
+      (typeof user.trial_days !== 'number' || user.trial_days < 0)
+    ) {
       throw new BadRequestException('Trial days must be a non-negative number');
     }
 
@@ -74,10 +93,13 @@ export class RegisterDatasource implements IRegisterDatasource {
         trial_days: user.trial_days || 30,
       });
       // Log hash yang benar-benar dikirim ke database
-      console.log('[DEBUG] Password hash yang disimpan ke database:', user.admin_passwd_hash);
+      console.log(
+        '[DEBUG] Password hash yang disimpan ke database:',
+        user.admin_passwd_hash,
+      );
 
       // Call stored procedure and get the created IDs
-      const result = await this.prisma.$queryRawUnsafe(
+      const result = (await this.prisma.$queryRawUnsafe(
         `SELECT * FROM company.sp_register_company($1, $2, $3, $4, $5, $6, $7, $8, $9, $10::integer)`,
         user.company_nm.trim(),
         user.company_email.trim().toLowerCase(),
@@ -89,12 +111,14 @@ export class RegisterDatasource implements IRegisterDatasource {
         user.admin_passwd_hash,
         user.admin_phone?.trim(),
         user.trial_days || 30,
-      ) as Array<{ company_id: string, user_id: string }>;
+      )) as any[];
 
       this.logger.debug('Result from sp_register_company:', result);
 
       if (!result || result.length === 0) {
-        throw new InternalServerErrorException('Failed to create company - no result returned from database');
+        throw new InternalServerErrorException(
+          'Failed to create company - no result returned from database',
+        );
       }
 
       const { company_id, user_id } = result[0];
@@ -153,15 +177,19 @@ export class RegisterDatasource implements IRegisterDatasource {
         );
       }
 
-      if (error.message?.includes('conversion from data type') ||
-        error.message?.includes('invalid input syntax')) {
+      if (
+        error.message?.includes('conversion from data type') ||
+        error.message?.includes('invalid input syntax')
+      ) {
         throw new InternalServerErrorException(
           'Invalid data format. Please check the input data types.',
         );
       }
 
-      if (error.message?.includes('connection') ||
-        error.message?.includes('timeout')) {
+      if (
+        error.message?.includes('connection') ||
+        error.message?.includes('timeout')
+      ) {
         throw new InternalServerErrorException(
           'Database connection issue. Please try again later.',
         );

@@ -12,7 +12,7 @@ export const FUNCTION_ID_KEY = 'function_id';
 /**
  * Decorator untuk otorisasi berbasis function_id
  * @param functionId - ID fungsi yang akan diotorisasi (contoh: "master-plan", "master-plan/add")
- * 
+ *
  * Contoh penggunaan:
  * - @Auth("master-plan") - untuk akses ke seluruh controller master-plan
  * - @Auth("master-plan/add") - untuk akses ke method add dalam master-plan

@@ -1,6 +1,12 @@
 // File: src/features/auth-login/data/datasource/LoginDatasource.ts
 
-import { Injectable, InternalServerErrorException, Logger, BadRequestException, ConflictException } from '@nestjs/common';
+import {
+  Injectable,
+  InternalServerErrorException,
+  Logger,
+  BadRequestException,
+  ConflictException,
+} from '@nestjs/common';
 import { CompanyEntity, UserEntity } from '../../domain/entity/UserEntity';
 import { PrismaService } from '@/core/services/prisma.service';
 
@@ -25,21 +31,27 @@ export interface ILoginDatasource {
 export class LoginDatasource implements ILoginDatasource {
   private readonly logger = new Logger(LoginDatasource.name);
 
-  constructor(private readonly prisma: PrismaService) { }
+  constructor(private readonly prisma: PrismaService) {}
 
   async findByUsername(username: string): Promise<UserEntity | null> {
     // Input validation
-    if (!username || typeof username !== 'string' || username.trim().length === 0) {
-      throw new BadRequestException('Username/email is required and must be a valid string');
+    if (
+      !username ||
+      typeof username !== 'string' ||
+      username.trim().length === 0
+    ) {
+      throw new BadRequestException(
+        'Username/email is required and must be a valid string',
+      );
     }
 
     const trimmedUsername = username.trim();
 
     try {
-      const users = await this.prisma.$queryRawUnsafe(
+      const users = (await this.prisma.$queryRawUnsafe(
         `SELECT * FROM company.sp_login_user($1)`,
         trimmedUsername,
-      ) as Array<DatabaseLogin>;
+      )) as any[];
 
       const user = users?.[0];
 
@@ -64,16 +76,24 @@ export class LoginDatasource implements ILoginDatasource {
           userId: user.id,
           username: trimmedUsername,
         });
-        throw new InternalServerErrorException('Invalid user role configuration');
+        throw new InternalServerErrorException(
+          'Invalid user role configuration',
+        );
       }
 
       // Validasi company_id harus ada dan string
-      if (!user.company_id || typeof user.company_id !== 'string' || user.company_id.trim() === '') {
+      if (
+        !user.company_id ||
+        typeof user.company_id !== 'string' ||
+        user.company_id.trim() === ''
+      ) {
         this.logger.error('User login tanpa company_id, data tidak valid', {
           userId: user.id,
           username: trimmedUsername,
         });
-        throw new InternalServerErrorException('User login tidak memiliki company_id');
+        throw new InternalServerErrorException(
+          'User login tidak memiliki company_id',
+        );
       }
 
       return new UserEntity(
@@ -86,7 +106,10 @@ export class LoginDatasource implements ILoginDatasource {
         user.refreshToken ?? undefined,
       );
     } catch (error) {
-      if (error instanceof BadRequestException || error instanceof InternalServerErrorException) {
+      if (
+        error instanceof BadRequestException ||
+        error instanceof InternalServerErrorException
+      ) {
         throw error;
       }
 
@@ -96,23 +119,33 @@ export class LoginDatasource implements ILoginDatasource {
         stack: error.stack,
       });
 
-      throw new InternalServerErrorException('Failed to retrieve user information');
+      throw new InternalServerErrorException(
+        'Failed to retrieve user information',
+      );
     }
   }
 
-  async findByCompanyEmail(companyEmail: string): Promise<CompanyEntity | null> {
+  async findByCompanyEmail(
+    companyEmail: string,
+  ): Promise<CompanyEntity | null> {
     // Input validation
-    if (!companyEmail || typeof companyEmail !== 'string' || companyEmail.trim().length === 0) {
-      throw new BadRequestException('Company email is required and must be a valid string');
+    if (
+      !companyEmail ||
+      typeof companyEmail !== 'string' ||
+      companyEmail.trim().length === 0
+    ) {
+      throw new BadRequestException(
+        'Company email is required and must be a valid string',
+      );
     }
 
     const trimmedEmail = companyEmail.trim().toLowerCase();
 
     try {
-      const companies = await this.prisma.$queryRawUnsafe(
+      const companies = (await this.prisma.$queryRawUnsafe(
         `SELECT * FROM company.sp_find_company_by_email($1)`,
         trimmedEmail,
-      ) as Array<any>;
+      )) as any[];
 
       const company = companies?.[0];
 
@@ -140,7 +173,10 @@ export class LoginDatasource implements ILoginDatasource {
         company.trial_days,
       );
     } catch (error) {
-      if (error instanceof BadRequestException || error instanceof InternalServerErrorException) {
+      if (
+        error instanceof BadRequestException ||
+        error instanceof InternalServerErrorException
+      ) {
         throw error;
       }
 
@@ -150,24 +186,32 @@ export class LoginDatasource implements ILoginDatasource {
         stack: error.stack,
       });
 
-      throw new InternalServerErrorException('Failed to retrieve company information');
+      throw new InternalServerErrorException(
+        'Failed to retrieve company information',
+      );
     }
   }
 
   async findByUserEmail(userEmail: string): Promise<boolean> {
     // Input validation
-    if (!userEmail || typeof userEmail !== 'string' || userEmail.trim().length === 0) {
-      throw new BadRequestException('User email is required and must be a valid string');
+    if (
+      !userEmail ||
+      typeof userEmail !== 'string' ||
+      userEmail.trim().length === 0
+    ) {
+      throw new BadRequestException(
+        'User email is required and must be a valid string',
+      );
     }
 
     const trimmedEmail = userEmail.trim().toLowerCase();
 
     try {
       // Check if user exists by email using a simple count query
-      const result = await this.prisma.$queryRawUnsafe(
+      const result = (await this.prisma.$queryRawUnsafe(
         `SELECT COUNT(*) as count FROM company.tb_m_user WHERE email = $1`,
         trimmedEmail,
-      ) as Array<{ count: number }>;
+      )) as any[];
 
       const count = result?.[0]?.count || 0;
 
@@ -189,25 +233,29 @@ export class LoginDatasource implements ILoginDatasource {
         stack: error.stack,
       });
 
-      throw new InternalServerErrorException('Failed to check user email existence');
+      throw new InternalServerErrorException(
+        'Failed to check user email existence',
+      );
     }
   }
-  
+
   async findById(userId: string): Promise<UserEntity | null> {
     // Input validation
     if (!userId || typeof userId !== 'string' || userId.trim().length === 0) {
-      throw new BadRequestException('User ID is required and must be a valid string');
+      throw new BadRequestException(
+        'User ID is required and must be a valid string',
+      );
     }
 
     const trimmedUserId = userId.trim();
 
     try {
-      const users = await this.prisma.$queryRawUnsafe(
+      const users = (await this.prisma.$queryRawUnsafe(
         `SELECT u.user_id as id, u.email as username, u.password_hash as password, u.role_cd as role, u.email 
          FROM company.tb_m_user u 
          WHERE u.user_id = $1 AND u.is_deleted = false`,
         trimmedUserId,
-      ) as Array<DatabaseLogin>;
+      )) as any[];
 
       const user = users?.[0];
 

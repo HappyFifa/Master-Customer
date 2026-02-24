@@ -1,7 +1,9 @@
-
 import { Injectable } from '@nestjs/common';
 import { TestMessageDatasource } from '../../data/datasource/TestMessageDatasource';
-import { CreateTestMessageDto, TestMessageEntity as Entity} from '../../domain/entity/TestMessageEntity';
+import {
+  CreateTestMessageDto,
+  TestMessageEntity as Entity,
+} from '../../domain/entity/TestMessageEntity';
 
 export interface ITestMessageRepository {
   create(req: CreateTestMessageDto): Promise<void>;
@@ -15,7 +17,7 @@ export interface ITestMessageRepository {
 export class TestMessageRepository implements ITestMessageRepository {
   constructor(private readonly datasource: TestMessageDatasource) {}
 
-  async create(req: CreateTestMessageDto): Promise<void>{
+  async create(req: CreateTestMessageDto): Promise<void> {
     await this.datasource.create(req);
   }
 

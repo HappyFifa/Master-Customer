@@ -81,10 +81,10 @@ describe('Tes Penolakan Akses RBAC', () => {
         trialStartDt: new Date(),
         trialEndDt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000), // 30 days from now
         subscriptionSts: 'trial',
-        createdBy: 'system'
-      }
+        createdBy: 'system',
+      },
     });
-    
+
     // Create test role with limited permissions
     const role = await prisma.role.create({
       data: {
@@ -93,8 +93,8 @@ describe('Tes Penolakan Akses RBAC', () => {
         roleDesc: 'User with limited permissions for testing',
         companyId: testCompanyId,
         createdBy: 'system',
-        changedBy: 'system'
-      }
+        changedBy: 'system',
+      },
     });
 
     // Create test user
@@ -109,8 +109,8 @@ describe('Tes Penolakan Akses RBAC', () => {
         phone: '081234567891',
         roleCd: 'viewer',
         companyId: testCompanyId,
-        createdBy: 'system'
-      }
+        createdBy: 'system',
+      },
     });
 
     // Generate JWT token for test user
@@ -118,7 +118,7 @@ describe('Tes Penolakan Akses RBAC', () => {
       sub: testUserId,
       companyId: testCompanyId,
       roleId: testRoleId,
-      email: 'testuser-rbac@example.com'
+      email: 'testuser-rbac@example.com',
     };
     authToken = jwtService.sign(payload);
   }
@@ -128,22 +128,22 @@ describe('Tes Penolakan Akses RBAC', () => {
       // Delete in reverse order due to foreign key constraints
       if (testUserId) {
         await prisma.user.delete({
-          where: { userId: testUserId }
+          where: { userId: testUserId },
         });
       }
       if (testRoleId && testCompanyId) {
         await prisma.role.delete({
-          where: { 
+          where: {
             roleId_companyId: {
               roleId: testRoleId,
-              companyId: testCompanyId
-            }
-          }
+              companyId: testCompanyId,
+            },
+          },
         });
       }
       if (testCompanyId) {
         await prisma.company.delete({
-          where: { companyId: testCompanyId }
+          where: { companyId: testCompanyId },
         });
       }
     } catch (error) {
@@ -191,7 +191,7 @@ describe('Tes Penolakan Akses RBAC', () => {
       // Tes mengakses method yang memerlukan function_id spesifik
       // yang menggabungkan controller dan method (contoh: 'master-plan/delete')
       // tetapi pengguna tidak memiliki izin spesifik ini
-      
+
       const response = await request(app.getHttpServer())
         .delete('/test-rbac/master-plan-delete')
         .set('Authorization', `Bearer ${authToken}`)
@@ -204,7 +204,7 @@ describe('Tes Penolakan Akses RBAC', () => {
     it('harus menolak akses ke endpoint viewer jika tidak dikonfigurasi dengan benar', async () => {
       // Tes mengakses endpoint yang seharusnya diizinkan untuk viewer
       // tetapi akan ditolak jika RBAC tidak dikonfigurasi dengan benar
-      
+
       const response = await request(app.getHttpServer())
         .get('/test-rbac/viewer-allowed')
         .set('Authorization', `Bearer ${authToken}`)
@@ -247,7 +247,7 @@ describe('Tes Penolakan Akses RBAC', () => {
     it('harus memverifikasi bahwa function_id diekstrak dengan benar dari decorator @Auth', async () => {
       // Tes ini memastikan bahwa RolesGuard dengan benar mengekstrak function_id
       // dari decorator @Auth dan memvalidasinya terhadap database
-      
+
       const response = await request(app.getHttpServer())
         .get('/test-rbac/admin-only') // Menggunakan @Auth('admin')
         .set('Authorization', `Bearer ${authToken}`)
@@ -285,7 +285,7 @@ describe('Tes Penolakan Akses RBAC', () => {
         .set('Authorization', `Bearer ${authToken}`)
         .expect(403);
 
-      [getResponse, postResponse, deleteResponse].forEach(response => {
+      [getResponse, postResponse, deleteResponse].forEach((response) => {
         expect(response.body).toHaveProperty('message');
         expect(response.body.message).toContain('Forbidden');
       });
@@ -423,9 +423,21 @@ describe('Tes Penolakan Akses RBAC', () => {
     it('harus menolak akses ke berbagai kombinasi function_id/action', async () => {
       // Tes berbagai kombinasi function_id/action yang tidak dimiliki pengguna
       const testCases = [
-        { method: 'get', endpoint: '/test-rbac/admin-only', functionId: 'admin' },
-        { method: 'post', endpoint: '/test-rbac/staff-only', functionId: 'staff' },
-        { method: 'delete', endpoint: '/test-rbac/master-plan-delete', functionId: 'master-plan/delete' }
+        {
+          method: 'get',
+          endpoint: '/test-rbac/admin-only',
+          functionId: 'admin',
+        },
+        {
+          method: 'post',
+          endpoint: '/test-rbac/staff-only',
+          functionId: 'staff',
+        },
+        {
+          method: 'delete',
+          endpoint: '/test-rbac/master-plan-delete',
+          functionId: 'master-plan/delete',
+        },
       ];
 
       for (const testCase of testCases) {

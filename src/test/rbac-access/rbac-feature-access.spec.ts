@@ -4,8 +4,14 @@ import { RbacDatasource } from '../../features/auth/data/datasource/RbacDatasour
 import { RbacRepository } from '../../features/auth/domain/repository/RbacRepository';
 import { UserDatasource } from '../../features/auth/data/datasource/UserDatasource';
 import { PrismaService } from '../../core/services/prisma.service';
-import { RbacFeatureEntity, RbacCheckParams } from '../../features/auth/domain/entity/RbacEntity';
-import { BadRequestException, InternalServerErrorException } from '@nestjs/common';
+import {
+  RbacFeatureEntity,
+  RbacCheckParams,
+} from '../../features/auth/domain/entity/RbacEntity';
+import {
+  BadRequestException,
+  InternalServerErrorException,
+} from '@nestjs/common';
 
 describe('Tes RBAC Feature Access', () => {
   let rbacService: RbacService;
@@ -61,17 +67,19 @@ describe('Tes RBAC Feature Access', () => {
           features: [
             { action: 'add', feature_id: 'master-plan' },
             { action: 'edit', feature_id: 'master-plan' },
-            { action: 'delete', feature_id: 'master-plan' }
-          ]
-        }
+            { action: 'delete', feature_id: 'master-plan' },
+          ],
+        },
       ];
 
-      (prismaService.$queryRawUnsafe as jest.Mock).mockResolvedValue(mockDbResponse);
+      (prismaService.$queryRawUnsafe as jest.Mock).mockResolvedValue(
+        mockDbResponse,
+      );
 
       const params: RbacCheckParams = {
         company_id: mockCompanyId,
         role_id: mockRoleId,
-        function_id: mockFunctionId
+        function_id: mockFunctionId,
       };
 
       const result = await rbacDatasource.getRoleFeatures(params);
@@ -81,24 +89,35 @@ describe('Tes RBAC Feature Access', () => {
       expect(result.role_id).toBe(mockRoleId);
       expect(result.function_id).toBe(mockFunctionId);
       expect(result.features).toHaveLength(3);
-      expect(result.features[0]).toEqual({ action: 'add', feature_id: 'master-plan' });
-      expect(result.features[1]).toEqual({ action: 'edit', feature_id: 'master-plan' });
-      expect(result.features[2]).toEqual({ action: 'delete', feature_id: 'master-plan' });
+      expect(result.features[0]).toEqual({
+        action: 'add',
+        feature_id: 'master-plan',
+      });
+      expect(result.features[1]).toEqual({
+        action: 'edit',
+        feature_id: 'master-plan',
+      });
+      expect(result.features[2]).toEqual({
+        action: 'delete',
+        feature_id: 'master-plan',
+      });
     });
 
     it('harus mengembalikan array kosong jika tidak ada fitur yang tersedia', async () => {
       const mockDbResponse = [
         {
-          features: []
-        }
+          features: [],
+        },
       ];
 
-      (prismaService.$queryRawUnsafe as jest.Mock).mockResolvedValue(mockDbResponse);
+      (prismaService.$queryRawUnsafe as jest.Mock).mockResolvedValue(
+        mockDbResponse,
+      );
 
       const params: RbacCheckParams = {
         company_id: mockCompanyId,
         role_id: mockRoleId,
-        function_id: mockFunctionId
+        function_id: mockFunctionId,
       };
 
       const result = await rbacDatasource.getRoleFeatures(params);
@@ -111,26 +130,28 @@ describe('Tes RBAC Feature Access', () => {
       const invalidParams: RbacCheckParams = {
         company_id: '',
         role_id: mockRoleId,
-        function_id: mockFunctionId
+        function_id: mockFunctionId,
       };
 
-      await expect(rbacDatasource.getRoleFeatures(invalidParams))
-        .rejects
-        .toThrow(BadRequestException);
+      await expect(
+        rbacDatasource.getRoleFeatures(invalidParams),
+      ).rejects.toThrow(BadRequestException);
     });
 
     it('harus melempar InternalServerErrorException saat terjadi error database', async () => {
-      (prismaService.$queryRawUnsafe as jest.Mock).mockRejectedValue(new Error('Database connection failed'));
+      (prismaService.$queryRawUnsafe as jest.Mock).mockRejectedValue(
+        new Error('Database connection failed'),
+      );
 
       const params: RbacCheckParams = {
         company_id: mockCompanyId,
         role_id: mockRoleId,
-        function_id: mockFunctionId
+        function_id: mockFunctionId,
       };
 
-      await expect(rbacDatasource.getRoleFeatures(params))
-        .rejects
-        .toThrow(InternalServerErrorException);
+      await expect(rbacDatasource.getRoleFeatures(params)).rejects.toThrow(
+        InternalServerErrorException,
+      );
     });
   });
 
@@ -142,16 +163,18 @@ describe('Tes RBAC Feature Access', () => {
         mockFunctionId,
         [
           { action: 'add', feature_id: 'master-plan' },
-          { action: 'edit', feature_id: 'master-plan' }
-        ]
+          { action: 'edit', feature_id: 'master-plan' },
+        ],
       );
 
-      jest.spyOn(rbacRepository, 'getRoleFeatures').mockResolvedValue(mockFeatureEntity);
+      jest
+        .spyOn(rbacRepository, 'getRoleFeatures')
+        .mockResolvedValue(mockFeatureEntity);
 
       const params: RbacCheckParams = {
         company_id: mockCompanyId,
         role_id: mockRoleId,
-        function_id: mockFunctionId
+        function_id: mockFunctionId,
       };
 
       const result = await rbacService.getRoleFeatures(params);
@@ -162,32 +185,36 @@ describe('Tes RBAC Feature Access', () => {
 
     it('harus melempar BadRequestException jika repository melempar BadRequestException', async () => {
       const badRequestError = new BadRequestException('Invalid parameters');
-      jest.spyOn(rbacRepository, 'getRoleFeatures').mockRejectedValue(badRequestError);
+      jest
+        .spyOn(rbacRepository, 'getRoleFeatures')
+        .mockRejectedValue(badRequestError);
 
       const params: RbacCheckParams = {
         company_id: mockCompanyId,
         role_id: mockRoleId,
-        function_id: mockFunctionId
+        function_id: mockFunctionId,
       };
 
-      await expect(rbacService.getRoleFeatures(params))
-        .rejects
-        .toThrow(BadRequestException);
+      await expect(rbacService.getRoleFeatures(params)).rejects.toThrow(
+        BadRequestException,
+      );
     });
 
     it('harus melempar InternalServerErrorException untuk error lainnya', async () => {
       const genericError = new Error('Some unexpected error');
-      jest.spyOn(rbacRepository, 'getRoleFeatures').mockRejectedValue(genericError);
+      jest
+        .spyOn(rbacRepository, 'getRoleFeatures')
+        .mockRejectedValue(genericError);
 
       const params: RbacCheckParams = {
         company_id: mockCompanyId,
         role_id: mockRoleId,
-        function_id: mockFunctionId
+        function_id: mockFunctionId,
       };
 
-      await expect(rbacService.getRoleFeatures(params))
-        .rejects
-        .toThrow(InternalServerErrorException);
+      await expect(rbacService.getRoleFeatures(params)).rejects.toThrow(
+        InternalServerErrorException,
+      );
     });
   });
 
@@ -195,14 +222,14 @@ describe('Tes RBAC Feature Access', () => {
     it('harus membuat instance dengan benar menggunakan factory method', () => {
       const features = [
         { action: 'add', feature_id: 'master-plan' },
-        { action: 'edit', feature_id: 'master-plan' }
+        { action: 'edit', feature_id: 'master-plan' },
       ];
 
       const entity = RbacFeatureEntity.create(
         mockCompanyId,
         mockRoleId,
         mockFunctionId,
-        features
+        features,
       );
 
       expect(entity.company_id).toBe(mockCompanyId);
@@ -214,14 +241,14 @@ describe('Tes RBAC Feature Access', () => {
     it('harus memeriksa apakah action tersedia dengan benar', () => {
       const features = [
         { action: 'add', feature_id: 'master-plan' },
-        { action: 'edit', feature_id: 'master-plan' }
+        { action: 'edit', feature_id: 'master-plan' },
       ];
 
       const entity = RbacFeatureEntity.create(
         mockCompanyId,
         mockRoleId,
         mockFunctionId,
-        features
+        features,
       );
 
       expect(entity.hasAction('add')).toBe(true);
@@ -233,14 +260,14 @@ describe('Tes RBAC Feature Access', () => {
       const features = [
         { action: 'add', feature_id: 'master-plan' },
         { action: 'edit', feature_id: 'master-plan' },
-        { action: 'view', feature_id: 'master-plan' }
+        { action: 'view', feature_id: 'master-plan' },
       ];
 
       const entity = RbacFeatureEntity.create(
         mockCompanyId,
         mockRoleId,
         mockFunctionId,
-        features
+        features,
       );
 
       const availableActions = entity.getAvailableActions();
@@ -248,15 +275,13 @@ describe('Tes RBAC Feature Access', () => {
     });
 
     it('harus mengembalikan context informasi dengan benar', () => {
-      const features = [
-        { action: 'add', feature_id: 'master-plan' }
-      ];
+      const features = [{ action: 'add', feature_id: 'master-plan' }];
 
       const entity = RbacFeatureEntity.create(
         mockCompanyId,
         mockRoleId,
         mockFunctionId,
-        features
+        features,
       );
 
       const context = entity.getFeatureContext();
@@ -265,7 +290,7 @@ describe('Tes RBAC Feature Access', () => {
         role_id: mockRoleId,
         function_id: mockFunctionId,
         total_features: 1,
-        available_actions: ['add']
+        available_actions: ['add'],
       });
     });
   });
@@ -279,16 +304,18 @@ describe('Tes RBAC Feature Access', () => {
         'master-plan',
         [
           { action: 'add', feature_id: 'master-plan' },
-          { action: 'edit', feature_id: 'master-plan' }
-        ]
+          { action: 'edit', feature_id: 'master-plan' },
+        ],
       );
 
-      jest.spyOn(rbacRepository, 'getRoleFeatures').mockResolvedValue(mockFeatureEntity);
+      jest
+        .spyOn(rbacRepository, 'getRoleFeatures')
+        .mockResolvedValue(mockFeatureEntity);
 
       const params: RbacCheckParams = {
         company_id: mockCompanyId,
         role_id: mockRoleId,
-        function_id: 'master-plan'
+        function_id: 'master-plan',
       };
 
       const result = await rbacService.getRoleFeatures(params);
@@ -305,20 +332,20 @@ describe('Tes RBAC Feature Access', () => {
           function_id: 'user-management',
           available_actions: ['view', 'add'],
           test_action: 'add',
-          expected: true
+          expected: true,
         },
         {
           function_id: 'user-management',
           available_actions: ['view', 'add'],
           test_action: 'delete',
-          expected: false
+          expected: false,
         },
         {
           function_id: 'reporting',
           available_actions: ['view'],
           test_action: 'view',
-          expected: true
-        }
+          expected: true,
+        },
       ];
 
       for (const testCase of testCases) {
@@ -326,18 +353,20 @@ describe('Tes RBAC Feature Access', () => {
           mockCompanyId,
           mockRoleId,
           testCase.function_id,
-          testCase.available_actions.map(action => ({
+          testCase.available_actions.map((action) => ({
             action,
-            feature_id: testCase.function_id
-          }))
+            feature_id: testCase.function_id,
+          })),
         );
 
-        jest.spyOn(rbacRepository, 'getRoleFeatures').mockResolvedValue(mockFeatureEntity);
+        jest
+          .spyOn(rbacRepository, 'getRoleFeatures')
+          .mockResolvedValue(mockFeatureEntity);
 
         const params: RbacCheckParams = {
           company_id: mockCompanyId,
           role_id: mockRoleId,
-          function_id: testCase.function_id
+          function_id: testCase.function_id,
         };
 
         const result = await rbacService.getRoleFeatures(params);

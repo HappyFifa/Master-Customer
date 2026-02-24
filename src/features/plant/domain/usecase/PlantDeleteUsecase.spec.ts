@@ -102,7 +102,9 @@ describe('PlantDeleteUsecase', () => {
         repository.delete.mockRejectedValue(new Error(errorMessage));
 
         // Act & Assert
-        await expect(usecase.execute(validPlantId)).rejects.toThrow(errorMessage);
+        await expect(usecase.execute(validPlantId)).rejects.toThrow(
+          errorMessage,
+        );
         expect(repository.delete).toHaveBeenCalledWith(validPlantId);
       });
 
@@ -113,18 +115,24 @@ describe('PlantDeleteUsecase', () => {
         repository.delete.mockRejectedValue(notFoundError);
 
         // Act & Assert
-        await expect(usecase.execute('NONEXISTENT')).rejects.toThrow('Plant with id NONEXISTENT not found');
+        await expect(usecase.execute('NONEXISTENT')).rejects.toThrow(
+          'Plant with id NONEXISTENT not found',
+        );
         expect(repository.delete).toHaveBeenCalledWith('NONEXISTENT');
       });
 
       it('harus propagate ForeignKeyConstraintError dari repository', async () => {
         // Arrange
-        const constraintError = new Error('Cannot delete plant: foreign key constraint');
+        const constraintError = new Error(
+          'Cannot delete plant: foreign key constraint',
+        );
         constraintError.name = 'ForeignKeyConstraintError';
         repository.delete.mockRejectedValue(constraintError);
 
         // Act & Assert
-        await expect(usecase.execute(validPlantId)).rejects.toThrow('Cannot delete plant: foreign key constraint');
+        await expect(usecase.execute(validPlantId)).rejects.toThrow(
+          'Cannot delete plant: foreign key constraint',
+        );
       });
 
       it('harus propagate database connection errors', async () => {
@@ -134,17 +142,23 @@ describe('PlantDeleteUsecase', () => {
         repository.delete.mockRejectedValue(dbError);
 
         // Act & Assert
-        await expect(usecase.execute(validPlantId)).rejects.toThrow('Database connection lost');
+        await expect(usecase.execute(validPlantId)).rejects.toThrow(
+          'Database connection lost',
+        );
       });
 
       it('harus propagate transaction rollback errors', async () => {
         // Arrange
-        const transactionError = new Error('Transaction rollback due to concurrent modification');
+        const transactionError = new Error(
+          'Transaction rollback due to concurrent modification',
+        );
         transactionError.name = 'TransactionRollbackError';
         repository.delete.mockRejectedValue(transactionError);
 
         // Act & Assert
-        await expect(usecase.execute(validPlantId)).rejects.toThrow('Transaction rollback due to concurrent modification');
+        await expect(usecase.execute(validPlantId)).rejects.toThrow(
+          'Transaction rollback due to concurrent modification',
+        );
       });
     });
 
@@ -221,7 +235,9 @@ describe('PlantDeleteUsecase', () => {
         repository.delete.mockRejectedValue(new Error(errorMessage));
 
         // Act & Assert
-        await expect(usecase.execute(maliciousId)).rejects.toThrow(errorMessage);
+        await expect(usecase.execute(maliciousId)).rejects.toThrow(
+          errorMessage,
+        );
         expect(repository.delete).toHaveBeenCalledWith(maliciousId);
         // Repository layer bertanggung jawab untuk validasi SQL injection
       });
@@ -340,16 +356,19 @@ describe('PlantDeleteUsecase', () => {
 
         it('harus dapat handle batch delete scenario', async () => {
           // Arrange
-          const batchIds = Array.from({ length: 10 }, (_, i) => `BATCH_PLANT_${i + 1}`);
+          const batchIds = Array.from(
+            { length: 10 },
+            (_, i) => `BATCH_PLANT_${i + 1}`,
+          );
           repository.delete.mockResolvedValue();
 
           // Act
           const results = await Promise.all(
-            batchIds.map(id => usecase.execute(id))
+            batchIds.map((id) => usecase.execute(id)),
           );
 
           // Assert
-          results.forEach(result => expect(result).toBeUndefined());
+          results.forEach((result) => expect(result).toBeUndefined());
           expect(repository.delete).toHaveBeenCalledTimes(batchIds.length);
         });
       });
@@ -367,7 +386,9 @@ describe('PlantDeleteUsecase', () => {
 
           // Act & Assert
           await expect(usecase.execute('PLANT001')).resolves.toBeUndefined();
-          await expect(usecase.execute('PLANT002')).rejects.toThrow('Plant002 cannot be deleted');
+          await expect(usecase.execute('PLANT002')).rejects.toThrow(
+            'Plant002 cannot be deleted',
+          );
           await expect(usecase.execute('PLANT003')).resolves.toBeUndefined();
 
           expect(repository.delete).toHaveBeenCalledTimes(3);
@@ -375,22 +396,30 @@ describe('PlantDeleteUsecase', () => {
 
         it('harus menangani cascading delete failures', async () => {
           // Arrange
-          const cascadeError = new Error('Cannot delete: dependent records exist');
+          const cascadeError = new Error(
+            'Cannot delete: dependent records exist',
+          );
           cascadeError.name = 'CascadeDeleteError';
           repository.delete.mockRejectedValue(cascadeError);
 
           // Act & Assert
-          await expect(usecase.execute(validPlantId)).rejects.toThrow('Cannot delete: dependent records exist');
+          await expect(usecase.execute(validPlantId)).rejects.toThrow(
+            'Cannot delete: dependent records exist',
+          );
         });
 
         it('harus menangani concurrent delete attempts', async () => {
           // Arrange
-          const concurrencyError = new Error('Resource already deleted by another process');
+          const concurrencyError = new Error(
+            'Resource already deleted by another process',
+          );
           concurrencyError.name = 'ConcurrencyError';
           repository.delete.mockRejectedValue(concurrencyError);
 
           // Act & Assert
-          await expect(usecase.execute(validPlantId)).rejects.toThrow('Resource already deleted by another process');
+          await expect(usecase.execute(validPlantId)).rejects.toThrow(
+            'Resource already deleted by another process',
+          );
         });
       });
     });

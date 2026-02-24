@@ -8,7 +8,7 @@ import { PlantEntity } from '../entity/PlantEntity';
 export class GetPlantByIdUseCase {
   constructor(
     @Inject('IPlantRepository')
-    private readonly repository: IPlantRepository
+    private readonly repository: IPlantRepository,
   ) {}
 
   async execute(id: string): Promise<PlantEntity | null> {

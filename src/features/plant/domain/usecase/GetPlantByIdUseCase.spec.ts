@@ -15,7 +15,7 @@ describe('GetPlantByIdUseCase', () => {
     'admin',
     new Date('2023-01-01'),
     'admin',
-    new Date('2023-01-01')
+    new Date('2023-01-01'),
   );
 
   // Mock repository object
@@ -100,7 +100,9 @@ describe('GetPlantByIdUseCase', () => {
         repository.findById.mockRejectedValue(new Error(errorMessage));
 
         // Act & Assert
-        await expect(usecase.execute(validPlantId)).rejects.toThrow(errorMessage);
+        await expect(usecase.execute(validPlantId)).rejects.toThrow(
+          errorMessage,
+        );
         expect(repository.findById).toHaveBeenCalledWith(validPlantId);
       });
 
@@ -111,7 +113,9 @@ describe('GetPlantByIdUseCase', () => {
         repository.findById.mockRejectedValue(customError);
 
         // Act & Assert
-        await expect(usecase.execute(validPlantId)).rejects.toThrow('Plant service unavailable');
+        await expect(usecase.execute(validPlantId)).rejects.toThrow(
+          'Plant service unavailable',
+        );
         expect(repository.findById).toHaveBeenCalledWith(validPlantId);
       });
 
@@ -122,7 +126,9 @@ describe('GetPlantByIdUseCase', () => {
         repository.findById.mockRejectedValue(notFoundError);
 
         // Act & Assert
-        await expect(usecase.execute(validPlantId)).rejects.toThrow('Plant not found in database');
+        await expect(usecase.execute(validPlantId)).rejects.toThrow(
+          'Plant not found in database',
+        );
       });
     });
 
@@ -246,7 +252,7 @@ describe('GetPlantByIdUseCase', () => {
             'system',
             new Date(),
             'system',
-            new Date()
+            new Date(),
           );
           repository.findById.mockResolvedValue(testEntity);
 
@@ -264,8 +270,24 @@ describe('GetPlantByIdUseCase', () => {
           // Arrange
           const id1 = 'PLANT001';
           const id2 = 'PLANT002';
-          const entity1 = new PlantEntity(id1, 'COMPANY001', 'Plant 1', 'admin', new Date(), 'admin', new Date());
-          const entity2 = new PlantEntity(id2, 'COMPANY001', 'Plant 2', 'admin', new Date(), 'admin', new Date());
+          const entity1 = new PlantEntity(
+            id1,
+            'COMPANY001',
+            'Plant 1',
+            'admin',
+            new Date(),
+            'admin',
+            new Date(),
+          );
+          const entity2 = new PlantEntity(
+            id2,
+            'COMPANY001',
+            'Plant 2',
+            'admin',
+            new Date(),
+            'admin',
+            new Date(),
+          );
 
           repository.findById.mockImplementation((id) => {
             if (id === id1) return Promise.resolve(entity1);
@@ -299,8 +321,10 @@ describe('GetPlantByIdUseCase', () => {
           });
 
           // Act & Assert
-          await expect(usecase.execute(validPlantId)).rejects.toThrow('Temporary database error');
-          
+          await expect(usecase.execute(validPlantId)).rejects.toThrow(
+            'Temporary database error',
+          );
+
           // Second call should work
           const result = await usecase.execute(validPlantId);
           expect(result).toEqual(mockPlantEntity);

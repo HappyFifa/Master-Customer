@@ -19,7 +19,7 @@ export class LoginUseCase {
 
   async execute(email: string, password: string): Promise<UserEntity> {
     const user = await this.repo.findByUsername(email);
-    
+
     if (!user) throw new UnauthorizedException('Invalid credentials');
 
     const isMatch = await bcrypt.compare(password, user.password);
@@ -28,7 +28,7 @@ export class LoginUseCase {
     console.info('LoginUseCase.execute', {
       email,
       userId: user?.id,
-      isMatch
+      isMatch,
     });
     return user;
   }

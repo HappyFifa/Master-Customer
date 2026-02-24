@@ -39,7 +39,10 @@ describe('Registrasi Autentikasi', () => {
       .expect(201)
       .then((response) => {
         expect(response.body).toHaveProperty('company_id');
-        expect(response.body).toHaveProperty('company_email', data.company_email);
+        expect(response.body).toHaveProperty(
+          'company_email',
+          data.company_email,
+        );
       });
   });
 
@@ -80,9 +83,12 @@ describe('Registrasi Autentikasi', () => {
       .send(data)
       .expect(201) // Expect 201 if no server-side validation for weak password
       .then((response) => {
-         expect(response.body).toHaveProperty('company_id');
-         expect(response.body).toHaveProperty('company_email', data.company_email);
-       });
+        expect(response.body).toHaveProperty('company_id');
+        expect(response.body).toHaveProperty(
+          'company_email',
+          data.company_email,
+        );
+      });
   });
 
   // Test case edge
@@ -178,7 +184,9 @@ describe('Registrasi Autentikasi', () => {
       .send(dataWithoutAdminPasswdHash)
       .expect(500)
       .then((response) => {
-        expect(response.body.message).toContain('data and salt arguments required');
+        expect(response.body.message).toContain(
+          'data and salt arguments required',
+        );
       });
   });
 
@@ -409,7 +417,7 @@ describe('Registrasi Autentikasi', () => {
       logo_url: `https://minimal-company-${timestamp}.com/logo.png`,
       admin_full_nm: 'Minimal Admin',
       admin_email: `admin.minimal${timestamp}@test.com`,
-      admin_passwd_hash: 'hashedpassword123'
+      admin_passwd_hash: 'hashedpassword123',
     };
     return request(app.getHttpServer())
       .post('/auth/register')

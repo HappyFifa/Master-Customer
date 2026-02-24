@@ -1,6 +1,6 @@
 // src/features/plant/data/PlantRepository.ts
 
-import { Inject,Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import { IPlantRepository } from '../domain/repository/IPlantRepository';
 import { PlantEntity } from '../domain/entity/PlantEntity';
 import { PlantPrismaDatasource } from './datasource/PlantPrismaDatasource';
@@ -13,10 +13,8 @@ export class PlantRepository implements IPlantRepository {
     private readonly datasource: PlantPrismaDatasource,
   ) {}
 
-  findAll(
-    filters: PagingRequestDto
-  ) {
-    console.info({"type":"REPOSITORY",filters})
+  findAll(filters: PagingRequestDto) {
+    console.info({ type: 'REPOSITORY', filters });
     return this.datasource.findAll(filters);
   }
 

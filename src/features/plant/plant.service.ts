@@ -4,7 +4,10 @@ import { PlantCreateUsecase } from './domain/usecase/PlantCreateUsecase';
 import { PlantUpdateUsecase } from './domain/usecase/PlantUpdateUsecase';
 import { PlantDeleteUsecase } from './domain/usecase/PlantDeleteUsecase';
 import { PlantEntity } from './domain/entity/PlantEntity';
-import { PagingDataResponse, PagingRequestDto } from 'src/core/domain/DataTransferObject';
+import {
+  PagingDataResponse,
+  PagingRequestDto,
+} from 'src/core/domain/DataTransferObject';
 
 @Injectable()
 export class PlantService {
@@ -16,11 +19,10 @@ export class PlantService {
   ) {}
 
   async paging(
-    filters: PagingRequestDto
+    filters: PagingRequestDto,
   ): Promise<PagingDataResponse<PlantEntity>> {
-
-    console.info({"type":"SERVICES",filters})
-    return this.pagingUsecase.execute(filters)
+    console.info({ type: 'SERVICES', filters });
+    return this.pagingUsecase.execute(filters);
   }
 
   async create(dto: PlantEntity): Promise<PlantEntity> {

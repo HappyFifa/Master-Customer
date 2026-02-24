@@ -1,4 +1,3 @@
-
 // Entitas domain untuk fitur Plant
 // File: src/features/plant/domain/entity/PlantEntity.ts
 
@@ -10,6 +9,6 @@ export class PlantEntity {
     public readonly createdBy: string,
     public readonly createdDt: Date,
     public readonly changedBy: string,
-    public readonly changedDt: Date
+    public readonly changedDt: Date,
   ) {}
 }

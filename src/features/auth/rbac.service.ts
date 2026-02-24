@@ -2,14 +2,25 @@
 // Service untuk mengelola Role-Based Access Control (RBAC)
 // Menyediakan logika bisnis untuk otorisasi dan pemeriksaan izin akses
 
-import { Injectable, Logger, BadRequestException, ForbiddenException, InternalServerErrorException, Inject } from '@nestjs/common';
+import {
+  Injectable,
+  Logger,
+  BadRequestException,
+  ForbiddenException,
+  InternalServerErrorException,
+  Inject,
+} from '@nestjs/common';
 import { IRbacRepository } from './domain/repository/IRbacRepository';
-import { RbacEntity, RbacCheckParams, RbacFeatureEntity } from './domain/entity/RbacEntity';
+import {
+  RbacEntity,
+  RbacCheckParams,
+  RbacFeatureEntity,
+} from './domain/entity/RbacEntity';
 
 /**
  * Service untuk operasi Role-Based Access Control (RBAC)
  * Menyediakan logika bisnis untuk otorisasi dan pemeriksaan izin akses
- * 
+ *
  * Service ini bertanggung jawab untuk:
  * - Memeriksa akses role terhadap fungsi tertentu
  * - Memverifikasi izin pengguna
@@ -22,7 +33,7 @@ export class RbacService {
 
   constructor(
     @Inject('IRbacRepository')
-    private readonly rbacRepository: IRbacRepository
+    private readonly rbacRepository: IRbacRepository,
   ) {}
 
   /**
@@ -37,7 +48,7 @@ export class RbacService {
     } catch (error) {
       this.logger.error('Error in checkRoleAccess', {
         params,
-        error: error.message
+        error: error.message,
       });
       throw error;
     }
@@ -53,26 +64,26 @@ export class RbacService {
   async verifyUserPermission(
     company_id: string,
     user_id: string,
-    function_id: string
+    function_id: string,
   ): Promise<boolean> {
     try {
       this.logger.debug('Service: Verifying user permission', {
         company_id,
         user_id,
-        function_id
+        function_id,
       });
 
       return await this.rbacRepository.verifyUserPermission(
         company_id,
         user_id,
-        function_id
+        function_id,
       );
     } catch (error) {
       this.logger.error('Error in verifyUserPermission', {
         company_id,
         user_id,
         function_id,
-        error: error.message
+        error: error.message,
       });
       throw error;
     }
@@ -88,37 +99,37 @@ export class RbacService {
   async authorizeUserAccess(
     company_id: string,
     user_id: string,
-    function_id: string
+    function_id: string,
   ): Promise<void> {
     try {
       this.logger.debug('Service: Authorizing user access', {
         company_id,
         user_id,
-        function_id
+        function_id,
       });
 
       const hasPermission = await this.verifyUserPermission(
         company_id,
         user_id,
-        function_id
+        function_id,
       );
 
       if (!hasPermission) {
         this.logger.warn('Access denied for user', {
           company_id,
           user_id,
-          function_id
+          function_id,
         });
-        
+
         throw new ForbiddenException(
-          `Akses ditolak. Pengguna tidak memiliki izin untuk mengakses fungsi: ${function_id}`
+          `Akses ditolak. Pengguna tidak memiliki izin untuk mengakses fungsi: ${function_id}`,
         );
       }
 
       this.logger.debug('Access authorized for user', {
         company_id,
         user_id,
-        function_id
+        function_id,
       });
     } catch (error) {
       if (error instanceof ForbiddenException) {
@@ -129,7 +140,7 @@ export class RbacService {
         company_id,
         user_id,
         function_id,
-        error: error.message
+        error: error.message,
       });
       throw error;
     }
@@ -145,27 +156,25 @@ export class RbacService {
   async getUserAccessibleFunctions(
     company_id: string,
     user_id: string,
-    function_ids: string[]
+    function_ids: string[],
   ): Promise<string[]> {
     try {
       this.logger.debug('Service: Getting user accessible functions', {
         company_id,
         user_id,
-        function_count: function_ids.length
+        function_count: function_ids.length,
       });
 
       // Menggunakan method repository yang telah ditambahkan
-      const accessibleFunctions = await (this.rbacRepository as any).getUserAccessibleFunctions(
-        company_id,
-        user_id,
-        function_ids
-      );
+      const accessibleFunctions = await (
+        this.rbacRepository as any
+      ).getUserAccessibleFunctions(company_id, user_id, function_ids);
 
       this.logger.debug('User accessible functions retrieved', {
         company_id,
         user_id,
         total_functions: function_ids.length,
-        accessible_count: accessibleFunctions.length
+        accessible_count: accessibleFunctions.length,
       });
 
       return accessibleFunctions;
@@ -174,7 +183,7 @@ export class RbacService {
         company_id,
         user_id,
         function_ids,
-        error: error.message
+        error: error.message,
       });
       throw error;
     }
@@ -190,26 +199,26 @@ export class RbacService {
   async checkMultipleFunctions(
     company_id: string,
     role_id: string,
-    function_ids: string[]
+    function_ids: string[],
   ): Promise<RbacEntity[]> {
     try {
       this.logger.debug('Service: Checking multiple functions', {
         company_id,
         role_id,
-        function_count: function_ids.length
+        function_count: function_ids.length,
       });
 
       return await this.rbacRepository.checkMultipleFunctions(
         company_id,
         role_id,
-        function_ids
+        function_ids,
       );
     } catch (error) {
       this.logger.error('Error in checkMultipleFunctions', {
         company_id,
         role_id,
         function_ids,
-        error: error.message
+        error: error.message,
       });
       throw error;
     }
@@ -225,7 +234,7 @@ export class RbacService {
     try {
       this.logger.debug('Service: Checking if role has any access', {
         company_id,
-        role_id
+        role_id,
       });
 
       return await this.rbacRepository.hasAnyAccess(company_id, role_id);
@@ -233,7 +242,7 @@ export class RbacService {
       this.logger.error('Error in hasAnyAccess', {
         company_id,
         role_id,
-        error: error.message
+        error: error.message,
       });
       throw error;
     }
@@ -246,11 +255,14 @@ export class RbacService {
    * @param role_id - Identifikasi role yang akan divalidasi
    * @returns Promise<boolean> - True jika role valid dan memiliki izin
    */
-  async validateRolePermissions(company_id: string, role_id: string): Promise<boolean> {
+  async validateRolePermissions(
+    company_id: string,
+    role_id: string,
+  ): Promise<boolean> {
     try {
       this.logger.debug('Service: Validating role permissions', {
         company_id,
-        role_id
+        role_id,
       });
 
       // Memeriksa apakah role memiliki akses apapun dalam perusahaan
@@ -259,7 +271,7 @@ export class RbacService {
       this.logger.debug('Role validation result', {
         company_id,
         role_id,
-        is_valid: hasAccess
+        is_valid: hasAccess,
       });
 
       return hasAccess;
@@ -267,9 +279,9 @@ export class RbacService {
       this.logger.error('Error in validateRolePermissions', {
         company_id,
         role_id,
-        error: error.message
+        error: error.message,
       });
-      
+
       // Untuk tujuan validasi, return false saat error daripada melempar exception
       return false;
     }
@@ -284,22 +296,26 @@ export class RbacService {
    */
   async getRoleFeatures(params: RbacCheckParams): Promise<RbacFeatureEntity> {
     try {
-      this.logger.log(`Mengambil fitur role untuk company_id: ${params.company_id}, role_id: ${params.role_id}, function_id: ${params.function_id}`);
-      
+      this.logger.log(
+        `Mengambil fitur role untuk company_id: ${params.company_id}, role_id: ${params.role_id}, function_id: ${params.function_id}`,
+      );
+
       const result = await this.rbacRepository.getRoleFeatures(params);
-      
-      this.logger.log(`Berhasil mengambil ${result.features.length} fitur untuk role`);
+
+      this.logger.log(
+        `Berhasil mengambil ${result.features.length} fitur untuk role`,
+      );
       return result;
     } catch (error) {
       this.logger.error(`Error saat mengambil fitur role: ${error.message}`, {
         params,
-        error: error.message
+        error: error.message,
       });
-      
+
       if (error instanceof BadRequestException) {
         throw error;
       }
-      
+
       throw new InternalServerErrorException('Gagal mengambil fitur role');
     }
   }

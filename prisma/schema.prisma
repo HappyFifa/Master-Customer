@@ -1,5 +1,6 @@
 generator client {
-  provider = "prisma-client-js"
+  provider        = "prisma-client-js"
+  previewFeatures = ["multiSchema"]
 }
 
 datasource db {
@@ -361,21 +362,20 @@ model RoleAuth {
 }
 
 
-/* === (TMS) === */
+// TMS Models
 model TmsDriver {
   driverId        String   @unique @map("driver_id") @db.VarChar(20)
   driverNm        String   @map("driver_nm") @db.VarChar(50)
   driverPhone     String   @map("driver_phone") @db.VarChar(36)
   driverAttribute Json?    @map("driver_attribute")
-  /**
-   * \[
-   * {"field":"join_dt","type":"date","label":"","value":""},
-   * {"field":"resign_dt","type":"date","label":"","value":""},
-   * {"field":"biz","type":"date","label":"","value":""},
-   * {"field":"sim","type":"date","value":"","value":""},
-   * {"field":"sio","type":"date","value":""}
-   * \]
-   */
+  // JSON attribute example:
+  // [
+  // {"field":"join_dt","type":"date","label":"","value":""},
+  // {"field":"resign_dt","type":"date","label":"","value":""},
+  // {"field":"biz","type":"date","label":"","value":""},
+  // {"field":"sim","type":"date","value":"","value":""},
+  // {"field":"sio","type":"date","value":""}
+  // ]
   createdBy       String   @map("created_by") @db.VarChar(36)
   createdDt       DateTime @default(now()) @map("created_dt")
   changedBy       String   @map("changed_by") @db.VarChar(36)
@@ -392,17 +392,16 @@ model TmsVehicle {
   vehicleRegNo     String   @unique @map("vehicle_regno") @db.VarChar(50)
   vehicleNm        String   @map("vehicle_nm") @db.VarChar(50)
   vehicleAttribute Json?    @map("vehicle_attribute")
-  /**
-   * \[
-   * {"field":"stnk","type":"date","value":""},
-   * {"field":"tax","type":"date","value":""},
-   * {"field":"keur","type":"date","value":""},
-   * {"field":"sipa","type":"date","value":""},
-   * {"field":"ibm","type":"date","value":""},
-   * {"field":"fuel","type":"number","value":""},
-   * {"field":"odometer","type":"number","value":""}
-   * \]
-   */
+  // JSON attribute example:
+  // [
+  // {"field":"stnk","type":"date","value":""},
+  // {"field":"tax","type":"date","value":""},
+  // {"field":"keur","type":"date","value":""},
+  // {"field":"sipa","type":"date","value":""},
+  // {"field":"ibm","type":"date","value":""},
+  // {"field":"fuel","type":"number","value":""},
+  // {"field":"odometer","type":"number","value":""}
+  // ]
   createdBy        String   @map("created_by") @db.VarChar(36)
   createdDt        DateTime @default(now()) @map("created_dt")
   changedBy        String   @map("changed_by") @db.VarChar(36)

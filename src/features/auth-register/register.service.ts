@@ -1,6 +1,12 @@
 // File: src/features/auth/auth.service.ts
 
-import { Injectable, ConflictException, InternalServerErrorException, UnauthorizedException, NotFoundException } from '@nestjs/common';
+import {
+  Injectable,
+  ConflictException,
+  InternalServerErrorException,
+  UnauthorizedException,
+  NotFoundException,
+} from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { RegisterUseCase } from './domain/usecase/AuthRegisterUsecase';
 import { ConfigService } from '@nestjs/config';
@@ -13,12 +19,15 @@ export class RegisterService {
     private readonly registerUseCase: RegisterUseCase,
     private readonly jwtService: JwtService,
     private readonly config: ConfigService, // Assuming ConfigService is imported from @nestjs/config
-  ) { }
+  ) {}
 
   async register(req: RegistrationDto) {
     try {
       // Convert DTO to Entity
-      console.log('[DEBUG] Password hash diterima di register:', req.admin_passwd_hash);
+      console.log(
+        '[DEBUG] Password hash diterima di register:',
+        req.admin_passwd_hash,
+      );
       const companyEntity = new CompanyEntity(
         req.company_nm,
         req.company_email,
@@ -37,13 +46,19 @@ export class RegisterService {
       if (error.message?.includes('already exists')) {
         throw new ConflictException(error.message);
       }
-      if (error.message === 'Failed to create company. Please contact support if the issue persists.') {
+      if (
+        error.message ===
+        'Failed to create company. Please contact support if the issue persists.'
+      ) {
         throw new InternalServerErrorException(error.message);
       }
       if (error.message === 'Failed to check user email existence') {
         throw new InternalServerErrorException(error.message);
       }
-      if (error.message === 'Failed to retrieve company information' || error.message === 'Failed to retrieve user information') {
+      if (
+        error.message === 'Failed to retrieve company information' ||
+        error.message === 'Failed to retrieve user information'
+      ) {
         throw new InternalServerErrorException('Failed to create company');
       }
       throw new InternalServerErrorException(error.message || 'Unknown error');

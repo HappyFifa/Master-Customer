@@ -2,7 +2,10 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { PlantRepository } from './PlantRepository';
 import { PlantPrismaDatasource } from './datasource/PlantPrismaDatasource';
 import { PlantEntity } from '../domain/entity/PlantEntity';
-import { PagingRequestDto, PagingDataResponse } from '@/core/domain/DataTransferObject';
+import {
+  PagingRequestDto,
+  PagingDataResponse,
+} from '@/core/domain/DataTransferObject';
 
 describe('PlantRepository', () => {
   let repository: PlantRepository;
@@ -16,7 +19,7 @@ describe('PlantRepository', () => {
     'admin',
     new Date('2023-01-01'),
     'admin',
-    new Date('2023-01-01')
+    new Date('2023-01-01'),
   );
 
   const mockPagingResponse: PagingDataResponse<PlantEntity> = {
@@ -64,7 +67,7 @@ describe('PlantRepository', () => {
       limit: 10,
       quickSearch: '',
       search: [],
-      sort: []
+      sort: [],
     };
 
     describe('📊 Positive Test Cases', () => {
@@ -85,7 +88,7 @@ describe('PlantRepository', () => {
         // Arrange
         const searchRequest: PagingRequestDto = {
           ...mockPagingRequest,
-          quickSearch: 'Plant Test'
+          quickSearch: 'Plant Test',
         };
         datasource.findAll.mockResolvedValue(mockPagingResponse);
 
@@ -103,8 +106,15 @@ describe('PlantRepository', () => {
           page: 2,
           limit: 20,
           quickSearch: 'factory',
-          search: [{ field: 'plantNm', type: 'string', operator: 'contains', value: 'test' }],
-          sort: [{ field: 'plantNm', direction: 'asc' }]
+          search: [
+            {
+              field: 'plantNm',
+              type: 'string',
+              operator: 'contains',
+              value: 'test',
+            },
+          ],
+          sort: [{ field: 'plantNm', direction: 'asc' }],
         };
         datasource.findAll.mockResolvedValue(mockPagingResponse);
 
@@ -142,7 +152,9 @@ describe('PlantRepository', () => {
         datasource.findAll.mockRejectedValue(new Error(errorMessage));
 
         // Act & Assert
-        await expect(repository.findAll(mockPagingRequest)).rejects.toThrow(errorMessage);
+        await expect(repository.findAll(mockPagingRequest)).rejects.toThrow(
+          errorMessage,
+        );
         expect(datasource.findAll).toHaveBeenCalledWith(mockPagingRequest);
       });
 
@@ -153,7 +165,9 @@ describe('PlantRepository', () => {
         datasource.findAll.mockRejectedValue(customError);
 
         // Act & Assert
-        await expect(repository.findAll(mockPagingRequest)).rejects.toThrow('Custom datasource error');
+        await expect(repository.findAll(mockPagingRequest)).rejects.toThrow(
+          'Custom datasource error',
+        );
       });
     });
 
@@ -165,7 +179,7 @@ describe('PlantRepository', () => {
           limit: undefined,
           quickSearch: undefined,
           search: undefined,
-          sort: undefined
+          sort: undefined,
         };
         datasource.findAll.mockResolvedValue(mockPagingResponse);
 
@@ -184,7 +198,7 @@ describe('PlantRepository', () => {
           limit: 10,
           quickSearch: '',
           search: [],
-          sort: []
+          sort: [],
         };
         datasource.findAll.mockResolvedValue(mockPagingResponse);
 
@@ -204,8 +218,15 @@ describe('PlantRepository', () => {
           page: 1,
           limit: 10,
           quickSearch: "'; DROP TABLE tms_plant; --",
-          search: [{ field: 'plantNm', type: 'string', operator: 'contains', value: "'; DELETE FROM tms_plant; --" }],
-          sort: []
+          search: [
+            {
+              field: 'plantNm',
+              type: 'string',
+              operator: 'contains',
+              value: "'; DELETE FROM tms_plant; --",
+            },
+          ],
+          sort: [],
         };
         datasource.findAll.mockResolvedValue(mockPagingResponse);
 
@@ -224,8 +245,15 @@ describe('PlantRepository', () => {
           page: 1,
           limit: 10,
           quickSearch: '<script>alert("xss")</script>',
-          search: [{ field: 'plantNm', type: 'string', operator: 'contains', value: '&<>"\'' }],
-          sort: []
+          search: [
+            {
+              field: 'plantNm',
+              type: 'string',
+              operator: 'contains',
+              value: '&<>"\'',
+            },
+          ],
+          sort: [],
         };
         datasource.findAll.mockResolvedValue(mockPagingResponse);
 
@@ -276,7 +304,9 @@ describe('PlantRepository', () => {
         datasource.findById.mockRejectedValue(new Error(errorMessage));
 
         // Act & Assert
-        await expect(repository.findById(validPlantId)).rejects.toThrow(errorMessage);
+        await expect(repository.findById(validPlantId)).rejects.toThrow(
+          errorMessage,
+        );
         expect(datasource.findById).toHaveBeenCalledWith(validPlantId);
       });
     });
@@ -345,7 +375,7 @@ describe('PlantRepository', () => {
       'admin',
       new Date('2023-02-01'),
       'admin',
-      new Date('2023-02-01')
+      new Date('2023-02-01'),
     );
 
     describe('📊 Positive Test Cases', () => {
@@ -379,7 +409,7 @@ describe('PlantRepository', () => {
             createdDt: newPlantEntity.createdDt,
             changedBy: newPlantEntity.changedBy,
             changedDt: newPlantEntity.changedDt,
-          })
+          }),
         );
       });
     });
@@ -391,18 +421,24 @@ describe('PlantRepository', () => {
         datasource.create.mockRejectedValue(new Error(errorMessage));
 
         // Act & Assert
-        await expect(repository.create(newPlantEntity)).rejects.toThrow(errorMessage);
+        await expect(repository.create(newPlantEntity)).rejects.toThrow(
+          errorMessage,
+        );
         expect(datasource.create).toHaveBeenCalledWith(newPlantEntity);
       });
 
       it('harus melempar ConflictException ketika plant ID sudah ada', async () => {
         // Arrange
-        const conflictError = new Error('Duplicate key value violates unique constraint');
+        const conflictError = new Error(
+          'Duplicate key value violates unique constraint',
+        );
         conflictError.name = 'ConflictException';
         datasource.create.mockRejectedValue(conflictError);
 
         // Act & Assert
-        await expect(repository.create(newPlantEntity)).rejects.toThrow('Duplicate key value violates unique constraint');
+        await expect(repository.create(newPlantEntity)).rejects.toThrow(
+          'Duplicate key value violates unique constraint',
+        );
       });
     });
 
@@ -416,7 +452,7 @@ describe('PlantRepository', () => {
           'u',
           new Date(),
           'u',
-          new Date()
+          new Date(),
         );
         datasource.create.mockResolvedValue(minimalEntity);
 
@@ -438,7 +474,7 @@ describe('PlantRepository', () => {
           'admin',
           futureDate,
           'admin',
-          futureDate
+          futureDate,
         );
         datasource.create.mockResolvedValue(futureEntity);
 
@@ -461,7 +497,7 @@ describe('PlantRepository', () => {
           'admin',
           new Date(),
           'admin',
-          new Date()
+          new Date(),
         );
         datasource.create.mockResolvedValue(maliciousEntity);
 
@@ -482,7 +518,7 @@ describe('PlantRepository', () => {
           'admin',
           new Date(),
           'admin',
-          new Date()
+          new Date(),
         );
         datasource.create.mockResolvedValue(unicodeEntity);
 
@@ -504,7 +540,7 @@ describe('PlantRepository', () => {
       'admin',
       new Date('2023-01-01'),
       'updater',
-      new Date('2023-03-01')
+      new Date('2023-03-01'),
     );
 
     describe('📊 Positive Test Cases', () => {
@@ -538,7 +574,7 @@ describe('PlantRepository', () => {
             createdDt: updatedPlantEntity.createdDt,
             changedBy: updatedPlantEntity.changedBy,
             changedDt: updatedPlantEntity.changedDt,
-          })
+          }),
         );
       });
     });
@@ -550,7 +586,9 @@ describe('PlantRepository', () => {
         datasource.update.mockRejectedValue(new Error(errorMessage));
 
         // Act & Assert
-        await expect(repository.update(updatedPlantEntity)).rejects.toThrow(errorMessage);
+        await expect(repository.update(updatedPlantEntity)).rejects.toThrow(
+          errorMessage,
+        );
         expect(datasource.update).toHaveBeenCalledWith(updatedPlantEntity);
       });
 
@@ -561,7 +599,9 @@ describe('PlantRepository', () => {
         datasource.update.mockRejectedValue(notFoundError);
 
         // Act & Assert
-        await expect(repository.update(updatedPlantEntity)).rejects.toThrow('Plant with id NONEXISTENT not found');
+        await expect(repository.update(updatedPlantEntity)).rejects.toThrow(
+          'Plant with id NONEXISTENT not found',
+        );
       });
     });
 
@@ -575,7 +615,7 @@ describe('PlantRepository', () => {
           'admin',
           new Date('2023-01-01'),
           'admin',
-          new Date('2023-01-01')
+          new Date('2023-01-01'),
         );
         datasource.update.mockResolvedValue(partialUpdateEntity);
 
@@ -597,7 +637,7 @@ describe('PlantRepository', () => {
           'admin',
           sameDate,
           'admin',
-          sameDate
+          sameDate,
         );
         datasource.update.mockResolvedValue(sameDateEntity);
 
@@ -620,7 +660,7 @@ describe('PlantRepository', () => {
           'admin',
           new Date(),
           'admin',
-          new Date()
+          new Date(),
         );
         datasource.update.mockResolvedValue(maliciousUpdateEntity);
 
@@ -641,7 +681,7 @@ describe('PlantRepository', () => {
           'admin',
           new Date(),
           'admin',
-          new Date()
+          new Date(),
         );
         datasource.update.mockResolvedValue(dangerousIdEntity);
 
@@ -692,7 +732,9 @@ describe('PlantRepository', () => {
         datasource.delete.mockRejectedValue(new Error(errorMessage));
 
         // Act & Assert
-        await expect(repository.delete(validPlantId)).rejects.toThrow(errorMessage);
+        await expect(repository.delete(validPlantId)).rejects.toThrow(
+          errorMessage,
+        );
         expect(datasource.delete).toHaveBeenCalledWith(validPlantId);
       });
 
@@ -703,7 +745,9 @@ describe('PlantRepository', () => {
         datasource.delete.mockRejectedValue(notFoundError);
 
         // Act & Assert
-        await expect(repository.delete('NONEXISTENT')).rejects.toThrow('Plant with id NONEXISTENT not found');
+        await expect(repository.delete('NONEXISTENT')).rejects.toThrow(
+          'Plant with id NONEXISTENT not found',
+        );
       });
     });
 
@@ -741,7 +785,9 @@ describe('PlantRepository', () => {
         datasource.delete.mockRejectedValue(new Error(errorMessage));
 
         // Act & Assert
-        await expect(repository.delete(maliciousId)).rejects.toThrow(errorMessage);
+        await expect(repository.delete(maliciousId)).rejects.toThrow(
+          errorMessage,
+        );
         expect(datasource.delete).toHaveBeenCalledWith(maliciousId);
       });
 
@@ -771,7 +817,7 @@ describe('PlantRepository', () => {
           'admin',
           new Date(),
           'admin',
-          new Date()
+          new Date(),
         );
 
         datasource.create.mockResolvedValue(testEntity);
@@ -813,7 +859,7 @@ describe('PlantRepository', () => {
           'admin',
           new Date(),
           'admin',
-          new Date()
+          new Date(),
         );
 
         const dbError = new Error('Database connection lost');
@@ -823,10 +869,18 @@ describe('PlantRepository', () => {
         datasource.delete.mockRejectedValue(dbError);
 
         // Act & Assert - All operations should fail
-        await expect(repository.create(testEntity)).rejects.toThrow('Database connection lost');
-        await expect(repository.findById(testEntity.plantId)).rejects.toThrow('Database connection lost');
-        await expect(repository.update(testEntity)).rejects.toThrow('Database connection lost');
-        await expect(repository.delete(testEntity.plantId)).rejects.toThrow('Database connection lost');
+        await expect(repository.create(testEntity)).rejects.toThrow(
+          'Database connection lost',
+        );
+        await expect(repository.findById(testEntity.plantId)).rejects.toThrow(
+          'Database connection lost',
+        );
+        await expect(repository.update(testEntity)).rejects.toThrow(
+          'Database connection lost',
+        );
+        await expect(repository.delete(testEntity.plantId)).rejects.toThrow(
+          'Database connection lost',
+        );
       });
     });
   });

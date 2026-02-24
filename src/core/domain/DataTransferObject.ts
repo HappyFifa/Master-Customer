@@ -1,9 +1,15 @@
 // File: src/core/domain/DataTransferObject.ts
 // This file defines the Data Transfer Objects (DTOs) used in the application.
 
-import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
-import { Type, Transform, Expose } from "class-transformer";
-import { IsArray, IsNumber, IsOptional, IsString, ValidateNested } from "class-validator";
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { Type, Transform, Expose } from 'class-transformer';
+import {
+  IsArray,
+  IsNumber,
+  IsOptional,
+  IsString,
+  ValidateNested,
+} from 'class-validator';
 
 export interface DataResponse<T> {
   [x: string]: any;
@@ -21,7 +27,7 @@ export interface PagingDataResponse<T> {
 export class SortDto {
   @ApiProperty({
     description: 'Field to sort',
-    example: 'planCd'
+    example: 'planCd',
   })
   @Expose()
   @IsString()
@@ -29,17 +35,17 @@ export class SortDto {
 
   @ApiProperty({
     description: 'Sort direction',
-    example: 'asc'
+    example: 'asc',
   })
   @Expose()
   @IsString()
   direction: 'asc' | 'desc' | 'des';
-};
+}
 
 export class SearchDto {
   @ApiProperty({
     description: 'Field to search',
-    example: 'planCd'
+    example: 'planCd',
   })
   @Expose()
   @IsString()
@@ -47,7 +53,7 @@ export class SearchDto {
 
   @ApiProperty({
     description: 'Data type to search',
-    example: 'string'
+    example: 'string',
   })
   @Expose()
   @IsString()
@@ -55,7 +61,7 @@ export class SearchDto {
 
   @ApiProperty({
     description: 'Operator to search',
-    example: 'contains'
+    example: 'contains',
   })
   @Expose()
   @IsString()
@@ -63,7 +69,7 @@ export class SearchDto {
 
   @ApiProperty({
     description: 'Value to search',
-    example: ''
+    example: '',
   })
   @Expose()
   @IsOptional()
@@ -95,7 +101,7 @@ export class PagingRequestDto {
 {"field":"planCd","type":"string","operator":"contains","value":"3"},
 {"field":"planNm","type":"string","operator":"contains","value":"P"},
 {"field":"createdDt","type":"date","operator":"between","value":["2025-08-06T17:00:00.000Z","2025-08-10T17:00:00.000Z"]}
-]`
+]`,
   })
   @IsOptional()
   @Transform(({ value }) => {
@@ -123,7 +129,7 @@ export class PagingRequestDto {
     example: `[
 {"field":"planCd","direction":"asc"},
 {"field":"createdDt","direction":"des"}
-]`
+]`,
   })
   @IsOptional()
   @Transform(({ value }) => {

@@ -2,7 +2,11 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { PlantPrismaDatasource } from './PlantPrismaDatasource';
 import { PrismaService } from '../../../../core/services/prisma.service';
 import { PlantEntity } from '../../domain/entity/PlantEntity';
-import { PagingRequestDto, SearchDto, SortDto } from '../../../../core/domain/DataTransferObject';
+import {
+  PagingRequestDto,
+  SearchDto,
+  SortDto,
+} from '../../../../core/domain/DataTransferObject';
 import { PrismaWhereUtil } from '../../../../core/utils/prisma-where.util';
 import { PrismaSortUtil } from '../../../../core/utils/prisma-sort.util';
 
@@ -18,7 +22,7 @@ const mockPlantEntity = new PlantEntity(
   'admin',
   new Date('2023-01-01'),
   'admin',
-  new Date('2023-01-01')
+  new Date('2023-01-01'),
 );
 
 describe('PlantPrismaDatasource', () => {
@@ -40,9 +44,11 @@ describe('PlantPrismaDatasource', () => {
     };
 
     // Setup mock utility functions
-    mockPrismaWhereUtil = PrismaWhereUtil as jest.Mocked<typeof PrismaWhereUtil>;
+    mockPrismaWhereUtil = PrismaWhereUtil as jest.Mocked<
+      typeof PrismaWhereUtil
+    >;
     mockPrismaSortUtil = PrismaSortUtil as jest.Mocked<typeof PrismaSortUtil>;
-    
+
     // Default mock implementations
     mockPrismaWhereUtil.buildWhere = jest.fn().mockReturnValue({});
     mockPrismaSortUtil.buildOrderBy = jest.fn().mockReturnValue([]);
@@ -74,7 +80,7 @@ describe('PlantPrismaDatasource', () => {
           limit: 10,
           quickSearch: '',
           search: [],
-          sort: []
+          sort: [],
         };
 
         mockPrismaService.tmsPlant.findMany.mockResolvedValue(mockPlants);
@@ -96,7 +102,9 @@ describe('PlantPrismaDatasource', () => {
           take: 10,
           orderBy: undefined, // array kosong akan menjadi undefined
         });
-        expect(mockPrismaService.tmsPlant.count).toHaveBeenCalledWith({ where: {} });
+        expect(mockPrismaService.tmsPlant.count).toHaveBeenCalledWith({
+          where: {},
+        });
       });
 
       it('harus berhasil dengan quickSearch saja', async () => {
@@ -107,7 +115,7 @@ describe('PlantPrismaDatasource', () => {
           limit: 10,
           quickSearch: 'Plant Test',
           search: [],
-          sort: []
+          sort: [],
         };
 
         mockPrismaService.tmsPlant.findMany.mockResolvedValue(mockPlants);
@@ -123,11 +131,11 @@ describe('PlantPrismaDatasource', () => {
             AND: [
               {
                 OR: [
-                  { plantNm: { contains: 'Plant Test', mode: 'insensitive' } }
-                ]
+                  { plantNm: { contains: 'Plant Test', mode: 'insensitive' } },
+                ],
               },
-              {}
-            ]
+              {},
+            ],
           },
           skip: 0,
           take: 10,
@@ -149,12 +157,14 @@ describe('PlantPrismaDatasource', () => {
           limit: 10,
           quickSearch: '',
           search: [searchDto],
-          sort: []
+          sort: [],
         };
 
-        const mockWhere = { plantNm: { contains: 'Factory', mode: 'insensitive' } };
+        const mockWhere = {
+          plantNm: { contains: 'Factory', mode: 'insensitive' },
+        };
         mockPrismaWhereUtil.buildWhere.mockReturnValue(mockWhere);
-        
+
         mockPrismaService.tmsPlant.findMany.mockResolvedValue(mockPlants);
         mockPrismaService.tmsPlant.count.mockResolvedValue(1);
 
@@ -163,7 +173,9 @@ describe('PlantPrismaDatasource', () => {
 
         // Assert
         expect(result.data).toEqual(mockPlants);
-        expect(mockPrismaWhereUtil.buildWhere).toHaveBeenCalledWith([searchDto]);
+        expect(mockPrismaWhereUtil.buildWhere).toHaveBeenCalledWith([
+          searchDto,
+        ]);
         expect(mockPrismaService.tmsPlant.findMany).toHaveBeenCalledWith({
           where: mockWhere,
           skip: 0,
@@ -186,12 +198,14 @@ describe('PlantPrismaDatasource', () => {
           limit: 10,
           quickSearch: 'Plant Test',
           search: [searchDto],
-          sort: []
+          sort: [],
         };
 
-        const mockSearchWhere = { plantNm: { contains: 'Factory', mode: 'insensitive' } };
+        const mockSearchWhere = {
+          plantNm: { contains: 'Factory', mode: 'insensitive' },
+        };
         mockPrismaWhereUtil.buildWhere.mockReturnValue(mockSearchWhere);
-        
+
         mockPrismaService.tmsPlant.findMany.mockResolvedValue(mockPlants);
         mockPrismaService.tmsPlant.count.mockResolvedValue(1);
 
@@ -200,17 +214,19 @@ describe('PlantPrismaDatasource', () => {
 
         // Assert
         expect(result.data).toEqual(mockPlants);
-        expect(mockPrismaWhereUtil.buildWhere).toHaveBeenCalledWith([searchDto]);
+        expect(mockPrismaWhereUtil.buildWhere).toHaveBeenCalledWith([
+          searchDto,
+        ]);
         expect(mockPrismaService.tmsPlant.findMany).toHaveBeenCalledWith({
           where: {
             AND: [
               {
                 OR: [
-                  { plantNm: { contains: 'Plant Test', mode: 'insensitive' } }
-                ]
+                  { plantNm: { contains: 'Plant Test', mode: 'insensitive' } },
+                ],
               },
-              mockSearchWhere
-            ]
+              mockSearchWhere,
+            ],
           },
           skip: 0,
           take: 10,
@@ -230,12 +246,12 @@ describe('PlantPrismaDatasource', () => {
           limit: 10,
           quickSearch: '',
           search: [],
-          sort: [sortDto]
+          sort: [sortDto],
         };
 
         const mockOrderBy = [{ plantNm: 'asc' }];
         mockPrismaSortUtil.buildOrderBy.mockReturnValue(mockOrderBy);
-        
+
         mockPrismaService.tmsPlant.findMany.mockResolvedValue(mockPlants);
         mockPrismaService.tmsPlant.count.mockResolvedValue(1);
 
@@ -260,7 +276,7 @@ describe('PlantPrismaDatasource', () => {
           limit: 5,
           quickSearch: '',
           search: [],
-          sort: []
+          sort: [],
         };
 
         mockPrismaService.tmsPlant.findMany.mockResolvedValue(mockPlants);
@@ -288,14 +304,20 @@ describe('PlantPrismaDatasource', () => {
           limit: 10,
           quickSearch: '',
           search: [],
-          sort: []
+          sort: [],
         };
 
-        mockPrismaService.tmsPlant.findMany.mockRejectedValue(new Error('Database connection failed'));
-        mockPrismaService.tmsPlant.count.mockRejectedValue(new Error('Database connection failed'));
+        mockPrismaService.tmsPlant.findMany.mockRejectedValue(
+          new Error('Database connection failed'),
+        );
+        mockPrismaService.tmsPlant.count.mockRejectedValue(
+          new Error('Database connection failed'),
+        );
 
         // Act & Assert
-        await expect(datasource.findAll(mockPagingRequest)).rejects.toThrow('Database connection failed');
+        await expect(datasource.findAll(mockPagingRequest)).rejects.toThrow(
+          'Database connection failed',
+        );
       });
 
       it('harus throw error ketika prisma count gagal', async () => {
@@ -305,14 +327,18 @@ describe('PlantPrismaDatasource', () => {
           limit: 10,
           quickSearch: '',
           search: [],
-          sort: []
+          sort: [],
         };
 
         mockPrismaService.tmsPlant.findMany.mockResolvedValue([]);
-        mockPrismaService.tmsPlant.count.mockRejectedValue(new Error('Count query failed'));
+        mockPrismaService.tmsPlant.count.mockRejectedValue(
+          new Error('Count query failed'),
+        );
 
         // Act & Assert
-        await expect(datasource.findAll(mockPagingRequest)).rejects.toThrow('Count query failed');
+        await expect(datasource.findAll(mockPagingRequest)).rejects.toThrow(
+          'Count query failed',
+        );
       });
     });
 
@@ -325,7 +351,7 @@ describe('PlantPrismaDatasource', () => {
           limit: undefined,
           quickSearch: '',
           search: [],
-          sort: []
+          sort: [],
         };
 
         mockPrismaService.tmsPlant.findMany.mockResolvedValue(mockPlants);
@@ -352,7 +378,7 @@ describe('PlantPrismaDatasource', () => {
           limit: 10,
           quickSearch: '',
           search: [],
-          sort: []
+          sort: [],
         };
 
         mockPrismaService.tmsPlant.findMany.mockResolvedValue(mockPlants);
@@ -378,7 +404,7 @@ describe('PlantPrismaDatasource', () => {
           limit: 10,
           quickSearch: 'test',
           search: [],
-          sort: []
+          sort: [],
         };
 
         mockPrismaService.tmsPlant.findMany.mockResolvedValue(mockPlants);
@@ -392,12 +418,10 @@ describe('PlantPrismaDatasource', () => {
           where: {
             AND: [
               {
-                OR: [
-                  { plantNm: { contains: 'test', mode: 'insensitive' } }
-                ]
+                OR: [{ plantNm: { contains: 'test', mode: 'insensitive' } }],
               },
-              {}
-            ]
+              {},
+            ],
           },
           skip: 0,
           take: 10,
@@ -416,7 +440,7 @@ describe('PlantPrismaDatasource', () => {
           limit: 10,
           quickSearch: maliciousInput,
           search: [],
-          sort: []
+          sort: [],
         };
 
         mockPrismaService.tmsPlant.findMany.mockResolvedValue(mockPlants);
@@ -433,11 +457,13 @@ describe('PlantPrismaDatasource', () => {
             AND: [
               {
                 OR: [
-                  { plantNm: { contains: maliciousInput, mode: 'insensitive' } }
-                ]
+                  {
+                    plantNm: { contains: maliciousInput, mode: 'insensitive' },
+                  },
+                ],
               },
-              {}
-            ]
+              {},
+            ],
           },
           skip: 0,
           take: 10,
@@ -454,7 +480,7 @@ describe('PlantPrismaDatasource', () => {
           limit: 10,
           quickSearch: maliciousInput,
           search: [],
-          sort: []
+          sort: [],
         };
 
         mockPrismaService.tmsPlant.findMany.mockResolvedValue(mockPlants);
@@ -471,11 +497,13 @@ describe('PlantPrismaDatasource', () => {
             AND: [
               {
                 OR: [
-                  { plantNm: { contains: maliciousInput, mode: 'insensitive' } }
-                ]
+                  {
+                    plantNm: { contains: maliciousInput, mode: 'insensitive' },
+                  },
+                ],
               },
-              {}
-            ]
+              {},
+            ],
           },
           skip: 0,
           take: 10,
@@ -492,7 +520,7 @@ describe('PlantPrismaDatasource', () => {
           limit: 10,
           quickSearch: largeInput,
           search: [],
-          sort: []
+          sort: [],
         };
 
         mockPrismaService.tmsPlant.findMany.mockResolvedValue(mockPlants);
@@ -508,11 +536,11 @@ describe('PlantPrismaDatasource', () => {
             AND: [
               {
                 OR: [
-                  { plantNm: { contains: largeInput, mode: 'insensitive' } }
-                ]
+                  { plantNm: { contains: largeInput, mode: 'insensitive' } },
+                ],
               },
-              {}
-            ]
+              {},
+            ],
           },
           skip: 0,
           take: 10,
@@ -527,7 +555,9 @@ describe('PlantPrismaDatasource', () => {
       it('harus berhasil mendapatkan plant berdasarkan ID', async () => {
         // Arrange
         const plantId = 'PLANT001';
-        mockPrismaService.tmsPlant.findUnique.mockResolvedValue(mockPlantEntity);
+        mockPrismaService.tmsPlant.findUnique.mockResolvedValue(
+          mockPlantEntity,
+        );
 
         // Act
         const result = await datasource.findById(plantId);
@@ -559,10 +589,14 @@ describe('PlantPrismaDatasource', () => {
       it('harus throw error ketika database error', async () => {
         // Arrange
         const plantId = 'PLANT001';
-        mockPrismaService.tmsPlant.findUnique.mockRejectedValue(new Error('Database error'));
+        mockPrismaService.tmsPlant.findUnique.mockRejectedValue(
+          new Error('Database error'),
+        );
 
         // Act & Assert
-        await expect(datasource.findById(plantId)).rejects.toThrow('Database error');
+        await expect(datasource.findById(plantId)).rejects.toThrow(
+          'Database error',
+        );
       });
     });
 
@@ -588,7 +622,15 @@ describe('PlantPrismaDatasource', () => {
     describe('📊 Positive Test Cases', () => {
       it('harus berhasil membuat plant baru', async () => {
         // Arrange
-        const newPlant = new PlantEntity('PLANT002', 'COMPANY001', 'New Plant', 'admin', new Date(), 'admin', new Date());
+        const newPlant = new PlantEntity(
+          'PLANT002',
+          'COMPANY001',
+          'New Plant',
+          'admin',
+          new Date(),
+          'admin',
+          new Date(),
+        );
         mockPrismaService.tmsPlant.create.mockResolvedValue(newPlant);
 
         // Act
@@ -613,11 +655,23 @@ describe('PlantPrismaDatasource', () => {
     describe('❌ Negative Test Cases', () => {
       it('harus throw error ketika create gagal', async () => {
         // Arrange
-        const newPlant = new PlantEntity('PLANT002', 'COMPANY001', 'New Plant', 'admin', new Date(), 'admin', new Date());
-        mockPrismaService.tmsPlant.create.mockRejectedValue(new Error('Create failed'));
+        const newPlant = new PlantEntity(
+          'PLANT002',
+          'COMPANY001',
+          'New Plant',
+          'admin',
+          new Date(),
+          'admin',
+          new Date(),
+        );
+        mockPrismaService.tmsPlant.create.mockRejectedValue(
+          new Error('Create failed'),
+        );
 
         // Act & Assert
-        await expect(datasource.create(newPlant)).rejects.toThrow('Create failed');
+        await expect(datasource.create(newPlant)).rejects.toThrow(
+          'Create failed',
+        );
       });
     });
   });
@@ -626,7 +680,15 @@ describe('PlantPrismaDatasource', () => {
     describe('📊 Positive Test Cases', () => {
       it('harus berhasil mengupdate plant', async () => {
         // Arrange
-        const updatedPlant = new PlantEntity('PLANT001', 'COMPANY001', 'Updated Plant', 'admin', new Date(), 'admin', new Date());
+        const updatedPlant = new PlantEntity(
+          'PLANT001',
+          'COMPANY001',
+          'Updated Plant',
+          'admin',
+          new Date(),
+          'admin',
+          new Date(),
+        );
         mockPrismaService.tmsPlant.update.mockResolvedValue(updatedPlant);
 
         // Act
@@ -647,22 +709,44 @@ describe('PlantPrismaDatasource', () => {
     describe('❌ Negative Test Cases', () => {
       it('harus throw error ketika update gagal', async () => {
         // Arrange
-        const updatedPlant = new PlantEntity('PLANT001', 'COMPANY001', 'Updated Plant', 'admin', new Date(), 'admin', new Date());
-        mockPrismaService.tmsPlant.update.mockRejectedValue(new Error('Update failed'));
+        const updatedPlant = new PlantEntity(
+          'PLANT001',
+          'COMPANY001',
+          'Updated Plant',
+          'admin',
+          new Date(),
+          'admin',
+          new Date(),
+        );
+        mockPrismaService.tmsPlant.update.mockRejectedValue(
+          new Error('Update failed'),
+        );
 
         // Act & Assert
-        await expect(datasource.update(updatedPlant)).rejects.toThrow('Update failed');
+        await expect(datasource.update(updatedPlant)).rejects.toThrow(
+          'Update failed',
+        );
       });
 
       it('harus throw NotFoundException ketika plant tidak ditemukan (P2025)', async () => {
         // Arrange
-        const updatedPlant = new PlantEntity('NONEXISTENT', 'COMPANY001', 'Updated Plant', 'admin', new Date(), 'admin', new Date());
+        const updatedPlant = new PlantEntity(
+          'NONEXISTENT',
+          'COMPANY001',
+          'Updated Plant',
+          'admin',
+          new Date(),
+          'admin',
+          new Date(),
+        );
         const p2025Error = new Error('Record not found') as any;
         p2025Error.code = 'P2025';
         mockPrismaService.tmsPlant.update.mockRejectedValue(p2025Error);
 
         // Act & Assert
-        await expect(datasource.update(updatedPlant)).rejects.toThrow('Plant with id NONEXISTENT not found');
+        await expect(datasource.update(updatedPlant)).rejects.toThrow(
+          'Plant with id NONEXISTENT not found',
+        );
       });
     });
   });
@@ -689,10 +773,14 @@ describe('PlantPrismaDatasource', () => {
       it('harus throw error ketika delete gagal', async () => {
         // Arrange
         const plantId = 'PLANT001';
-        mockPrismaService.tmsPlant.delete.mockRejectedValue(new Error('Delete failed'));
+        mockPrismaService.tmsPlant.delete.mockRejectedValue(
+          new Error('Delete failed'),
+        );
 
         // Act & Assert
-        await expect(datasource.delete(plantId)).rejects.toThrow('Delete failed');
+        await expect(datasource.delete(plantId)).rejects.toThrow(
+          'Delete failed',
+        );
       });
 
       it('harus throw NotFoundException ketika plant tidak ditemukan (P2025)', async () => {
@@ -703,7 +791,9 @@ describe('PlantPrismaDatasource', () => {
         mockPrismaService.tmsPlant.delete.mockRejectedValue(p2025Error);
 
         // Act & Assert
-        await expect(datasource.delete(plantId)).rejects.toThrow('Plant with id NONEXISTENT not found');
+        await expect(datasource.delete(plantId)).rejects.toThrow(
+          'Plant with id NONEXISTENT not found',
+        );
       });
     });
   });

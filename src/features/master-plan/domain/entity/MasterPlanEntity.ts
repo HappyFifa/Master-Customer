@@ -1,4 +1,3 @@
-
 // Entitas domain untuk fitur MasterPlan
 // File: src/features/master-plan/domain/entity/MasterPlanEntity.ts
 
@@ -13,6 +12,6 @@ export class MasterPlanEntity {
     public readonly isTrial: boolean,
     public readonly isActive: boolean,
     public readonly createdDt: Date,
-    public readonly createdBy: string
+    public readonly createdBy: string,
   ) {}
 }

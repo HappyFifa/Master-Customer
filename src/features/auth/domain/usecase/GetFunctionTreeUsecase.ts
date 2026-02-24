@@ -18,7 +18,7 @@ export class GetFunctionTreeUsecase {
     try {
       const functionTree = await this.repo.getFunctionTreeOptimized();
       console.info('GetFunctionTreeUsecase.execute', {
-        treeCount: functionTree?.length || 0
+        treeCount: functionTree?.length || 0,
       });
       return functionTree;
     } catch (error) {
